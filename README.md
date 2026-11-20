@@ -60,6 +60,13 @@ npm test           # hetkit test suite (real qFit fixtures)
 npm run typecheck  # app + both packages
 ```
 
+The dev app has three pages. `/` is the viewer as the website mounts it; `?entry=<id>` picks
+the entry and the default, 7APT, goes through the live catalogue. When dynamicpdb.com is
+unreachable, `/?entry=7A1X` and `/?entry=9JD2` open a qFit model served from
+`app/public/qfit/` against the deposited model and structure factors from RCSB
+(`app/src/lib/local-entries.ts`). `/switchboard` is the Models Switchboard on one catalogue
+deposition. `/hetcif` is the hetcif preset on the example files in `app/public/hetcif/`.
+
 Layout:
 
 - `packages/hetkit` (`@dynamic-pdb/hetkit`) contains the heterogeneity model (altloc groups,
