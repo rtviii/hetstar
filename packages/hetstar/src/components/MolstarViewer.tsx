@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { memo, useEffect, useRef } from "react";
 import type { ColorTheme } from "molstar/lib/mol-theme/color";
 import { useMolstarViewer } from "../hooks/useMolstarViewer";
 import type { MolstarViewer as MolstarViewerInstance } from "../lib/molstar/viewer";
@@ -9,7 +9,10 @@ import type { StructureView } from "../lib/molstar/style";
 // manages lifecycle via the hook, and (re)loads whenever `data` (or the requested view) changes.
 // New data under the same `sceneKey` replaces the primary model alone and keeps the camera;
 // a new scene clears the whole tree.
-export default function MolstarViewer({
+// memoized: the host renders often and this wrapper's props hold still between loads
+export default memo(MolstarViewer);
+
+function MolstarViewer({
   data,
   sceneKey = null,
   schedule,

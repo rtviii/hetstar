@@ -5,6 +5,7 @@ import { positionOf, refAt, residueKey } from "@dynamic-pdb/hetkit/model";
 import type { AtomTable, ChainSequence, ResidueRef, SecondarySpan, SequenceModel } from "@dynamic-pdb/hetkit/model";
 import type { AnnotationsBySource } from "../../lib/annotations/pdbe";
 import type { ConformerPlan, ResidueRange } from "../../lib/molstar/conformers";
+import { createStore, useStoreValue, type ReadableStore } from "../../lib/lab/store";
 import { PinPopover, Segmented } from "../compare/ui";
 import { defaultEnabledLanes, LANE_MODULES } from "./registry";
 import type { LaneContext, LaneMetric, LaneModule, LaneView, PositionSpan } from "./types";
@@ -170,6 +171,67 @@ function Column({ span, length, color, minFrac }: { span: PositionSpan; length: 
   );
 }
 
+// --- hover ---
+// The hovered position changes at pointer rate, from the pointer over the lanes and from the
+// pointer over the 3D view. Neither is state of the panel: both are stores, read by the two
+// small components below (the column over the board, the readout line under it), so a hover
+// renders those two and not the stripe, the ruler and every row.
+
+/** a residue hovered in 3D, as the host has it */
+export interface HoverResidue {
+  chainId: string;
+  authSeqId: number;
+  insCode: string;
+}
+
+interface HoverSource {
+  /** the position under the pointer in the lanes */
+  local: ReadableStore<number | null>;
+  /** the residue under the pointer in 3D */
+  external: ReadableStore<HoverResidue | null>;
+  model: SequenceModel | null;
+  chain: ChainSequence | null;
+}
+
+function useHoverPosition({ local, external, model, chain }: HoverSource): number | null {
+  const own = useStoreValue(local);
+  const other = useStoreValue(external);
+  if (own !== null) return own;
+  if (!other || !chain || !model || other.chainId !== chain.chain) return null;
+  return positionOf(model, { chain: other.chainId, seq: other.authSeqId, ins: other.insCode });
+}
+
+function HoverColumn({ source, length, minFrac }: { source: HoverSource; length: number; minFrac: number }) {
+  const pos = useHoverPosition(source);
+  if (pos === null) return null;
+  return <Column span={{ start: pos, end: pos }} length={length} color={COLOR_HOVER} minFrac={minFrac} />;
+}
+
+function HoverReadout({
+  source,
+  ctx,
+  lanes,
+  idle,
+}: {
+  source: HoverSource;
+  ctx: LaneContext | null;
+  lanes: readonly LaneModule[];
+  /** shown while nothing is hovered */
+  idle: ReactNode;
+}) {
+  const pos = useHoverPosition(source);
+  const readout = useMemo(() => {
+    if (!ctx || pos === null) return null;
+    const parts: string[] = [];
+    for (const m of lanes) {
+      const r = m.readout?.(ctx, pos);
+      if (r) parts.push(r);
+    }
+    return parts.join(" · ");
+  }, [ctx, pos, lanes]);
+  return readout ? <span className="truncate text-ink-secondary">{readout}</span> : <>{idle}</>;
+}
+
 // The lane on/off drawer as its own component: its rows probe every module's
 // unavailable(ctx) (some walk the whole chain), so they must run only while the
 // popover is open — PinPopover mounts content lazily — not on every host render.
@@ -280,7 +342,11 @@ const ChainHeader = memo(function ChainHeader({
   );
 });
 
-export default function SequenceLanes({
+// Memoized: the host renders for many things the lanes do not show (a slider, a popup, a
+// model on its way), and it hands this panel props that hold still across those.
+export default memo(SequenceLanes);
+
+function SequenceLanes({
   model,
   aTable,
   confPlan,
@@ -288,7 +354,7 @@ export default function SequenceLanes({
   metrics,
   annotations,
   metricLanes,
-  hoverRef,
+  hover,
   selection,
   onHover,
   onSelect,
@@ -310,8 +376,8 @@ export default function SequenceLanes({
   annotations: AnnotationsBySource | "loading" | null;
   /** one lane module per metric (makeMetricLane), built once by the host */
   metricLanes: readonly LaneModule[];
-  /** residue hovered in 3D, mirrored as a column */
-  hoverRef: ResidueRef | null;
+  /** residue hovered in 3D, mirrored as a column; a store, so a hover does not render the panel */
+  hover: ReadableStore<HoverResidue | null>;
   /** the committed selection (normalized ranges; a single residue is from === to) */
   selection: ResidueRange[];
   onHover: (ref: ResidueRef | null) => void;
@@ -339,7 +405,7 @@ export default function SequenceLanes({
   const [fitWidth, setFitWidth] = useState(0);
   const [enabled, setEnabled] = useState<Set<string>>(defaultEnabledLanes);
   const [expandedLanes, setExpandedLanes] = useState<ReadonlySet<string>>(new Set());
-  const [localHover, setLocalHover] = useState<number | null>(null);
+  const localHover = useMemo(() => createStore<number | null>(null), []);
   const [drag, setDrag] = useState<[number, number] | null>(null);
   const [viewerNode, setViewerNode] = useState<HTMLDivElement | null>(null);
   const [laneNode, setLaneNode] = useState<HTMLDivElement | null>(null);
@@ -516,11 +582,11 @@ export default function SequenceLanes({
     (pos: number | null) => {
       if (pos === lastHoverRef.current) return;
       lastHoverRef.current = pos;
-      setLocalHover(pos);
+      localHover.set(pos);
       const p = pos && chain ? chain.positions[pos - 1] : null;
       onHover(p && p.observed ? p.ref : null);
     },
-    [chain, onHover],
+    [chain, onHover, localHover],
   );
 
   const selectSpan = useCallback(
@@ -591,8 +657,10 @@ export default function SequenceLanes({
         : [],
     [chain, selection],
   );
-  const hoverPos =
-    localHover ?? (hoverRef && chain && hoverRef.chain === chain.chain && model ? positionOf(model, hoverRef) : null);
+  const hoverSource = useMemo<HoverSource>(
+    () => ({ local: localHover, external: hover, model, chain }),
+    [localHover, hover, model, chain],
+  );
   const dragSpan: PositionSpan | null = drag ? { start: Math.min(drag[0], drag[1]), end: Math.max(drag[0], drag[1]) } : null;
 
   // Right click mirrors the 3D canvas: the host applies the shared policy (a live
@@ -622,18 +690,6 @@ export default function SequenceLanes({
       }),
     [],
   );
-
-  const readout = useMemo(() => {
-    if (!ctx) return null;
-    const pos = hoverPos;
-    if (pos === null) return null;
-    const parts: string[] = [];
-    for (const m of lanes) {
-      const r = m.readout?.(ctx, pos);
-      if (r) parts.push(r);
-    }
-    return parts.join(" · ");
-  }, [ctx, hoverPos, lanes]);
 
   const ticks = useMemo(() => (chain ? rulerTicks(chain, view.cell) : []), [chain, view.cell]);
 
@@ -789,24 +845,22 @@ export default function SequenceLanes({
                 <Column key={i} span={s} length={length} color={COLOR_SELECTION} minFrac={laneWidth > 0 ? 2 / laneWidth : 0} />
               ))
             )}
-            {hoverPos !== null && (
-              <Column
-                span={{ start: hoverPos, end: hoverPos }}
-                length={length}
-                color={COLOR_HOVER}
-                minFrac={laneWidth > 0 ? 2 / laneWidth : 0}
-              />
-            )}
+            <HoverColumn source={hoverSource} length={length} minFrac={laneWidth > 0 ? 2 / laneWidth : 0} />
           </div>
         </div>
       )}
 
       <div className="flex h-[18px] shrink-0 items-center overflow-hidden whitespace-nowrap px-2.5 font-mono text-[9.5px] tabular-nums">
-        {readout ? (
-          <span className="truncate text-ink-secondary">{readout}</span>
-        ) : chain ? (
-          <span className="truncate text-ink-faint">click: select · drag: range · shift: add · click a feature: its span · pinch or +/-: zoom</span>
-        ) : null}
+        <HoverReadout
+          source={hoverSource}
+          ctx={ctx}
+          lanes={lanes}
+          idle={
+            chain ? (
+              <span className="truncate text-ink-faint">click: select · drag: range · shift: add · click a feature: its span · pinch or +/-: zoom</span>
+            ) : null
+          }
+        />
       </div>
     </div>
   );

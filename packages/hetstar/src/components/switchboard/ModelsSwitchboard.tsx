@@ -1,5 +1,5 @@
 "use client";
-import { type Dispatch, type PointerEvent as ReactPointerEvent, type SetStateAction, useEffect, useMemo, useState } from "react";
+import { memo, type Dispatch, type PointerEvent as ReactPointerEvent, type SetStateAction, useEffect, useMemo, useState } from "react";
 import { Vec3 } from "molstar/lib/mol-math/linear-algebra";
 import { frameOffset } from "@dynamic-pdb/hetkit/metrics";
 import type { AtomTable, ResidueRef } from "@dynamic-pdb/hetkit/model";
@@ -154,7 +154,11 @@ function modelFacts(
   return facts;
 }
 
-export default function ModelsSwitchboard({
+// Memoized: the host renders for much that the dock does not show (a slider, the popup, a
+// lane toggle), and every render of the dock renders every card.
+export default memo(ModelsSwitchboard);
+
+function ModelsSwitchboard({
   open,
   onOpen,
   mainViewer,
@@ -193,7 +197,16 @@ export default function ModelsSwitchboard({
   const poseGroup = useMemo(() => createPoseGroup(), []);
 
   const models = useMemo(() => entry?.models ?? [], [entry]);
-  const active = open && primaryLoaded;
+  // The replicas wait for an entry's main view to come in the first time, and from then on
+  // stay through a switch of the main view to another model (during which primaryLoaded is
+  // false for a while): gated on primaryLoaded alone, every switch unmounted every replica,
+  // and each came back as a new Mol* plugin parsing its model's file again.
+  const [startedEntry, setStartedEntry] = useState<typeof entry>(null);
+  useEffect(() => {
+    if (primaryLoaded && entry) setStartedEntry(entry);
+  }, [primaryLoaded, entry]);
+  const started = primaryLoaded || (entry !== null && startedEntry === entry);
+  const active = open && started;
 
   // the models whose replica is on are the ones the board lists as replicas
   const replicaIds = useMemo(
@@ -216,7 +229,7 @@ export default function ModelsSwitchboard({
   }, [active, models, cards, requestBundle, onNeedStoredData]);
 
   // the main camera is the pose reference
-  const mainCamera = primaryLoaded ? (mainViewer?.ctx?.canvas3d?.camera ?? null) : null;
+  const mainCamera = started ? (mainViewer?.ctx?.canvas3d?.camera ?? null) : null;
   useEffect(() => {
     if (!mainCamera) return;
     const member = poseGroup.join(mainCamera);
