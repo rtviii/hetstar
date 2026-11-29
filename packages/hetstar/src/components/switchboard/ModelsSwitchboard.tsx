@@ -303,13 +303,21 @@ function ModelsSwitchboard({
     event.preventDefault();
     const startX = event.clientX;
     const startWidth = width;
+    // one render of the panel per frame, however many pointer events the frame brought
+    let frame: number | null = null;
     const onMove = (move: PointerEvent) => {
       rememberedWidth = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, startWidth + startX - move.clientX));
-      setWidth(rememberedWidth);
+      if (frame !== null) return;
+      frame = requestAnimationFrame(() => {
+        frame = null;
+        setWidth(rememberedWidth);
+      });
     };
     const onUp = () => {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
+      if (frame !== null) cancelAnimationFrame(frame);
+      setWidth(rememberedWidth);
     };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);

@@ -6,6 +6,7 @@ import type { BundleState } from "../../hooks/useModelBundles";
 import { useReplicaViewer } from "../../hooks/useReplicaViewer";
 import { hexCss } from "../../lib/lab/color";
 import type { Emitter } from "../../lib/lab/emitter";
+import { settledResize } from "../../lib/lab/settled-resize";
 import { conformerPlanOf } from "../../lib/lab/model-bundle";
 import type { LabSelection } from "../../lib/lab/selection";
 import type { ModelLook } from "../../lib/molstar/appearance";
@@ -68,14 +69,17 @@ function ReplicaCanvas({
     const member = poseGroup.join(camera, { fitted: () => viewer.fitSphere });
     viewer.onLoaded = () => member.refit();
     const container = containerRef.current;
-    const observer = new ResizeObserver(() => {
+    // one resize for a single change of size, one more at the end of a dragged panel edge
+    const resize = settledResize(() => {
       viewer.handleResize();
       member.refit();
     });
+    const observer = new ResizeObserver(resize.request);
     if (container) observer.observe(container);
     return () => {
       viewer.onLoaded = null;
       observer.disconnect();
+      resize.cancel();
       member.leave();
     };
   }, [viewer, poseGroup]);

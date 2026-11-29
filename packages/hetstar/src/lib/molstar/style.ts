@@ -9,16 +9,23 @@ export const STYLIZED_POSTPROCESSING = {
     name: "on" as const,
     params: { scale: 0.5, color: Color(0x000000), threshold: 0.33, includeTransparent: true },
   },
+  // The occlusion is paid on every frame of the main view (a hover redraws it too), per
+  // pixel and per sample, and it is a soft, wide shade (radius 2^5 A) that is blurred after
+  // it is sampled. So it is sampled at three quarters of the size Mol* would take and with
+  // half of Mol*'s 32 samples per pixel, which is under a third of the work; the blur kernel
+  // is narrowed to match, so that it spreads over the same width on screen as before. For
+  // Mol*'s own numbers: resolutionScale 1, samples 32, blurKernelSize 15. Not measured on
+  // screen yet: if the shade looks coarser, raise samples first.
   occlusion: {
     name: "on" as const,
     params: {
       multiScale: { name: "off" as const, params: {} },
       radius: 5,
       bias: 0.8,
-      blurKernelSize: 15,
+      blurKernelSize: 11,
       blurDepthBias: 0.5,
-      samples: 32,
-      resolutionScale: 1,
+      samples: 16,
+      resolutionScale: 0.75,
       color: Color(0x000000),
     },
   },
