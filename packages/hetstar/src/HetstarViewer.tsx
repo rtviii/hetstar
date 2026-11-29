@@ -158,7 +158,7 @@ import { bondVariabilityTrack, type MemberBondRecord } from "./lib/lab/bond-vari
 import { syncSelRepOverlays, type SelRepOverlay } from "./lib/molstar/selrep";
 import SequenceLanes from "./components/lanes/SequenceLanes";
 import { makeMetricLane } from "./components/lanes/PlotLanes";
-import type { LaneMetric } from "./components/lanes/types";
+import type { LaneMetric, LaneMetricSource } from "./components/lanes/types";
 import { fetchPdbeAnnotations, mapAnnotations, type AnnotationsBySource, type PdbeRaw } from "./lib/annotations/pdbe";
 import {
   displayDomain,
@@ -267,6 +267,34 @@ interface Paints {
 }
 const NO_PAINTS: Paints = { main: null, models: new Map(), domains: new Map() };
 const NO_PLAN = planConformers(null);
+
+type LaneAnswer = LaneMetric | string | undefined;
+/** one LaneMetricSource and what it has handed out (see laneMetrics in the viewer) */
+interface LaneMetricsState {
+  source: LaneMetricSource;
+  /** every answer the source gave: what the next pass checks to decide whether it still holds */
+  given: Map<string, LaneAnswer>;
+  /** resolves a metric now; handed the last answer for it, which it returns again when the track is the same */
+  resolve: (id: string, last: LaneAnswer) => LaneAnswer;
+}
+/** `last`: the newest answer per metric over every source of one viewer, so that an entry
+ * keeps its identity from one source to the next while its track is the same */
+function laneMetricsState(resolve: LaneMetricsState["resolve"], last: Map<string, LaneAnswer>): LaneMetricsState {
+  const state: LaneMetricsState = {
+    given: new Map(),
+    resolve,
+    source: {
+      get(id) {
+        if (state.given.has(id)) return state.given.get(id);
+        const value = state.resolve(id, last.get(id));
+        last.set(id, value);
+        state.given.set(id, value);
+        return value;
+      },
+    },
+  };
+  return state;
+}
 /** one empty list for every model that is not an ensemble, so memoized children see no change */
 const NO_MEMBERS: number[] = [];
 
@@ -297,6 +325,8 @@ function formatBound(value: number): string {
 const DEFAULT_CLIP_RADIUS = 5;
 /** what the main view frames after a click on a replica at a spot the main model lacks, in angstrom */
 const NAVIGATE_RADIUS = 8;
+// how long the member slider rests before the interaction pass runs on the frame it stopped on
+const BONDS_SETTLE_MS = 120;
 // structure-factor downloads above this ask before fetching (PanDDA deposits run to hundreds of MB)
 const SF_CONFIRM_MB = 50;
 
@@ -489,8 +519,10 @@ export default function HetstarViewer({
   const frameOnRevealRef = useRef(false);
   // which MODEL frame of a multi-model (ensemble) main model is on screen
   const [memberIndex, setMemberIndex] = useState(0);
-  // bumps once a member scrub's Mol* commit has landed: memberIndex changes first, while
-  // getCurrentStructure() still returns the previous frame
+  // the member asked for: what the sliders show. It moves with every input event, while
+  // memberIndex and everything computed from the frame follow once Mol* has that frame up.
+  const [memberTarget, setMemberTarget] = useState(0);
+  // bumps with memberIndex, once a member scrub's Mol* commit has landed
   const [frameVersion, setFrameVersion] = useState(0);
 
   // --- density state ---
@@ -776,6 +808,7 @@ export default function HetstarViewer({
       mainHiddenRef.current = true;
       setMainRevealed(false);
       setMemberIndex(0);
+      setMemberTarget(0);
       setAText(null);
       setATable(null);
       setAFile(null);
@@ -1278,6 +1311,7 @@ export default function HetstarViewer({
   // no state-tree writes, so it does not ride the styling serializer.
 
   const [bonds, setBonds] = useState<BondPair[] | null>(null);
+  const bondsFrameRef = useRef(frameVersion);
   useEffect(() => {
     const ctx = viewer?.ctx;
     const structure = ctx && viewer && primaryLoaded ? viewer.getCurrentStructure() : undefined;
@@ -1290,13 +1324,26 @@ export default function HetstarViewer({
       return;
     }
     let stale = false;
-    computeBonds(ctx, structure)
-      .then((b) => {
-        if (!stale) setBonds(b);
-      })
-      .catch((e) => console.error("interaction computation failed:", e));
+    const compute = () => {
+      // the structure as it is when the pass starts: the frame may have moved on
+      const current = viewer?.getCurrentStructure();
+      if (stale || !current) return;
+      computeBonds(ctx, current)
+        .then((b) => {
+          if (!stale) setBonds(b);
+        })
+        .catch((e) => console.error("interaction computation failed:", e));
+    };
+    // A model's first frame is computed at once. A frame reached by scrubbing waits until the
+    // slider rests: the interaction pass covers the whole structure, and run for every frame
+    // that lands during a drag it was most of the work of the drag.
+    const scrubbed = bondsFrameRef.current !== frameVersion;
+    bondsFrameRef.current = frameVersion;
+    const timer = scrubbed ? setTimeout(compute, BONDS_SETTLE_MS) : null;
+    if (!scrubbed) compute();
     return () => {
       stale = true;
+      if (timer) clearTimeout(timer);
     };
     // frameVersion, not memberIndex: a scrub swaps the structure under the same refs, and
     // reading it before the commit lands would bake the previous frame's coordinates into
@@ -1776,18 +1823,30 @@ export default function HetstarViewer({
     [aFile, ensembleInfo],
   );
 
-  // switch the visible member: Mol* scrubs the frame in place (setModelIndex), and the
-  // atom-table swap recomputes everything downstream — altlocs, lanes, metrics, the
-  // selection support table
+  // Switch the visible member. The slider moves at once (memberTarget); the frame itself is
+  // one task on the styling queue, so it never overlaps a style commit and a drag collapses
+  // to the newest member asked for while Mol* is still building the one before. Only when a
+  // frame is up do the member, its atom table and the frame count move, in one render: that
+  // swap recomputes everything downstream (altlocs, lanes, metrics, the selection support
+  // table), and it used to run for every input event of a drag, ahead of the frame.
+  const memberTablesRef = useRef(memberTables);
+  memberTablesRef.current = memberTables;
   const setMember = useCallback(
     (i: number) => {
-      if (!memberTables.length) return;
+      if (!memberTables.length || !viewer) return;
       const clamped = Math.max(0, Math.min(memberTables.length - 1, i));
-      setMemberIndex(clamped);
-      if (viewer) void viewer.setModelIndex(clamped).then(() => setFrameVersion((v) => v + 1));
-      setATable(memberTables[clamped]);
+      setMemberTarget(clamped);
+      const structureRef = viewer.getPrimaryStructureRef();
+      runStyling("member", async () => {
+        // the model was replaced while this waited
+        if (viewer.getPrimaryStructureRef() !== structureRef || memberTablesRef.current !== memberTables) return;
+        await viewer.setModelIndex(clamped);
+        setMemberIndex(clamped);
+        setATable(memberTables[clamped]);
+        setFrameVersion((v) => v + 1);
+      });
     },
-    [memberTables, viewer],
+    [memberTables, viewer, runStyling],
   );
   // a model that returns as the main view steps back to the member it was left on
   useEffect(() => {
@@ -1948,55 +2007,51 @@ export default function HetstarViewer({
     resolution: entry?.resolution ?? null,
   });
 
-  // Every metric of the main view's model: a whole-model track keyed for the lanes, or the reason the metric is unavailable (shown
-  // in the lanes drawer). The 3D projection below draws from the same map, so lane and
-  // surface always agree. Entries and the map itself keep their identity while nothing in
-  // them changed, so a replica loading another model does not repaint the density.
-  const laneMetricsRef = useRef<Map<string, LaneMetric | string>>(new Map());
-  const laneMetrics = useMemo<Map<string, LaneMetric | string>>(() => {
+  // The metrics of the main view's model, as the lanes, the sequence colour and the map paint
+  // read them: a whole-model track, or the reason there is none. A metric is resolved when
+  // it is first asked for. All of them used to be resolved here on every change of the
+  // model's atoms (each step of the member slider, each model that came in), shown or not.
+  // The object and its entries keep their identity while every answer already given still
+  // holds, so a replica loading another model does not repaint the lanes or the density;
+  // when one changed, a new object goes out and its readers ask again for what they show.
+  const laneMetricsRef = useRef<LaneMetricsState | null>(null);
+  const lastLaneAnswersRef = useRef(new Map<string, LaneAnswer>());
+  const laneMetrics = useMemo<LaneMetricSource>(() => {
+    const resolve = (id: string, kept: LaneAnswer): LaneAnswer => {
+      if (!mainModelId || !primaryModel) return undefined;
+      const metricId = id as MetricId;
+      const outcome = modelMetrics.resolve(mainModelId, metricId);
+      if (typeof outcome === "string") return outcome;
+      if (kept && typeof kept !== "string" && kept.track === outcome) return kept;
+      return {
+        id,
+        name: metricLabel(metricId),
+        unit: metricUnit(metricId) || null,
+        colors: METRIC_UI[metricId].colors,
+        domain: displayDomain(metricId, outcome),
+        track: outcome,
+      };
+    };
     const previous = laneMetricsRef.current;
-    const out = new Map<string, LaneMetric | string>();
-    if (mainModelId && primaryModel) {
-      for (const id of METRIC_ORDER) {
-        const outcome = modelMetrics.resolve(mainModelId, id);
-        if (typeof outcome === "string") {
-          out.set(id, outcome);
-          continue;
-        }
-        const kept = previous.get(id);
-        out.set(
-          id,
-          kept && typeof kept !== "string" && kept.track === outcome
-            ? kept
-            : {
-                id,
-                name: metricLabel(id),
-                unit: metricUnit(id) || null,
-                colors: METRIC_UI[id].colors,
-                domain: displayDomain(id, outcome),
-                track: outcome,
-              },
-        );
+    const last = lastLaneAnswersRef.current;
+    let unchanged = previous !== null;
+    if (previous) {
+      for (const [id, given] of previous.given) {
+        const now = resolve(id, given);
+        last.set(id, now);
+        if (now !== given) unchanged = false;
       }
     }
-    const unchanged = out.size === previous.size && [...out].every(([id, value]) => previous.get(id) === value);
-    if (unchanged) return previous;
-    laneMetricsRef.current = out;
-    return out;
+    if (previous && unchanged) {
+      previous.resolve = resolve;
+      return previous.source;
+    }
+    // what is asked of the new source is resolved again, which the metric engine answers
+    // from its cache; what is not asked for any more is dropped here
+    const next = laneMetricsState(resolve, last);
+    laneMetricsRef.current = next;
+    return next.source;
   }, [mainModelId, primaryModel, modelMetrics]);
-
-  // the main view's on-request metrics, for the paint picker
-  const mainRequests = useMemo(
-    () =>
-      mainModelId
-        ? {
-            state: (id: MetricId) => modelMetrics.requested(mainModelId, id),
-            compute: (id: MetricId) => modelMetrics.compute(mainModelId, id),
-            erase: (id: MetricId) => modelMetrics.erase(mainModelId, id),
-          }
-        : null,
-    [mainModelId, modelMetrics],
-  );
 
   const metricLaneModules = useMemo(
     () => METRIC_ORDER.map((id) => makeMetricLane(id, metricLabel(id), metricDescription(id))),
@@ -2482,6 +2537,7 @@ export default function HetstarViewer({
       mainHiddenRef.current = true;
       setMainRevealed(false);
       setMemberIndex(0);
+      setMemberTarget(0);
       setShownConformers(kept?.shownConformers ?? new Set());
       setGlobalAlt(kept?.globalAlt ?? null);
       setModuleState(kept?.moduleState);
@@ -2713,14 +2769,11 @@ export default function HetstarViewer({
   const boardTargets = useMemo<BoardTarget[]>(() => {
     if (!entry || !mainModelId) return [];
     const available: BoardCell = { state: "available" };
-    const mainMetricCell = (id: MetricId): BoardCell => {
-      const metric = laneMetrics.get(id);
-      return metricCell(typeof metric === "string" ? metric : metric ? null : "loading", mainRequests?.state(id) ?? null);
-    };
+    // whether a metric can be shown, asked without computing it: the board lists every
+    // metric against every target, and most of those cells are never chosen
     const modelMetricCell = (modelId: string, id: MetricId): BoardCell =>
-      modelId === mainModelId
-        ? mainMetricCell(id)
-        : metricCell(modelMetrics.unavailable(modelId, id), modelMetrics.requested(modelId, id));
+      metricCell(modelMetrics.unavailable(modelId, id), modelMetrics.requested(modelId, id));
+    const mainMetricCell = (id: MetricId): BoardCell => modelMetricCell(mainModelId, id);
     // a metric computed on request is computed by choosing it
     const computeFor = (modelId: string, id: MetricId) => {
       if (modelMetrics.requested(modelId, id)?.status === "absent") modelMetrics.compute(modelId, id);
@@ -2857,8 +2910,6 @@ export default function HetstarViewer({
     entry,
     mainModelId,
     cards,
-    laneMetrics,
-    mainRequests,
     preset.colorModes,
     mapColorSource,
     sequenceColorSource,
@@ -2880,15 +2931,21 @@ export default function HetstarViewer({
   // one model alone, or the sequence lane alone
   const boardScope = colorBoard.scope;
   const scopeModel = boardScope.kind === "model" ? (entry?.models.find((model) => model.id === boardScope.modelId) ?? null) : null;
-  const scopedTargets = boardTargets.filter((target) => {
-    if (boardScope.kind === "sequence") return target.id === TARGET_SEQUENCE;
-    if (boardScope.kind === "model") return target.id === modelTarget(boardScope.modelId);
-    if (target.id === TARGET_SEQUENCE) return false;
-    if (target.id === TARGET_MAP) return true;
-    const model = entry?.models.find((candidate) => modelTarget(candidate.id) === target.id);
-    const card = model ? cards[model.id] : undefined;
-    return !!model && !!card && (model.id === mainModelId || card.sceneVisible || card.replica);
-  });
+  // (the lists and callbacks handed to the board keep their identity between the renders
+  // that do not change them, so its matrix is skipped on those)
+  const scopedTargets = useMemo(
+    () =>
+      boardTargets.filter((target) => {
+        if (boardScope.kind === "sequence") return target.id === TARGET_SEQUENCE;
+        if (boardScope.kind === "model") return target.id === modelTarget(boardScope.modelId);
+        if (target.id === TARGET_SEQUENCE) return false;
+        if (target.id === TARGET_MAP) return true;
+        const model = entry?.models.find((candidate) => modelTarget(candidate.id) === target.id);
+        const card = model ? cards[model.id] : undefined;
+        return !!model && !!card && (model.id === mainModelId || card.sceneVisible || card.replica);
+      }),
+    [boardTargets, boardScope, entry, cards, mainModelId],
+  );
   const boardTitle =
     boardScope.kind === "sequence"
       ? "Sequence colour"
@@ -2897,17 +2954,21 @@ export default function HetstarViewer({
         : "Style";
 
   const referenceName = referenceModel && entry ? modelDisplayName(referenceModel, entry.models) : null;
-  const boardTip = (row: BoardRowId): TipContent | null => {
-    const shape = shapeTip(row);
-    if (shape) return shape;
-    const metric = metricOfSource(row);
-    return metric ? metricTooltip(metric, { referenceName, sfFile }) : lookTip(row);
-  };
+  const boardTip = useCallback(
+    (row: BoardRowId): TipContent | null => {
+      const shape = shapeTip(row);
+      if (shape) return shape;
+      const metric = metricOfSource(row);
+      return metric ? metricTooltip(metric, { referenceName, sfFile }) : lookTip(row);
+    },
+    [referenceName, sfFile],
+  );
 
   // the end of a row: a representation's scale, and for a metric the range it is coloured on, with the recompute and erase of one computed on
   // request (acting on every shown model that has it)
-  const requestModelIds = [...new Set([...sceneModelIds, ...boxedModelIds])];
-  const boardRowExtra = (row: BoardRowId) => {
+  const requestModelIds = comparedIds;
+  const paintDomains = paints.domains;
+  const boardRowExtra = useCallback((row: BoardRowId) => {
     const kind = repOfRow(row);
     if (kind) {
       const type = repTypeOfKind(kind);
@@ -2935,7 +2996,7 @@ export default function HetstarViewer({
     }
     const metric = metricOfSource(row);
     if (!metric) return null;
-    const domain = paints.domains.get(metric);
+    const domain = paintDomains.get(metric);
     const unit = metricUnit(metric);
     const computed = METRIC_UI[metric].onRequest
       ? requestModelIds.filter((id) => modelMetrics.requested(id, metric)?.status === "ready")
@@ -2972,7 +3033,7 @@ export default function HetstarViewer({
         )}
       </span>
     );
-  };
+  }, [baseStyle, paintDomains, requestModelIds, modelMetrics]);
 
   // every altloc letter of the main model, with how many residues carry it (the state buttons)
   const stateLetters = useMemo(() => {
@@ -3219,7 +3280,7 @@ export default function HetstarViewer({
       }
       primaryLoaded={primaryLoaded}
       memberNums={ensembleInfo?.modelNums ?? []}
-      memberIndex={memberIndex}
+      memberIndex={memberTarget}
       onMember={setMember}
       bondRows={bondRows}
       bondsReady={bonds !== null}
@@ -3513,7 +3574,7 @@ export default function HetstarViewer({
               onStyle={openModelStyle}
               styleModelId={colorBoard.open && boardScope.kind === "model" ? boardScope.modelId : null}
               memberNumbers={ensembleInfo?.modelNums ?? NO_MEMBERS}
-              memberIndex={memberIndex}
+              memberIndex={memberTarget}
               onMember={setMember}
               bundles={bundles}
               metrics={modelMetrics}

@@ -8,7 +8,7 @@ import type { ConformerPlan, ResidueRange } from "../../lib/molstar/conformers";
 import { createStore, useStoreValue, type ReadableStore } from "../../lib/lab/store";
 import { PinPopover, Segmented } from "../compare/ui";
 import { defaultEnabledLanes, LANE_MODULES } from "./registry";
-import type { LaneContext, LaneMetric, LaneModule, LaneView, PositionSpan } from "./types";
+import type { LaneContext, LaneMetric, LaneMetricSource, LaneModule, LaneView, PositionSpan } from "./types";
 
 // The sequence lanes host: a title stripe (the fold, the chain, its facts, the tools), a
 // ruler in author numbering whose corner cell holds the lane picker, one ruled row per
@@ -371,7 +371,7 @@ function SequenceLanes({
   confPlan: ConformerPlan;
   secondaryByChain: Map<string, SecondarySpan[]> | null;
   /** computed tracks by metric id; a string is why that metric cannot be computed yet */
-  metrics: Map<string, LaneMetric | string>;
+  metrics: LaneMetricSource;
   /** PDBe annotations, host-fetched; "loading" while in flight, null without a PDB id */
   annotations: AnnotationsBySource | "loading" | null;
   /** one lane module per metric (makeMetricLane), built once by the host */
@@ -511,19 +511,34 @@ function SequenceLanes({
   // trackpad pinch (a wheel event with ctrlKey) zooms about the residue under the pointer
   useEffect(() => {
     if (!viewerNode || !laneNode || fitCell === null) return;
+    // A pinch sends several wheel events per frame, and every zoom step renders the panel
+    // and redraws each lane's canvas at its new width: the events of a frame add up to one step.
+    let frame: number | null = null;
+    let pendingDelta = 0;
+    let pointerX = 0;
     const onWheel = (e: WheelEvent) => {
       if (!e.ctrlKey) return;
       e.preventDefault();
-      const box = laneNode.getBoundingClientRect();
-      anchorRef.current = { fraction: (e.clientX - box.left) / box.width, clientX: e.clientX };
-      const factor = Math.exp(-e.deltaY / PINCH);
-      setZoom((prev) => {
-        const next = (prev ?? fitCell) * factor;
-        return next <= fitCell ? null : Math.min(next, MAX_ZOOM);
+      pendingDelta += e.deltaY;
+      pointerX = e.clientX;
+      if (frame !== null) return;
+      frame = requestAnimationFrame(() => {
+        frame = null;
+        const factor = Math.exp(-pendingDelta / PINCH);
+        pendingDelta = 0;
+        const box = laneNode.getBoundingClientRect();
+        anchorRef.current = { fraction: (pointerX - box.left) / box.width, clientX: pointerX };
+        setZoom((prev) => {
+          const next = (prev ?? fitCell) * factor;
+          return next <= fitCell ? null : Math.min(next, MAX_ZOOM);
+        });
       });
     };
     viewerNode.addEventListener("wheel", onWheel, { passive: false });
-    return () => viewerNode.removeEventListener("wheel", onWheel);
+    return () => {
+      viewerNode.removeEventListener("wheel", onWheel);
+      if (frame !== null) cancelAnimationFrame(frame);
+    };
   }, [viewerNode, laneNode, fitCell]);
   useEffect(() => {
     const held = anchorRef.current;
