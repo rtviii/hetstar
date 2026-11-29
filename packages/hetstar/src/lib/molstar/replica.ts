@@ -11,7 +11,7 @@ import type { FitSphere } from "./camera-sync";
 import { applyModelLook, applyModelVisibility, type ModelLook } from "./appearance";
 import type { ConformerPlan, ResidueRange } from "./conformers";
 import { ensureLookingGlass, type LookingGlass, type LookingGlassRefs } from "./looking-glass";
-import { executeQuery, residueLoci, selectionExpression } from "./queries";
+import { residueLoci, selectionLoci } from "./queries";
 import { DEFAULT_REP_STYLE, ensureLabComponents, repTypeOfKind, type CompSplit, type RepStyle } from "./repstyle";
 import { syncSelRepOverlays, type SelRepOverlay } from "./selrep";
 import { replicaSpec } from "./spec";
@@ -337,8 +337,7 @@ export class ReplicaViewer {
     const structure = this.structure();
     if (!structure) return;
     const selects = ctx.managers.interactivity.lociSelects;
-    const expression = selectionExpression(this.selection);
-    const loci = expression ? executeQuery(expression, structure) : null;
+    const loci = selectionLoci(structure, this.selection);
     if (loci) {
       selects.selectOnly({ loci }, false);
       return;
