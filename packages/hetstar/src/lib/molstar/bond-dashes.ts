@@ -17,11 +17,14 @@ import { setReprsPickable, type ClipObjectSpec } from "./density";
 // contacts to never-rendered waters, and whose parentDisplay:"full" path suppresses most
 // intra-unit dashes through a members/offsets indexing bug in molstar 5.11).
 
-/** one dashed cylinder: world-space endpoints + resolved color + hover label */
+/** one dashed cylinder: world-space endpoints, a resolved colour per half, and a hover label.
+ * Each half takes the colour of the atoms it starts from, like a covalent bond's two halves,
+ * so a dash always matches what it joins. */
 export interface BondDash {
   start: [number, number, number];
   end: [number, number, number];
-  color: number;
+  colorStart: number;
+  colorEnd: number;
   label: string;
 }
 
@@ -53,9 +56,13 @@ const BondDashesShape = PluginStateTransform.BuiltIn({
               "bond-dashes",
               data,
               buildDashMesh(data.dashes, data.radius),
-              (g) => Color(data.dashes[g]?.color ?? ALT_SHARED_COLOR),
+              // two groups per dash: its start half, then its end half
+              (g) => {
+                const dash = data.dashes[g >> 1];
+                return Color((g & 1 ? dash?.colorEnd : dash?.colorStart) ?? ALT_SHARED_COLOR);
+              },
               () => 1,
-              (g) => data.dashes[g]?.label ?? "",
+              (g) => data.dashes[g >> 1]?.label ?? "",
             ),
           geometryUtils: Mesh.Utils,
         },
@@ -73,13 +80,15 @@ function buildDashMesh(dashes: BondDash[], radius: number): Mesh {
   const q = Vec3();
   const props = { radiusTop: radius, radiusBottom: radius, radialSegments: 12 };
   for (let i = 0; i < dashes.length; i++) {
-    state.currentGroup = i; // group == dash index -> per-dash color/label
     Vec3.fromArray(a, dashes[i].start, 0);
     Vec3.fromArray(b, dashes[i].end, 0);
     // odd slot count, dashes on even slots: full-length dashes land on both ends
     // (Mol*'s addFixedCountDashedCylinder leaves a gap at the start, being meant for halves)
     const n = Math.max(3, 2 * Math.round(Vec3.distance(a, b) / (2 * DASH_PITCH)) + 1);
     for (let k = 0; k < n; k += 2) {
+      // group == 2 * dash index + half -> per-half colour, per-dash label; n is odd, so the
+      // middle slot is a dash, and it goes to the start half
+      state.currentGroup = 2 * i + (k > (n - 1) / 2 ? 1 : 0);
       Vec3.lerp(p, a, b, k / n);
       Vec3.lerp(q, a, b, (k + 1) / n);
       addCylinder(state, p, q, 1, props);

@@ -94,6 +94,9 @@ const CARD_SMALL_MOLECULE_SIZE = 0.3;
  * global spacefill default (vdW-scale 1.0 swallows the neighborhood) */
 export const SELREP_SPACEFILL_SIZE = 0.4;
 export const SELREP_BALLSTICK_SIZE = 0.22;
+/** the bond overlay's partner sticks: a little over every other stick overlay, so that where
+ * two cover the same atoms this one is the surface (it carries the letter colours) */
+export const BOND_STICKS_SIZE = 0.25;
 
 export type LabRole = "polymer" | "het" | "ion";
 const LAB_TAG: Record<LabRole, string> = { polymer: "lab-polymer", het: "lab-het", ion: "lab-ion" };
@@ -220,6 +223,33 @@ export function reprSpecForRole(role: LabRole, style: RepStyle, opts: { uniformC
             ? { color: "chain-id" as const }
             : uniformOnly(opts.uniformColor);
   return { type, typeParams, ...color };
+}
+
+/**
+ * An overlay of sticks (or small spheres) over a residue set, in the look of the model it
+ * lies on: its colour mode, or the metric painted on it. What a locus, the bond overlay's
+ * partners and a replica on a locus are drawn with.
+ */
+export function overlaySpec(
+  style: RepStyle,
+  opts: {
+    uniformColor: number;
+    type?: "ball-and-stick" | "spacefill";
+    sizeFactor?: number;
+    colorOverride?: { color: string; colorParams?: Record<string, unknown> };
+    clip?: unknown[];
+  },
+) {
+  const type = opts.type ?? "ball-and-stick";
+  const overlay: RepStyle = {
+    ...style,
+    type,
+    ballStick: { sizeFactor: opts.sizeFactor ?? SELREP_BALLSTICK_SIZE },
+    spacefill: { sizeFactor: opts.sizeFactor ?? SELREP_SPACEFILL_SIZE },
+  };
+  const base = reprSpecForRole("polymer", overlay, { uniformColor: opts.uniformColor });
+  const colored = opts.colorOverride ? { ...base, colorParams: undefined, ...opts.colorOverride } : base;
+  return { ...colored, typeParams: { ...colored.typeParams, clip: { variant: "pixel", objects: opts.clip ?? [] } } };
 }
 
 const ghostConformerColor = () => ({

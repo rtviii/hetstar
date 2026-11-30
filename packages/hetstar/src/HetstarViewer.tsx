@@ -26,7 +26,9 @@ import {
   BORN_HIDDEN,
   compSplitFromTable,
   ensureLabComponents,
+  BOND_STICKS_SIZE,
   NO_HYDROGENS,
+  overlaySpec,
   reprSpecForRole,
   REP_SCALE_RANGE,
   repTypeOfKind,
@@ -40,6 +42,8 @@ import {
 import { applyModelVisibility, syncSideChains, type ModelPaint } from "./lib/molstar/appearance";
 import {
   applyConformerStyling,
+  applyLetterLayers,
+  componentsForStructure,
   hiddenConformerSelectors,
   planConformers,
   representationRefsForStructure,
@@ -59,13 +63,24 @@ import {
   selectionExpression,
 } from "./lib/molstar/queries";
 import { addDistanceMeasurement, clearMeasurements, measurementCount } from "./lib/molstar/measurements";
-import { bondKey, computeBonds, isWaterEnd, type BondEndInfo, type BondPair } from "./lib/molstar/interactions";
+import { bondKey, computeBonds, isWaterEnd, type BondAtomRef, type BondEndInfo, type BondPair } from "./lib/molstar/interactions";
 import { ensureBondDashes, setBondDashesClip, type BondDash, type BondDashRefs } from "./lib/molstar/bond-dashes";
-import { ALT_FALLBACK_COLOR, ALT_SHARED_COLOR, AltColors } from "./lib/molstar/altloc-theme";
+import { ALT_FALLBACK_COLOR, AltColors } from "./lib/molstar/altloc-theme";
+import { paintLayersOf, type SelPaintOverlay } from "./lib/molstar/selpaint";
+import {
+  metricPaintLayers,
+  selectionsOverlap,
+  subtractSelection,
+  unionSelection,
+  wholeChains,
+  wholeSecondaryElements,
+  withNeighbours,
+} from "./lib/lab/selection-tools";
 import {
   addRange,
   EMPTY_SELECTION,
   formatRanges,
+  normalizeRanges,
   normalizeSelection,
   rangesContain,
   selectionIsEmpty,
@@ -122,7 +137,14 @@ import {
 import DensityFlyout from "./components/compare/DensityFlyout";
 import EntryCard from "./components/compare/EntryCard";
 import EntryChip from "./components/compare/EntryChip";
-import SelectionActionsPopup, { type ActionTarget, type ClipMode, type PickMode } from "./components/compare/SelectionActionsPopup";
+import SelectionActionsPopup, {
+  type ActionTarget,
+  type ClipMode,
+  type GrowActions,
+  type MenuLocus,
+  type PaintActions,
+  type PickMode,
+} from "./components/compare/SelectionActionsPopup";
 import SelectionFlyout, { type SelectionSummary } from "./components/compare/SelectionFlyout";
 import type { BondRow } from "./components/compare/BondList";
 import StyleTray from "./components/compare/StyleTray";
@@ -197,6 +219,7 @@ import {
 import type { AltGroupSelector } from "./lib/molstar/queries";
 import { FALLBACK_RESOLUTION, RSCC_DEFAULT_MASK_RADIUS, type Track } from "@dynamic-pdb/hetkit/metrics";
 import { Structure, StructureElement } from "molstar/lib/mol-model/structure";
+import { ElementSymbolColors } from "molstar/lib/mol-theme/color/element-symbol";
 import { setSubtreeVisibility } from "molstar/lib/mol-plugin/behavior/static/state";
 
 // HetstarViewer: the models of one entry against their shared map. One of them is the MAIN
@@ -215,24 +238,34 @@ function bondsForRanges(bonds: readonly BondPair[], ranges: readonly ResidueRang
   return bonds.filter((p) => touches(p.a) || touches(p.b));
 }
 
-// The dashes (and partner waters) of every bond overlay, drawn from exactly the segments the
+// The dashes of every bond overlay with what they join: the partner residues (drawn as
+// sticks) and the partner waters (drawn as small spheres), all from exactly the segments the
 // bond list was computed from. A segment is dropped when either end's conformer letter is
 // hidden on its residue (hiddenAltKeys: `chain|seq|letter`); shared "" segments always draw.
+// Each half of a dash takes the colour its end is drawn in (`endColor`).
 function dashesForOverlays(
   bonds: readonly BondPair[],
   overlays: readonly { key: string; ranges: ResidueRange[] }[],
   hiddenAltKeys: ReadonlySet<string>,
-): { dashes: BondDash[]; waters: { chain: string; seq: number; alts: string[] }[] } {
-
-  const pairs       = new Map<string, BondPair>(); // overlapping overlays share pairs
+  endColor: (end: BondEndInfo, alt: string, atom: BondAtomRef) => number,
+): {
+  dashes: BondDash[];
+  waters: { chain: string; seq: number; alts: string[] }[];
+  partners: { chain: string; seq: number }[];
+} {
+  const pairs = new Map<string, BondPair>(); // overlapping overlays share pairs
   for (const ov of overlays) for (const p of bondsForRanges(bonds, ov.ranges)) pairs.set(bondKey(p), p);
   const dashes: BondDash[] = [];
-  // partner waters come from SURVIVING segments only, with the letters those segments use,
-  // so a water (or a water altloc copy) whose every dash is hidden renders no sphere either
+  // both ends come from SURVIVING segments only, waters with the letters those segments use,
+  // so a partner (or a water altloc copy) whose every dash is hidden is not drawn either
   const waters = new Map<string, { chain: string; seq: number; alts: Set<string> }>();
-  const addWater = (e: BondEndInfo, alt: string) => {
-    if (!isWaterEnd(e)) return;
+  const partners = new Map<string, { chain: string; seq: number }>();
+  const addEnd = (e: BondEndInfo, alt: string) => {
     const k = `${e.chain}|${e.seq}`;
+    if (!isWaterEnd(e)) {
+      partners.set(k, { chain: e.chain, seq: e.seq });
+      return;
+    }
     let w = waters.get(k);
     if (!w) waters.set(k, (w = { chain: e.chain, seq: e.seq, alts: new Set() }));
     w.alts.add(alt);
@@ -241,18 +274,23 @@ function dashesForOverlays(
     for (const s of p.segments) {
       if (s.altA && hiddenAltKeys.has(`${p.a.chain}|${p.a.seq}|${s.altA}`)) continue;
       if (s.altB && hiddenAltKeys.has(`${p.b.chain}|${p.b.seq}|${s.altB}`)) continue;
-      addWater(p.a, s.altA);
-      addWater(p.b, s.altB);
+      addEnd(p.a, s.altA);
+      addEnd(p.b, s.altB);
       const letter = s.altA || s.altB;
       dashes.push({
         start: s.a,
         end: s.b,
-        color: letter ? (AltColors[letter] ?? ALT_FALLBACK_COLOR) : ALT_SHARED_COLOR,
+        colorStart: endColor(p.a, s.altA, s.atomA),
+        colorEnd: endColor(p.b, s.altB, s.atomB),
         label: `${p.a.comp}${p.a.seq} — ${p.type} — ${p.b.comp}${p.b.seq}${letter ? ` (conformer ${letter})` : ""}`,
       });
     }
   }
-  return { dashes, waters: [...waters.values()].map((w) => ({ ...w, alts: [...w.alts] })) };
+  return {
+    dashes,
+    waters: [...waters.values()].map((w) => ({ ...w, alts: [...w.alts] })),
+    partners: [...partners.values()],
+  };
 }
 
 
@@ -510,12 +548,20 @@ export default function HetstarViewer({
   const [bondOverlays, setBondOverlays] = useState<{ key: string; ranges: ResidueRange[] }[]>([]);
   const bondWatersRef = useRef<string | null>(null);
   const bondWatersReprRef = useRef<string | null>(null);
+  const bondSticksRef = useRef<string | null>(null);
   const bondDashRef = useRef<BondDashRefs | null>(null);
+  // bumps when the bond overlay's partner sticks were rebuilt: the selection marker goes
+  // onto the fresh representation
+  const [bondSticksVersion, setBondSticksVersion] = useState(0);
   // model clip objects in force (the isolate sphere), kept by the clip task so
   // the bond overlay's freshly rebuilt nodes start out cut the same way
   const modelClipRef = useRef<ClipObjectSpec[]>([]);
   const [selRepOverlays, setSelRepOverlays] = useState<SelRepOverlay[]>([]);
   const selRepRefs = useRef(new Map<string, string>());
+  // selPaints: a colour, the elements or a metric painted on a residue set from the
+  // selection menu; hiddenRanges: residues hidden from it. Layers of the conformer pass.
+  const [selPaints, setSelPaints] = useState<SelPaintOverlay[]>([]);
+  const [hiddenRanges, setHiddenRanges] = useState<ResidueRange[]>([]);
   // the module-sticks overlay component (lab-modulesticks), see the module section
   const moduleSticksRef = useRef<string | null>(null);
 
@@ -542,6 +588,9 @@ export default function HetstarViewer({
   const [locusScores, setLocusScores] = useState<ReadonlyMap<string, LocusScore>>(() => new Map());
   const [locusComputing, setLocusComputing] = useState<ReadonlySet<string>>(() => new Set());
   const [paintLocusId, setPaintLocusId] = useState<string | null>(null);
+  // what the Models Switchboard is on: every whole model (null), or one locus across them
+  const [perspectiveId, setPerspectiveId] = useState<string | null>(null);
+  const lociKey = useMemo(() => loci.map((locus) => `${locus.id}:${JSON.stringify(locus.selection)}`).join(";"), [loci]);
 
   // --- PDBe annotations (lanes) ---
   const [pdbeRaw, setPdbeRaw] = useState<PdbeRaw | "loading" | null>(null);
@@ -769,9 +818,12 @@ export default function HetstarViewer({
       setBondOverlays([]);
       bondWatersRef.current = null;
       bondWatersReprRef.current = null;
+      bondSticksRef.current = null;
       bondDashRef.current = null;
       setSelRepOverlays([]);
       selRepRefs.current.clear();
+      setSelPaints([]);
+      setHiddenRanges([]);
       locusNodesRef.current.clear();
       moduleSticksRef.current = null;
       setMeasureArm(null);
@@ -910,7 +962,9 @@ export default function HetstarViewer({
     });
   }, [viewer, primaryLoaded, selRepOverlays, runStyling]);
 
-  // --- loci: a component per locus, over the structure and independent of its styling ---
+  // --- loci: a component per locus over the structure, as sticks in the look of the main
+  // view's model (its colour mode, or the metric painted on it). Declared before the
+  // conformer layers, which collapse and accent a locus like any other stick overlay. ---
 
   useEffect(() => {
     const ctx = viewer?.ctx;
@@ -919,12 +973,22 @@ export default function HetstarViewer({
     if (!structureRef) return;
     runStyling("loci", async () => {
       if (viewer.getPrimaryStructureRef() !== structureRef) return;
+      const style = repStyleRef.current;
       await syncLocusComponents(ctx, structureRef, locusNodesRef.current, loci, {
-        quality: repStyleRef.current.quality,
+        look: {
+          spec: overlaySpec(style, {
+            uniformColor: mainColorRef.current,
+            colorOverride: structurePaint ? { color: TRACK_THEME_NAME, colorParams: { paint: structurePaint } } : undefined,
+            clip: modelClipRef.current,
+          }),
+          key: `${style.colorMode}|${style.quality}|${mainColorRef.current}|${structurePaint?.serial ?? ""}`,
+        },
+        quality: style.quality,
         maskRadius: RSCC_DEFAULT_MASK_RADIUS,
       });
     });
-  }, [viewer, primaryLoaded, loci, runStyling]);
+    // the sticks are outside the rep-style pass, so whatever colours the model restyles them here
+  }, [viewer, primaryLoaded, loci, repStyle.colorMode, repStyle.quality, structurePaint, mainColor, runStyling]);
 
   // --- single-conformer collapse (per-residue expansion + naive global letter state) ---
 
@@ -1016,6 +1080,9 @@ export default function HetstarViewer({
     // the overlay is outside the rep-style pass, so whatever colours the polymer restyles it here
   }, [viewer, primaryLoaded, mainSideChains, aSplit, repStyle.colorMode, repStyle.quality, structurePaint, mainColor, runStyling]);
 
+  // what the reader painted or hid by hand from the selection menu, as layers of this pass
+  const paintLayers = useMemo(() => paintLayersOf(selPaints, hiddenRanges), [selPaints, hiddenRanges]);
+
   useEffect(() => {
     const ctx = viewer?.ctx;
     if (!ctx || !primaryLoaded) return;
@@ -1031,14 +1098,15 @@ export default function HetstarViewer({
         // a metric painted on the model is read at full strength: no per-count fade under it
         polymerFade: repStyle.colorMode === "conformer" && !structurePaint,
         override: conformerOverride,
+        paint: paintLayers,
       });
     });
     // memberIndex: a frame scrub rebuilds the structure in place, dropping the layers;
     // aSplit: a component rebuild drops them too; repStyle.type: cartoon excludes the
     // polymer from the collapse layers, so a type switch re-applies them;
-    // selRepOverlays / moduleSticks / mainSideChains: a fresh overlay component needs the layers applied to it;
+    // selRepOverlays / moduleSticks / mainSideChains / lociKey: a fresh overlay component needs the layers applied to it;
     // colorMode/structurePaint: the card look's per-count transparency is one of these layers
-  }, [viewer, primaryLoaded, confPlan, shownConformers, globalAlt, mutedAlts, conformerOverride, memberIndex, aSplit, repStyle.type, repStyle.colorMode, structurePaint, selRepOverlays, moduleSticks, mainSideChains, runStyling]);
+  }, [viewer, primaryLoaded, confPlan, shownConformers, globalAlt, mutedAlts, conformerOverride, paintLayers, memberIndex, aSplit, repStyle.type, repStyle.colorMode, structurePaint, selRepOverlays, moduleSticks, mainSideChains, lociKey, runStyling]);
 
   // --- representation style: in-place state-tree updates on the main view's model ---
 
@@ -1170,8 +1238,9 @@ export default function HetstarViewer({
     // repStyle/structurePaint: a full-params representation update wipes type.params.clip,
     // so clip re-applies after every style change; densityVersion: same, for rebuilt
     // surfaces; aSplit: rebuilt components carry fresh reprs; the other models' restyles
-    // (sceneModels.styled) and the side-chain overlay wipe it the same way.
-  }, [viewer, clip, densityState, sceneModels.refs, sceneModels.styled, primaryLoaded, repStyle, structurePaint, aSplit, mainSideChains, densityVersion, runStyling]);
+    // (sceneModels.styled) and the side-chain overlay wipe it the same way; a locus built or
+    // restyled carries a fresh representation too.
+  }, [viewer, clip, densityState, sceneModels.refs, sceneModels.styled, primaryLoaded, repStyle, structurePaint, aSplit, mainSideChains, lociKey, mainColor, densityVersion, runStyling]);
 
   // --- visibility-filtered loci: the collapse hides non-kept conformer letters with
   // transparency 1, but the outline postprocessing traces transparent geometry too —
@@ -1231,8 +1300,9 @@ export default function HetstarViewer({
       if (loci) viewer.setSelection(loci);
       else viewer.clearSelection();
     });
-    // memberIndex: the selection marker must re-assert on the rebuilt frame
-  }, [viewer, primaryLoaded, sel, repStyle, structurePaint, hiddenSelectors, memberIndex, aSplit, mainSideChains, runStyling]);
+    // memberIndex: the selection marker must re-assert on the rebuilt frame; lociKey /
+    // bondSticksVersion: so must it on a locus or on bond partners that were just built
+  }, [viewer, primaryLoaded, sel, repStyle, structurePaint, hiddenSelectors, memberIndex, aSplit, mainSideChains, lociKey, mainColor, bondSticksVersion, runStyling]);
 
   // --- typed non-covalent bonds (Mol* interaction engine), computed once per loaded
   // frame; the selection flyout filters them to the current selection. Pure compute —
@@ -1329,9 +1399,13 @@ export default function HetstarViewer({
   // The dashes are our own shape built from the same `bonds` the list shows (Mol*'s
   // interactions repr drew contacts to unrendered waters and dropped most intra-chain
   // ones), so scene and list agree by construction; `bonds` recomputes per frame scrub,
-  // so dashes follow the frame. Water partners render as small spheres on a "lab-bonds"
-  // component, exempt from the style pass and chemistry rebuild (repstyle filters the
-  // tag); this effect owns both nodes' lifecycle.
+  // so dashes follow the frame. Both partners of every dash are drawn with it: residues as
+  // sticks in the model's look, with every conformer letter that shows in its letter colour,
+  // waters as small spheres. Each half of a dash takes the colour of the end it starts from
+  // (the letter, the oxygen of a water, or what the model's look gives that atom), so a dash
+  // never ends in the air and never disagrees with what it joins. The components carry the
+  // "lab-bonds" tag: exempt from the style pass, the chemistry rebuild and the conformer
+  // pass; this effect owns their lifecycle and their layers.
 
   // `chain|seq|letter` of every conformer the collapse/mute state hides (entries are
   // single-residue); a dash under a hidden letter disappears with its atoms
@@ -1350,18 +1424,70 @@ export default function HetstarViewer({
     if (!bonds) return;
     runStyling("bonds3d", async () => {
       if (viewer.getPrimaryStructureRef() !== structureRef) return;
-      if (bondWatersRef.current) {
+      const hadSticks = bondSticksRef.current !== null;
+      for (const ref of [bondWatersRef, bondSticksRef]) {
+        if (!ref.current) continue;
         try {
-          await removeNode(ctx, bondWatersRef.current);
+          await removeNode(ctx, ref.current);
         } catch {
           // the component died with a tree rebuild; nothing to remove
         }
-        bondWatersRef.current = null;
-        bondWatersReprRef.current = null;
+        ref.current = null;
       }
-      const { dashes, waters } = dashesForOverlays(bonds, bondOverlays, hiddenAltKeys);
+      bondWatersReprRef.current = null;
       const clipObjects = modelClipRef.current;
+      const structure = viewer.getCurrentStructure();
+      // the partner sticks' look, and the colour it gives an atom: what a dash half takes
+      // where its end has no letter
+      const spec = overlaySpec(repStyle, {
+        uniformColor: mainColor,
+        sizeFactor: BOND_STICKS_SIZE,
+        colorOverride: structurePaint ? { color: TRACK_THEME_NAME, colorParams: { paint: structurePaint } } : undefined,
+        clip: clipObjects,
+      });
+      const theme = structure
+        ? ctx.representation.structure.themes.colorThemeRegistry.create(
+            spec.color,
+            { structure },
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            (spec as any).colorParams ?? {},
+          )
+        : null;
+      const location = structure ? StructureElement.Location.create(structure) : null;
+      const endColor = (end: BondEndInfo, alt: string, atom: BondAtomRef): number => {
+        if (isWaterEnd(end)) return ElementSymbolColors.O;
+        if (alt) return AltColors[alt] ?? ALT_FALLBACK_COLOR;
+        const unit = structure?.unitMap.get(atom.unitId);
+        if (!unit || !location || !theme || !("color" in theme)) return mainColor;
+        location.unit = unit;
+        location.element = atom.element as typeof location.element;
+        return theme.color(location, false) as number;
+      };
+      const { dashes, waters, partners } = dashesForOverlays(bonds, bondOverlays, hiddenAltKeys, endColor);
       bondDashRef.current = await ensureBondDashes(ctx, bondDashRef.current, dashes, clipObjects);
+      if (partners.length) {
+        const sticks = await ctx.builders.structure.tryCreateComponentFromExpression(
+          structureRef,
+          mergeExpressions(partners.map((residue) => buildResidueQuery(residue.chain, residue.seq))),
+          "lab-bonds-sticks",
+          { label: "bond partners", tags: ["lab-bonds"] },
+        );
+        if (sticks) {
+          bondSticksRef.current = sticks.ref;
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          await ctx.builders.structure.representation.addRepresentation(sticks, spec as any);
+          await applyLetterLayers(
+            ctx,
+            componentsForStructure(ctx, structureRef).filter((component) => component.cell.transform.ref === sticks.ref),
+            confPlan,
+            {
+              hidden: hiddenSelectors,
+              letterKeys: partners.map((residue) => residueIdKey({ chain: residue.chain, seq: residue.seq })),
+            },
+          );
+        }
+      }
+      if (hadSticks || bondSticksRef.current) setBondSticksVersion((version) => version + 1);
       if (!waters.length) return;
       const comp = await ctx.builders.structure.tryCreateComponentFromExpression(
         structureRef,
@@ -1381,7 +1507,8 @@ export default function HetstarViewer({
       bondWatersReprRef.current = repr?.ref ?? null;
       setReprsPickable(ctx, [bondWatersReprRef.current], false);
     });
-  }, [viewer, primaryLoaded, bonds, bondOverlays, hiddenAltKeys, aSplit, runStyling]);
+    // repStyle / structurePaint / mainColor: the partner sticks and the dash halves follow the model's look
+  }, [viewer, primaryLoaded, bonds, bondOverlays, hiddenAltKeys, hiddenSelectors, confPlan, aSplit, repStyle, structurePaint, mainColor, runStyling]);
 
   // --- interaction: left click selects (shift toggles the clicked residue or atom in
   // and out, file-browser style); right click always opens the Selection Actions Panel —
@@ -2399,6 +2526,8 @@ export default function HetstarViewer({
     setClip(null);
     setBondOverlays([]);
     setSelRepOverlays([]);
+    setSelPaints([]);
+    setHiddenRanges([]);
     clearAllMeasurements();
   }, [clearAllMeasurements, preset.repStyle, mainModelId]);
 
@@ -2442,6 +2571,7 @@ export default function HetstarViewer({
       setMeasureArm(null);
       bondWatersRef.current = null;
       bondWatersReprRef.current = null;
+      bondSticksRef.current = null;
       selRepRefs.current.clear();
       locusNodesRef.current.clear();
       moduleSticksRef.current = null;
@@ -2506,7 +2636,12 @@ export default function HetstarViewer({
     setLocusScores(new Map());
     setLocusComputing(new Set());
     setPaintLocusId(null);
+    setPerspectiveId(null);
   }, [lociEntryId]);
+  // a locus that is gone is no longer what the switchboard is on
+  useEffect(() => {
+    if (perspectiveId && !loci.some((locus) => locus.id === perspectiveId)) setPerspectiveId(null);
+  }, [loci, perspectiveId]);
 
   const updateLoci = useCallback(
     (change: (previous: Locus[]) => Locus[]) => {
@@ -2562,6 +2697,35 @@ export default function HetstarViewer({
     },
     [loci],
   );
+
+  // the selection joins a locus or leaves it; its atoms changed, so its score is dropped
+  const addSelectionToLocus = useCallback(
+    (locusId: string) => {
+      updateLoci((previous) =>
+        previous.map((locus) => (locus.id === locusId ? { ...locus, selection: unionSelection(locus.selection, sel) } : locus)),
+      );
+      eraseLocusScore(locusId);
+    },
+    [sel, updateLoci, eraseLocusScore],
+  );
+  const removeSelectionFromLocus = useCallback(
+    (locusId: string) => {
+      updateLoci((previous) =>
+        previous.flatMap((locus) => {
+          if (locus.id !== locusId) return [locus];
+          const selection = subtractSelection(locus.selection, sel);
+          return selectionIsEmpty(selection) ? [] : [{ ...locus, selection }];
+        }),
+      );
+      eraseLocusScore(locusId);
+    },
+    [sel, updateLoci, eraseLocusScore],
+  );
+  // the Models Switchboard goes onto a locus (opening if it was folded), or back onto whole models
+  const togglePerspective = useCallback((locusId: string) => {
+    setPerspectiveId((current) => (current === locusId ? null : locusId));
+    setSwitchboardOpen(true);
+  }, []);
 
   // what a locus is scored from: the main view's model first, then the reference and the
   // other compared models that are loaded. Read through a ref by the deferred computation.
@@ -3082,6 +3246,112 @@ export default function HetstarViewer({
     [lanesHeight],
   );
 
+  // --- the selection menu's own actions: grow the selection, put the camera on it, paint or
+  // hide it, and edit loci with it. Paints and hidden residues are overlays keyed by the
+  // ranges they were made on, like the representation overrides. ---
+
+  const partnerRanges = useMemo<ResidueRange[]>(() => {
+    const out: ResidueRange[] = [];
+    for (const pair of selectionBonds) {
+      for (const end of [pair.a, pair.b]) {
+        if (isWaterEnd(end) || rangesContain(residueRanges, end.chain, end.seq)) continue;
+        out.push({ chain: end.chain, from: end.seq, to: end.seq });
+      }
+    }
+    return normalizeRanges(out);
+  }, [selectionBonds, residueRanges]);
+  const secondaryRanges = useMemo(
+    () =>
+      aTable && seqModel && secondaryByChain && residueRanges.length
+        ? wholeSecondaryElements(aTable, seqModel, secondaryByChain, residueRanges)
+        : null,
+    [aTable, seqModel, secondaryByChain, residueRanges],
+  );
+  const growActions = useMemo<GrowActions>(
+    () => ({
+      neighbours: (radius) => {
+        if (aTable) setSel((previous) => withNeighbours(aTable, previous, radius));
+      },
+      partners: partnerRanges.length
+        ? () => setSel((previous) => normalizeSelection({ ranges: [...previous.ranges, ...partnerRanges], atoms: previous.atoms }))
+        : null,
+      chain: () => {
+        if (aTable) setSel((previous) => ({ ranges: wholeChains(aTable, selectionToRanges(previous)), atoms: [] }));
+      },
+      secondary: secondaryRanges ? () => setSel({ ranges: secondaryRanges, atoms: [] }) : null,
+      clear: clearSelection,
+    }),
+    [aTable, partnerRanges, secondaryRanges, clearSelection],
+  );
+
+  const focusSelection = useCallback(() => {
+    const structure = viewer?.getCurrentStructure();
+    const expression = selectionExpression(sel);
+    const loci = structure && expression ? executeQuery(expression, structure) : null;
+    if (viewer && loci) viewer.focusLoci(loci);
+  }, [viewer, sel]);
+
+  const activePaint = selPaints.find((overlay) => overlay.key === currentRangesKey) ?? null;
+  const paintActions = useMemo<PaintActions>(() => {
+    const put = (paint: Pick<SelPaintOverlay, "kind" | "label" | "layers"> | null) => {
+      if (!residueRanges.length) return;
+      const key = rangesKey(residueRanges);
+      setSelPaints((previous) => {
+        const rest = previous.filter((overlay) => overlay.key !== key);
+        return paint ? [...rest, { key, ranges: residueRanges, ...paint }] : rest;
+      });
+    };
+    const metrics: { id: string; label: string }[] = [];
+    for (const id of METRIC_ORDER) {
+      if (typeof laneMetrics.get(id) === "object") metrics.push({ id, label: metricLabel(id) });
+    }
+    return {
+      active: activePaint?.label ?? null,
+      color: (color) => put({ kind: "color", label: "colour", layers: [{ color, ranges: residueRanges }] }),
+      element: () => put(activePaint?.kind === "element" ? null : { kind: "element", label: "element", layers: [] }),
+      metrics,
+      metric: (id) => {
+        const metric = laneMetrics.get(id);
+        if (!metric || typeof metric === "string") return;
+        // the colours of the moment, on the range the 3D views use for this metric when one is showing
+        const domain = paints.domains.get(id as MetricId) ?? metric.domain;
+        put({ kind: "metric", label: metric.name, layers: metricPaintLayers(metric.track, domain, metric.colors, residueRanges) });
+      },
+      clear:
+        activePaint || selRepActive
+          ? () => {
+              put(null);
+              setSelRep(null);
+            }
+          : null,
+      hide: () => {
+        setHiddenRanges((previous) => normalizeRanges([...previous, ...residueRanges]));
+        // a hidden residue must not stay outlined by the selection marker
+        setSel(EMPTY_SELECTION);
+        setPopup(null);
+      },
+      hiddenCount: hiddenRanges.reduce((count, range) => count + range.to - range.from + 1, 0),
+      showHidden: () => setHiddenRanges([]),
+    };
+  }, [residueRanges, laneMetrics, activePaint, paints.domains, selRepActive, setSelRep, hiddenRanges]);
+
+  const menuLoci = useMemo<MenuLocus[]>(
+    () =>
+      loci.map((locus) => ({
+        id: locus.id,
+        label: locusLabel(locus),
+        color: locus.color,
+        overlaps: selectionsOverlap(locus.selection, sel),
+        score: locusScores.get(locus.id)?.models[0]?.value ?? null,
+        computing: locusComputing.has(locus.id),
+        perspective: locus.id === perspectiveId,
+      })),
+    [loci, sel, locusScores, locusComputing, perspectiveId],
+  );
+  const computePerspectiveScore = useCallback(() => {
+    if (perspectiveId) computeLocusScore(perspectiveId);
+  }, [perspectiveId, computeLocusScore]);
+
   // null with an empty selection — the popup still renders (mode toggles) without it
   const popupTarget: ActionTarget | null =
     residueRanges.length && selectionInfo
@@ -3252,6 +3522,8 @@ export default function HetstarViewer({
                 onOpen={setLociOpen}
                 onVisible={toggleLocusVisible}
                 onMask={toggleLocusMask}
+                perspectiveId={perspectiveId}
+                onPerspective={togglePerspective}
                 onSelect={selectLocus}
                 onDelete={deleteLocus}
                 scores={locusScores}
@@ -3377,16 +3649,12 @@ export default function HetstarViewer({
                 target={popupTarget}
                 pickMode={pickMode}
                 onPickMode={setPickMode}
-                onCreateLocus={popupTarget && entry ? createLocus : null}
+                grow={growActions}
+                onFocus={focusSelection}
                 conformersShown={popupShown}
                 mutedLetters={selectionMutedLetters}
                 onToggleLetter={toggleConformerLetter}
-                densityReady={ready}
-                clipMode={clip ? (clip.includeModel ? "all" : "density") : "off"}
-                clipRadius={popupClipRadius}
                 onToggleConformers={togglePopupConformers}
-                onClip={applyClip}
-                onClose={closePopup}
                 onConformerSpread={spreadTargets.length ? addConformerSpread : null}
                 bondsReady={bonds !== null}
                 bondCount={selectionBonds.length}
@@ -3394,6 +3662,19 @@ export default function HetstarViewer({
                 onShowBonds3d={toggleBondsOverlay}
                 selRep={selRepActive}
                 onSelRep={setSelRep}
+                paint={paintActions}
+                densityReady={ready}
+                clipMode={clip ? (clip.includeModel ? "all" : "density") : "off"}
+                clipRadius={popupClipRadius}
+                onClip={applyClip}
+                onCreateLocus={popupTarget && entry ? createLocus : null}
+                loci={menuLoci}
+                locusBlocked={locusBlocked}
+                onLocusAdd={addSelectionToLocus}
+                onLocusRemove={removeSelectionFromLocus}
+                onLocusPerspective={togglePerspective}
+                onLocusScore={computeLocusScore}
+                onClose={closePopup}
                 measureCount={measureCount}
                 onClearMeasurements={clearAllMeasurements}
                 onResetAll={resetAll}
@@ -3450,6 +3731,13 @@ export default function HetstarViewer({
               clip={clip}
               onNavigate={navigateTo}
               onHoverResidue={onLaneHover}
+              loci={loci}
+              perspectiveId={perspectiveId}
+              onPerspective={setPerspectiveId}
+              locusScore={perspectiveId ? (locusScores.get(perspectiveId) ?? null) : null}
+              locusComputing={!!perspectiveId && locusComputing.has(perspectiveId)}
+              locusBlocked={locusBlocked}
+              onLocusScore={computePerspectiveScore}
               options={switchboardOptions}
             />
           )}

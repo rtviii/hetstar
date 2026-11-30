@@ -11,6 +11,7 @@ import {
   componentsForStructure,
   isBondsComponent,
   isLocusComponent,
+  isLocusMaskComponent,
   isOverlayComponent,
   isSideChainsComponent,
   representationRefsForStructure,
@@ -112,7 +113,7 @@ export function applyModelVisibility(
   shown: { visible: boolean; het: boolean; ions: boolean },
 ): void {
   for (const component of componentsForStructure(ctx, structureRef)) {
-    if (isLocusComponent(component) || isBondsComponent(component)) continue;
+    if (isLocusComponent(component) || isLocusMaskComponent(component) || isBondsComponent(component)) continue;
     const role = componentRole(component);
     const partShown = role === "het" ? shown.het : role === "ion" ? shown.ions : true;
     setSubtreeVisibility(ctx.state.data, component.cell.transform.ref, !(shown.visible && partShown));

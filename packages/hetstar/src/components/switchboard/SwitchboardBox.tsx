@@ -1,5 +1,5 @@
 "use client";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ColorTheme } from "molstar/lib/mol-theme/color";
 import type { ResidueRef } from "@dynamic-pdb/hetkit/model";
 import type { BundleState } from "../../hooks/useModelBundles";
@@ -11,7 +11,7 @@ import type { LabSelection } from "../../lib/lab/selection";
 import type { ModelLook } from "../../lib/molstar/appearance";
 import type { PoseGroup } from "../../lib/molstar/camera-sync";
 import type { ResidueRange } from "../../lib/molstar/conformers";
-import type { ReplicaGlass } from "../../lib/molstar/replica";
+import type { ReplicaFocus, ReplicaGlass } from "../../lib/molstar/replica";
 import type { SelRepOverlay } from "../../lib/molstar/selrep";
 import type { PickInfo } from "../../lib/molstar/viewer";
 import { ColorIcon, EyeIcon, EyeOffIcon, MainViewIcon, ReplicaIcon } from "../compare/icons";
@@ -29,12 +29,15 @@ export interface ReplicaWiring {
   selRepOverlays: readonly SelRepOverlay[];
   hoverBus: Emitter<HoverTarget>;
   glass: ReplicaGlass | null;
+  /** the locus the replicas draw instead of their whole models; null on whole models */
+  focus: ReplicaFocus | null;
   onHoverResidue: (ref: ResidueRef | null) => void;
   onNavigate: (pick: PickInfo) => void;
 }
 
 // The model alone in a small canvas of its own, turned like the main view. It carries the
-// main view's selection, overrides and hover, and marks the region the main view is on.
+// main view's selection, overrides and hover, and marks the region the main view is on. On
+// a locus it draws that locus of its model alone, framed on it.
 function ReplicaCanvas({
   bundle,
   color,
@@ -49,7 +52,7 @@ function ReplicaCanvas({
   computing: string | null;
   wiring: ReplicaWiring;
 }) {
-  const { colorThemes, poseGroup, selection, selRepOverlays, hoverBus, glass, onHoverResidue, onNavigate } = wiring;
+  const { colorThemes, poseGroup, selection, selRepOverlays, hoverBus, glass, focus, onHoverResidue, onNavigate } = wiring;
   const containerRef = useRef<HTMLDivElement>(null);
   const { viewer, error: viewerError } = useReplicaViewer(containerRef, colorThemes);
   const [renderError, setRenderError] = useState<string | null>(null);
@@ -87,6 +90,19 @@ function ReplicaCanvas({
       ready ? { key: ready.model.id, text: ready.text, split: ready.split, color, plan: conformerPlanOf(ready) } : null,
     );
   }, [viewer, ready, color]);
+
+  // the locus the box is on; a model that has none of its atoms says so instead of drawing
+  const [focusPresent, setFocusPresent] = useState(true);
+  useEffect(() => {
+    if (!viewer) return;
+    viewer.onFocus = setFocusPresent;
+    return () => {
+      viewer.onFocus = null;
+    };
+  }, [viewer]);
+  useEffect(() => {
+    viewer?.setFocus(focus);
+  }, [viewer, focus]);
 
   // a look is re-applied only when what it shows changed, not whenever its object did
   const lookRef = useRef(look);
@@ -136,11 +152,16 @@ function ReplicaCanvas({
   const problem = viewerError ?? renderError ?? (bundle?.status === "error" ? bundle.message : null);
   const busy = !problem && (!viewer || !ready);
 
-  // the sizer gives the canvas its 4:3 height; a taller facts column stretches it further
+  // the sizer gives the canvas its 4:3 height at whatever width the card has
   return (
-    <div className="relative min-w-0 flex-1 self-stretch bg-white" onContextMenu={(e) => e.preventDefault()}>
-      <div className="aspect-[4/3] max-h-64" />
+    <div className="relative min-w-0 bg-white" onContextMenu={(e) => e.preventDefault()}>
+      <div className="aspect-[4/3]" />
       <div ref={containerRef} className="absolute inset-0" />
+      {focus && !focusPresent && !busy && !problem && (
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <span className="hs-label">not in this model</span>
+        </div>
+      )}
       {busy && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <Spinner className="h-3.5 w-3.5" />
@@ -165,11 +186,16 @@ export interface ModelFact {
   warn?: boolean;
 }
 
+/** a number the card shows for its model while the switchboard is on a locus */
+export interface ModelValue {
+  label: string;
+  text: string;
+  title: string;
+}
+
 interface ModelCardProps {
   name: string;
-  /** what the catalogue records about the model, as labelled facts (the name's tooltip) */
-  detail: readonly { label: string; text: string }[];
-  /** what the card says about the model at a glance */
+  /** what the model is: the file's own facts, then the catalogue's (the header's hover card) */
   facts: readonly ModelFact[];
   color: number;
   /** its coordinate file can be loaded at all */
@@ -196,17 +222,19 @@ interface ModelCardProps {
   onStyle: () => void;
   /** its style board is the one open */
   styleOpen: boolean;
+  /** the locus's numbers for this model; empty on whole models */
+  values: readonly ModelValue[];
   /** the members of an ensemble; stepped through only while the model is the main view */
   members: { count: number; index: number; number: number; onMember: (index: number) => void } | null;
 }
 
-// One model of the entry in the Models Switchboard: on the left what it is, with the switches
-// that place it in the viewer (main view, drawn behind it, reference), and on the right its
-// replica when that is on, as tall as the card. Side by side, so that the panel holds more
-// models in its height. The main view's model is the card ruled in the accent.
+// One model of the entry in the Models Switchboard: a header naming it (hover it for what
+// the model is), its replica when that is on, and under the replica a thin strip of the
+// switches that place the model in the viewer (main view, drawn behind it, replica, style,
+// reference). On a locus the replica is that locus of the model and the strip also carries
+// the locus's numbers for it. The main view's model is the card ruled in the accent.
 export default function ModelCard({
   name,
-  detail,
   facts,
   color,
   loadable,
@@ -226,150 +254,166 @@ export default function ModelCard({
   wiring,
   onStyle,
   styleOpen,
+  values,
   members,
 }: ModelCardProps) {
   const loading = bundle?.status === "loading";
   const showReplica = replica && loadable;
+  const warning = facts.find((fact) => fact.warn);
   return (
-    <div className={`hs-dense flex shrink-0 overflow-hidden ${CARD_SHELL}`} data-main={isMain}>
-      <div className={`flex min-w-0 flex-col ${showReplica ? "w-[42%] min-w-[148px] max-w-[232px] shrink-0 border-r border-line" : "flex-1"}`}>
-        <div className="flex h-[22px] items-center gap-1 border-b border-line pl-1.5 pr-1 text-[10.5px] text-ink">
+    <div className={`hs-dense flex min-w-0 flex-col overflow-hidden ${CARD_SHELL}`} data-main={isMain}>
+      <div className="flex h-[22px] shrink-0 items-center gap-1 pl-1.5 pr-1 text-[10.5px] text-ink">
+        <Tooltip
+          className="flex min-w-0 flex-1 cursor-default items-center gap-1"
+          content={{
+            title: name,
+            rows: facts.map((fact) => ({
+              label: fact.label,
+              text: fact.warn ? <span className="text-danger">{fact.text}</span> : fact.text,
+            })),
+          }}
+        >
           <span className="hs-pip" style={{ background: hexCss(color) }} />
-          <span className="min-w-0 flex-1 truncate">
-            <Tooltip content={{ title: name, rows: detail }}>
-              <span className="block truncate">{name}</span>
-            </Tooltip>
+          <span className="min-w-0 flex-1 truncate">{name}</span>
+        </Tooltip>
+        {warning && (
+          <span className="hs-tag shrink-0 border-danger/40 text-danger" title={warning.text}>
+            {warning.label}
           </span>
-          {!isMain && (loading || mainPending) && <Spinner className="h-3 w-3" />}
-        </div>
-        <div className="flex h-[22px] items-center gap-px border-b border-line px-1">
-          <button
-            type="button"
-            className={`hs-btn hs-btn-sm hs-btn-icon ${isMain ? "" : "hs-btn-quiet"}`}
-            aria-pressed={isMain}
-            disabled={!loadable}
-            title={
-              isMain
-                ? "this model is the main view: picks, the lanes and the conformer tools act on it"
-                : mainPending
-                  ? "becomes the main view as soon as its file and the maps are in"
-                  : "make this model the main view; the others stand behind it as ghosts"
-            }
-            aria-label={`make ${name} the main view`}
-            onClick={onMain}
-          >
-            <MainViewIcon />
-          </button>
-          <button
-            type="button"
-            className={`hs-btn hs-btn-sm hs-btn-icon ${sceneVisible ? "" : "hs-btn-quiet"}`}
-            aria-pressed={sceneVisible}
-            disabled={!loadable}
-            title={sceneVisible ? "drawn in the main view; click to hide it there" : "not drawn in the main view; click to show it there"}
-            aria-label={`${sceneVisible ? "hide" : "show"} ${name} in the main view`}
-            onClick={onSceneVisible}
-          >
-            {sceneVisible ? <EyeIcon /> : <EyeOffIcon />}
-          </button>
-          <button
-            type="button"
-            className={`hs-btn hs-btn-sm hs-btn-icon ${replica ? "" : "hs-btn-quiet"}`}
-            aria-pressed={replica}
-            disabled={!loadable || (!replica && !replicaAllowed)}
-            title={
-              replica
-                ? "its replica is on: the model alone, turned like the main view; click to fold it away"
-                : replicaAllowed
-                  ? "show its replica: the model alone, turned like the main view"
-                  : "no more replicas at once; fold one away first"
-            }
-            aria-label={`${replica ? "hide" : "show"} the replica of ${name}`}
-            onClick={onReplica}
-          >
-            <ReplicaIcon />
-          </button>
-          <button
-            type="button"
-            className={`hs-btn hs-btn-sm hs-btn-icon ${styleOpen ? "" : "hs-btn-quiet"}`}
-            aria-pressed={styleOpen}
-            disabled={!loadable}
-            title="style of this model alone: what it is drawn as and coloured by, wherever it is drawn"
-            aria-label={`style of ${name}`}
-            onClick={onStyle}
-          >
-            <ColorIcon />
-          </button>
-          <button
-            type="button"
-            className={`hs-btn hs-btn-sm ml-auto ${isReference ? "" : "hs-btn-quiet"}`}
-            aria-pressed={isReference}
-            disabled={!loadable}
-            title={
-              isReference
-                ? "the other models are compared against this one; click to go back to the default reference"
-                : "compare the other models against this one"
-            }
-            onClick={onReference}
-          >
-            ref
-          </button>
-        </div>
-        {members && members.count > 1 && (
-          <div
-            className="flex h-[22px] items-center gap-1 border-b border-line px-1"
-            title={
-              isMain
-                ? "the member of the ensemble on screen; the main view, the lanes and the metrics follow it"
-                : "the members are stepped through while this model is the main view; elsewhere its first member is drawn"
-            }
-          >
-            <span className="hs-seg" role="group" aria-label="ensemble member">
-              <button
-                type="button"
-                className="hs-btn hs-btn-sm hs-btn-icon"
-                disabled={!isMain || members.index <= 0}
-                aria-label="previous member"
-                onClick={() => members.onMember(members.index - 1)}
-              >
-                &minus;
-              </button>
-              <button
-                type="button"
-                className="hs-btn hs-btn-sm hs-btn-icon"
-                disabled={!isMain || members.index >= members.count - 1}
-                aria-label="next member"
-                onClick={() => members.onMember(members.index + 1)}
-              >
-                +
-              </button>
-            </span>
-            <input
-              type="range"
-              className="min-w-0 flex-1 accent-[#663be4]"
-              min={0}
-              max={members.count - 1}
-              step={1}
-              value={members.index}
-              disabled={!isMain}
-              aria-label="ensemble member"
-              onChange={(event) => members.onMember(Number(event.target.value))}
-            />
-            <span className="hs-value shrink-0 text-[9.5px]">
-              {members.number}
-              <span className="hs-unit"> {members.index + 1}/{members.count}</span>
-            </span>
-          </div>
         )}
-        <dl className="hs-kv px-1.5 py-1" style={{ ["--hs-kv-key" as string]: "46px" }}>
-          {facts.map((fact) => (
-            <Fragment key={fact.label}>
-              <dt>{fact.label}</dt>
-              <dd className={fact.warn ? "text-danger" : undefined}>{fact.text}</dd>
-            </Fragment>
-          ))}
-        </dl>
+        {!isMain && (loading || mainPending) && <Spinner className="h-3 w-3" />}
       </div>
-      {showReplica && <ReplicaCanvas bundle={bundle} color={color} look={look} computing={computing} wiring={wiring} />}
+      {showReplica && (
+        <div className="border-t border-line">
+          <ReplicaCanvas bundle={bundle} color={color} look={look} computing={computing} wiring={wiring} />
+        </div>
+      )}
+      <div className="flex h-[22px] shrink-0 items-center gap-px border-t border-line px-1">
+        <button
+          type="button"
+          className={`hs-btn hs-btn-sm hs-btn-icon ${isMain ? "" : "hs-btn-quiet"}`}
+          aria-pressed={isMain}
+          disabled={!loadable}
+          title={
+            isMain
+              ? "this model is the main view: picks, the lanes and the conformer tools act on it"
+              : mainPending
+                ? "becomes the main view as soon as its file and the maps are in"
+                : "make this model the main view; the others stand behind it as ghosts"
+          }
+          aria-label={`make ${name} the main view`}
+          onClick={onMain}
+        >
+          <MainViewIcon />
+        </button>
+        <button
+          type="button"
+          className={`hs-btn hs-btn-sm hs-btn-icon ${sceneVisible ? "" : "hs-btn-quiet"}`}
+          aria-pressed={sceneVisible}
+          disabled={!loadable}
+          title={sceneVisible ? "drawn in the main view; click to hide it there" : "not drawn in the main view; click to show it there"}
+          aria-label={`${sceneVisible ? "hide" : "show"} ${name} in the main view`}
+          onClick={onSceneVisible}
+        >
+          {sceneVisible ? <EyeIcon /> : <EyeOffIcon />}
+        </button>
+        <button
+          type="button"
+          className={`hs-btn hs-btn-sm hs-btn-icon ${replica ? "" : "hs-btn-quiet"}`}
+          aria-pressed={replica}
+          disabled={!loadable || (!replica && !replicaAllowed)}
+          title={
+            replica
+              ? "its replica is on: the model alone, turned like the main view; click to fold it away"
+              : replicaAllowed
+                ? "show its replica: the model alone, turned like the main view"
+                : "no more replicas at once; fold one away first"
+          }
+          aria-label={`${replica ? "hide" : "show"} the replica of ${name}`}
+          onClick={onReplica}
+        >
+          <ReplicaIcon />
+        </button>
+        <button
+          type="button"
+          className={`hs-btn hs-btn-sm hs-btn-icon ${styleOpen ? "" : "hs-btn-quiet"}`}
+          aria-pressed={styleOpen}
+          disabled={!loadable}
+          title="style of this model alone: what it is drawn as and coloured by, wherever it is drawn (a locus of it included)"
+          aria-label={`style of ${name}`}
+          onClick={onStyle}
+        >
+          <ColorIcon />
+        </button>
+        <span className="ml-1 flex min-w-0 flex-1 items-baseline justify-end gap-2 overflow-hidden">
+          {values.map((value) => (
+            <span key={value.label} className="flex min-w-0 items-baseline gap-1" title={value.title}>
+              <span className="hs-label truncate">{value.label}</span>
+              <span className="hs-value shrink-0">{value.text}</span>
+            </span>
+          ))}
+        </span>
+        <button
+          type="button"
+          className={`hs-btn hs-btn-sm shrink-0 ${isReference ? "" : "hs-btn-quiet"}`}
+          aria-pressed={isReference}
+          disabled={!loadable}
+          title={
+            isReference
+              ? "the other models are compared against this one; click to go back to the default reference"
+              : "compare the other models against this one"
+          }
+          onClick={onReference}
+        >
+          ref
+        </button>
+      </div>
+      {members && members.count > 1 && (
+        <div
+          className="flex h-[22px] shrink-0 items-center gap-1 border-t border-line px-1"
+          title={
+            isMain
+              ? "the member of the ensemble on screen; the main view, the lanes and the metrics follow it"
+              : "the members are stepped through while this model is the main view; elsewhere its first member is drawn"
+          }
+        >
+          <span className="hs-seg" role="group" aria-label="ensemble member">
+            <button
+              type="button"
+              className="hs-btn hs-btn-sm hs-btn-icon"
+              disabled={!isMain || members.index <= 0}
+              aria-label="previous member"
+              onClick={() => members.onMember(members.index - 1)}
+            >
+              &minus;
+            </button>
+            <button
+              type="button"
+              className="hs-btn hs-btn-sm hs-btn-icon"
+              disabled={!isMain || members.index >= members.count - 1}
+              aria-label="next member"
+              onClick={() => members.onMember(members.index + 1)}
+            >
+              +
+            </button>
+          </span>
+          <input
+            type="range"
+            className="min-w-0 flex-1 accent-[#663be4]"
+            min={0}
+            max={members.count - 1}
+            step={1}
+            value={members.index}
+            disabled={!isMain}
+            aria-label="ensemble member"
+            onChange={(event) => members.onMember(Number(event.target.value))}
+          />
+          <span className="hs-value shrink-0 text-[9.5px]">
+            {members.number}
+            <span className="hs-unit"> {members.index + 1}/{members.count}</span>
+          </span>
+        </div>
+      )}
     </div>
   );
 }

@@ -79,6 +79,24 @@ export const mergeExpressions = (exprs: any[]) =>
 export const exceptExpression = (base: any, by: any) =>
   MS.struct.modifier.exceptBy({ 0: base, by });
 
+// The atoms of one element within residue ranges (the selection menu's colouring by element).
+export const buildRangesElementQuery = (
+  ranges: readonly { chain: string; from: number; to: number }[],
+  symbol: string,
+) =>
+  mergeExpressions(
+    ranges.map((r) =>
+      MS.struct.generator.atomGroups({
+        "chain-test": MS.core.rel.eq([MS.ammp("auth_asym_id"), r.chain]),
+        "residue-test":
+          r.from === r.to
+            ? MS.core.rel.eq([MS.ammp("auth_seq_id"), r.from])
+            : MS.core.rel.inRange([MS.ammp("auth_seq_id"), r.from, r.to]),
+        "atom-test": MS.core.rel.eq([MS.acp("elementSymbol"), MS.es(symbol)]),
+      }),
+    ),
+  );
+
 // All instances of a chemical component (e.g. every HEM ligand), by residue name.
 export const buildComponentQuery = (compId: string) =>
   MS.struct.generator.atomGroups({

@@ -18,12 +18,18 @@ would need from that API.
   it was left on. A multi-model ensemble loads with a member stepper on its card and
   per-residue RMSF.
 - The Models Switchboard: a panel at the right edge of the viewer, resizable by its left edge,
-  with one card per model of the entry stacked in it. A card says what the model is (kind,
-  software, R-work and R-free, altlocs or members, distance from the main model as filed) and
-  carries switches for main view, drawn in the main view, its replica (the model alone in a
-  small canvas turned like the main view), its style, and reference. The facts and switches
-  are the card's left half and the replica its right half, so that more models fit in the
-  panel's height. The main view's model is the card ruled in the accent colour.
+  with one card per model of the entry, as many abreast as its width holds. A card is a header
+  naming the model (hovering it shows what the model is: kind, software, altlocs or members,
+  distance from the main model as filed, file, catalogue metrics), its replica, and under the
+  replica a thin strip of switches: main view, drawn in the main view, replica, style,
+  reference. The main view's model is the card ruled in the accent colour. The board is on
+  whole models by default: a replica is the model alone in a small canvas turned like the
+  main view. It can be put on a locus instead (from the bar under its title, the loci stack
+  or the selection menu): every replica then draws just that locus of its model, framed on
+  it and in its model's look, with every conformer shown (by letter colour under the
+  conformer look), and the strip carries the locus's RSCC and the mean over the locus of the
+  metric the model is coloured by. Style and metrics are chosen per model exactly as on
+  whole models.
 - Experimental density computed in the browser. The deposited structure factors (sf-cif) are
   FFT'd by Mol* into 2Fo-Fc and Fo-Fc maps, then carved around the model. Sigma, opacity and
   clip controls are available. Density loads in the background and is off until toggled.
@@ -46,10 +52,19 @@ would need from that API.
 - A sequence lane viewer under the canvas: one chain at a time, secondary structure, PDBe
   domain and modification annotations, ligand contacts, and metric plots, all linked to the 3D
   selection.
-- Selection tools: multi-range and atom-level selection, representation actions, conformer
-  distances (Mol* measurements), hydrogen bond and contact dashes, and loci: selections set
-  apart as components of their own, each with a row in the loci stack, a visibility switch, its
-  mask drawn in 3D and an RSCC per loaded model.
+- Selection tools, on the right-click menu, in rows: select (add the neighbours within a
+  distance, the bond partners, the whole chain, the whole helix or strand), view (focus,
+  isolate), conformers (expand, letters on and off, distances between copies), bonds, draw
+  as (atoms or sticks over the model's representation), colour (a colour, by element, by a
+  metric of the main model; hide; back to the model's look), clip, and loci.
+- Bonds in 3D: hydrogen bonds and contacts as dashes with both partners of each drawn,
+  residues as sticks in the model's look and waters as small spheres. A conformer that shows
+  is drawn in its letter colour, and each half of a dash takes the colour of the end it
+  starts from, so a dash always matches what it joins.
+- Loci: selections set apart as components of their own, drawn as sticks in the look of the
+  model they lie on (its colours, its conformers, its metric). Each has a row in the loci
+  stack, a visibility switch, its mask drawn in 3D and an RSCC per loaded model; the selection
+  can be added to a locus or taken out of it, and the Models Switchboard can be put on one.
 
 ## Running it
 
@@ -60,12 +75,26 @@ npm test           # hetkit test suite (real qFit fixtures)
 npm run typecheck  # app + both packages
 ```
 
-The dev app has three pages. `/` is the viewer as the website mounts it; `?entry=<id>` picks
+The dev app has three viewer pages and the docs. `/` is the viewer as the website mounts it; `?entry=<id>` picks
 the entry and the default, 7APT, goes through the live catalogue. When dynamicpdb.com is
 unreachable, `/?entry=7A1X` and `/?entry=9JD2` open a qFit model served from
 `app/public/qfit/` against the deposited model and structure factors from RCSB
 (`app/src/lib/local-entries.ts`). `/switchboard` is the Models Switchboard on one catalogue
 deposition. `/hetcif` is the hetcif preset on the example files in `app/public/hetcif/`.
+
+The catalogue proxy of the dev app (`/api/dpdb`) goes to `https://dynamicpdb.com/api/v1`
+unless `DPDB_API_UPSTREAM` says otherwise. With the stand-in of the dynamic-pdb repository
+running (`node tools/local-catalogue/serve.mjs` there), put
+`DPDB_API_UPSTREAM=http://localhost:8080/v1` in `app/.env.local` and open
+`/?entry=dpdb_pmlupz47` or `/switchboard?entry=dpdb_pmlupz47` (7BCX, all four kinds of
+model).
+
+`/docs` is the documentation of the fit-to-data metrics (RSCC, Q-score, R-work and R-free,
+difference density): for each, the theory, how it is computed here, its weak points and what
+it means for each kind of model, with a formal page and the open decisions. The pages are
+`app/src/app/docs`; their figures are Mol* boxes on a toy crystal (`app/src/docs/toy`,
+`app/src/docs/figures`) whose numbers are computed in the browser by hetkit's own functions.
+The single page of notes they replaced is kept at `/docs/metrics-2026-11-20.html`.
 
 Layout:
 

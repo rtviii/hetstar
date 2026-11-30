@@ -304,7 +304,16 @@ export function TipCard({ tip }: { tip: TipContent }) {
 // Hover tooltip, hand-rolled: the card is position:fixed (measured once on open) so it
 // escapes the overflow-y-auto side columns. ~250 ms open delay, closes on leave. A phrase
 // goes in as a string; anything longer as a TipContent.
-export function Tooltip({ content, children }: { content: ReactNode | TipContent; children: ReactNode }) {
+export function Tooltip({
+  content,
+  children,
+  className = "inline-flex",
+}: {
+  content: ReactNode | TipContent;
+  children: ReactNode;
+  /** of the wrapping span, where the hovered thing is a row and not a button */
+  className?: string;
+}) {
   const anchorRef = useRef<HTMLSpanElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [pos, setPos] = useState<{ x: number; y: number; above: boolean } | null>(null);
@@ -330,7 +339,7 @@ export function Tooltip({ content, children }: { content: ReactNode | TipContent
   useEffect(() => close, [close]);
 
   return (
-    <span ref={anchorRef} className="inline-flex" onMouseEnter={open} onMouseLeave={close} onFocus={open} onBlur={close}>
+    <span ref={anchorRef} className={className} onMouseEnter={open} onMouseLeave={close} onFocus={open} onBlur={close}>
       {children}
       {pos && (
         <div
