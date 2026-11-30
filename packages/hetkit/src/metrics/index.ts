@@ -17,6 +17,13 @@ export { bIsoMean } from "./bfactor";
 export { ensembleRmsf } from "./ensemble-rmsf";
 export { conformerSupport, mapSupportDelta, mapValueTracks } from "./map";
 export type { ConformerSupportRow, MapSampler } from "./map";
+export { gridSampler, samplerGrid } from "./grid";
+export type { GridSamplerOptions, MapGrid } from "./grid";
+// two helpers of the model layer that code scoring atoms needs beside the metrics; from
+// here they come without the model index, which also loads the CIF and PDB readers (a
+// worker that only computes should not carry those)
+export { isHeavy } from "../model/atoms";
+export { residueKey } from "../model/keys";
 export { QSCORE_SIGMA, qScore, qScoreAtoms, spherePoints, spiralDirections } from "./qscore";
 export type { AtomQScores, QScoreOptions, QScoreResult } from "./qscore";
 export { frameOffset, modelRmsd } from "./rmsd";

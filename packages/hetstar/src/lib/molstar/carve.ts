@@ -2,7 +2,11 @@ import { Mat4, Tensor, Vec3 } from "molstar/lib/mol-math/linear-algebra";
 import type { Structure } from "molstar/lib/mol-model/structure";
 import { Grid } from "molstar/lib/mol-model/volume/grid";
 import type { PluginContext } from "molstar/lib/mol-plugin/context";
+import { gridSampler, type MapGrid, type MapSampler } from "@dynamic-pdb/hetkit/metrics";
+import type { CarveAtoms } from "../lab/carve-grid";
+import type { ComputeWorker } from "../lab/compute-worker";
 import type { DensityVolumes } from "./density";
+import { plainGridOf } from "./raw-map";
 
 // FFT maps computed from structure factors cover exactly one crystallographic unit cell,
 // so they render as a box sitting wherever the cell sits -- generally NOT around the
@@ -13,56 +17,39 @@ import type { DensityVolumes } from "./density";
 // plain orthogonal grid that hugs the model: for each target voxel near an atom, map its
 // position into continuous grid coordinates and wrap by the grid dimensions (lattice
 // translations leave the density invariant), then trilinearly interpolate.
-// Ported from dynamic-pdb's expandMapAroundModel (website StructureViewer.tsx).
+// Ported from dynamic-pdb's expandMapAroundModel (website StructureViewer.tsx). The
+// resampling itself is lib/lab/carve-grid.ts, which runs on the compute worker; this file
+// is what stays with Mol*: reading the atoms off the structure and swapping the grid in.
 
-const BOX_MARGIN = 3; // A beyond the model bounding box
 const MAX_POINTS = 2_600_000; // coarsen spacing until the target grid fits this cap
 export const CARVE_RADIUS = 2; // A; voxels farther than this from every atom stay at the map mean
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
-function sampleWrapped(
-  data: any,
-  space: any,
-  ox: number,
-  oy: number,
-  oz: number,
-  gx: number,
-  gy: number,
-  gz: number,
-): number {
-  const x0 = Math.floor(gx);
-  const y0 = Math.floor(gy);
-  const z0 = Math.floor(gz);
-  const dx = gx - x0;
-  const dy = gy - y0;
-  const dz = gz - z0;
-  const xa = ((x0 % ox) + ox) % ox;
-  const ya = ((y0 % oy) + oy) % oy;
-  const za = ((z0 % oz) + oz) % oz;
-  const xb = (xa + 1) % ox;
-  const yb = (ya + 1) % oy;
-  const zb = (za + 1) % oz;
-  const g = space.get;
-  const c000 = g(data, xa, ya, za);
-  const c100 = g(data, xb, ya, za);
-  const c010 = g(data, xa, yb, za);
-  const c110 = g(data, xb, yb, za);
-  const c001 = g(data, xa, ya, zb);
-  const c101 = g(data, xb, ya, zb);
-  const c011 = g(data, xa, yb, zb);
-  const c111 = g(data, xb, yb, zb);
-  const c00 = c000 * (1 - dx) + c100 * dx;
-  const c10 = c010 * (1 - dx) + c110 * dx;
-  const c01 = c001 * (1 - dx) + c101 * dx;
-  const c11 = c011 * (1 - dx) + c111 * dx;
-  const c0 = c00 * (1 - dy) + c10 * dy;
-  const c1 = c01 * (1 - dy) + c11 * dy;
-  return c0 * (1 - dz) + c1 * dz;
-}
-
 function columnLength(m: Mat4, c: number): number {
   return Math.hypot(Mat4.getValue(m, 0, c), Mat4.getValue(m, 1, c), Mat4.getValue(m, 2, c));
+}
+
+/** every atom of the structure where it is drawn, and the box around them */
+export function carveAtomsOf(structure: Structure): CarveAtoms {
+  const count = structure.elementCount;
+  const x = new Float32Array(count);
+  const y = new Float32Array(count);
+  const z = new Float32Array(count);
+  const p = Vec3();
+  let n = 0;
+  for (const unit of structure.units) {
+    const { elements, conformation } = unit;
+    for (let i = 0; i < elements.length; i++) {
+      conformation.position(elements[i], p);
+      x[n] = p[0];
+      y[n] = p[1];
+      z[n] = p[2];
+      n++;
+    }
+  }
+  const box = structure.boundary.box;
+  return { x, y, z, box: { min: [box.min[0], box.min[1], box.min[2]], max: [box.max[0], box.max[1], box.max[2]] } };
 }
 
 /**
@@ -73,16 +60,20 @@ function columnLength(m: Mat4, c: number): number {
  *
  * RE-RUNNABLE: always resamples from the pristine full-cell periodic grid, stashed at
  * `_hetstarSourceGrid` on the first carve — so the quality knob can re-carve at a
- * different budget (opts.maxPoints) without accumulating resampling error. Returns
+ * different budget (opts.maxPoints) without accumulating resampling error. Resolves to
  * false when no periodic full-cell source grid exists (e.g. a box from a density
  * server) -- those must not be index-wrapped.
+ *
+ * The resampling runs on `worker` (in place where there is none); the grid is swapped in
+ * when it comes back.
  */
-export function carveGridAroundStructure(
+export async function carveGridAroundStructure(
   volume: unknown,
-  structure: Structure,
+  atoms: CarveAtoms,
+  worker: ComputeWorker,
   radius = CARVE_RADIUS,
   opts: { maxPoints?: number } = {},
-): boolean {
+): Promise<boolean> {
   const vol = volume as any;
   // Samplers (the metric tracks) also read the stash: full-cell data at
   // native FFT resolution with correct index wrapping, which the carved (cropped,
@@ -91,71 +82,27 @@ export function carveGridAroundStructure(
   if (!grid || grid.periodicity !== "xyz") return false;
   vol._hetstarSourceGrid = grid;
 
-  const lookup = structure.lookup3d;
-  const box = structure.boundary.box;
-
-  const origData = grid.cells.data;
-  const origSpace = grid.cells.space;
-  const [ox, oy, oz] = origSpace.dimensions as number[];
-  const mean = grid.stats.mean as number;
-  const maxPoints = opts.maxPoints ?? MAX_POINTS;
-
+  // the map's own sampling: the length of one index step along its shortest axis
   const gridToCartn = Grid.getGridToCartesianTransform(grid);
-  const cartnToGrid = Mat4.invert(Mat4.identity(), gridToCartn);
+  const spacing = Math.min(columnLength(gridToCartn, 0), columnLength(gridToCartn, 1), columnLength(gridToCartn, 2));
 
-  const minX = box.min[0] - BOX_MARGIN;
-  const minY = box.min[1] - BOX_MARGIN;
-  const minZ = box.min[2] - BOX_MARGIN;
-  const sizeX = box.max[0] - box.min[0] + 2 * BOX_MARGIN;
-  const sizeY = box.max[1] - box.min[1] + 2 * BOX_MARGIN;
-  const sizeZ = box.max[2] - box.min[2] + 2 * BOX_MARGIN;
-
-  // Start from the map's own sampling (length of one index step), coarsen under the cap.
-  let spacing = Math.min(columnLength(gridToCartn, 0), columnLength(gridToCartn, 1), columnLength(gridToCartn, 2));
-  if (!Number.isFinite(spacing) || spacing <= 0) spacing = 0.5;
-  let nx = 0;
-  let ny = 0;
-  let nz = 0;
-  for (let guard = 0; guard < 12; guard++) {
-    nx = Math.max(2, Math.ceil(sizeX / spacing) + 1);
-    ny = Math.max(2, Math.ceil(sizeY / spacing) + 1);
-    nz = Math.max(2, Math.ceil(sizeZ / spacing) + 1);
-    if (nx * ny * nz <= maxPoints) break;
-    spacing *= 1.26;
-  }
-  const stepX = sizeX / (nx - 1);
-  const stepY = sizeY / (ny - 1);
-  const stepZ = sizeZ / (nz - 1);
-
-  const newData = new Float32Array(nx * ny * nz);
-  newData.fill(mean);
-  const newSpace = Tensor.Space([nx, ny, nz], [0, 1, 2], Float32Array);
-  const F = Vec3();
-  for (let i = 0; i < nx; i++) {
-    const px = minX + i * stepX;
-    for (let j = 0; j < ny; j++) {
-      const py = minY + j * stepY;
-      for (let k = 0; k < nz; k++) {
-        const pz = minZ + k * stepZ;
-        if (!lookup.check(px, py, pz, radius)) continue;
-        Vec3.set(F, px, py, pz);
-        Vec3.transformMat4(F, F, cartnToGrid);
-        newSpace.set(newData as any, i, j, k, sampleWrapped(origData, origSpace, ox, oy, oz, F[0], F[1], F[2]));
-      }
-    }
-  }
+  const carved = await worker.carve(mapGridOf(grid), atoms, {
+    radius,
+    maxPoints: opts.maxPoints ?? MAX_POINTS,
+    spacing,
+  });
 
   const matrix = Mat4.identity();
-  Mat4.setValue(matrix, 0, 0, stepX);
-  Mat4.setValue(matrix, 1, 1, stepY);
-  Mat4.setValue(matrix, 2, 2, stepZ);
-  Mat4.setValue(matrix, 0, 3, minX);
-  Mat4.setValue(matrix, 1, 3, minY);
-  Mat4.setValue(matrix, 2, 3, minZ);
+  Mat4.setValue(matrix, 0, 0, carved.step[0]);
+  Mat4.setValue(matrix, 1, 1, carved.step[1]);
+  Mat4.setValue(matrix, 2, 2, carved.step[2]);
+  Mat4.setValue(matrix, 0, 3, carved.origin[0]);
+  Mat4.setValue(matrix, 1, 3, carved.origin[1]);
+  Mat4.setValue(matrix, 2, 3, carved.origin[2]);
 
   vol.grid = {
     transform: { kind: "matrix", matrix },
-    cells: Tensor.create(newSpace, Tensor.Data1(newData)),
+    cells: Tensor.create(Tensor.Space(carved.dimensions, [0, 1, 2], Float32Array), Tensor.Data1(carved.data)),
     stats: grid.stats,
     periodicity: undefined,
   };
@@ -177,63 +124,40 @@ export function getSourceGrid(volume: unknown): any | undefined {
  * volumes) return NaN outside their box. `relative` converts to sigma units using the
  * grid's stats — for a carved grid those are deliberately the full-cell stats.
  */
-export function makeGridSampler(
-  grid: unknown,
-  opts: { relative?: boolean } = {},
-): (x: number, y: number, z: number) => number {
-  const g = grid as any;
-  const gridToCartn = Grid.getGridToCartesianTransform(g);
-  const cartnToGrid = Mat4.invert(Mat4.identity(), gridToCartn);
-  const data = g.cells.data;
-  const space = g.cells.space;
-  const [nx, ny, nz] = space.dimensions as number[];
-  const periodic = g.periodicity === "xyz";
-  const mean = g.stats.mean as number;
-  const sigma = g.stats.sigma as number;
-  const relative = !!opts.relative;
-  const F = Vec3();
-  return (x: number, y: number, z: number) => {
-    Vec3.set(F, x, y, z);
-    Vec3.transformMat4(F, F, cartnToGrid);
-    let v: number;
-    if (periodic) {
-      v = sampleWrapped(data, space, nx, ny, nz, F[0], F[1], F[2]);
-    } else {
-      const i0 = Math.floor(F[0]);
-      const j0 = Math.floor(F[1]);
-      const k0 = Math.floor(F[2]);
-      if (i0 < 0 || i0 >= nx || j0 < 0 || j0 >= ny || k0 < 0 || k0 >= nz) return NaN;
-      const du = F[0] - i0;
-      const dv = F[1] - j0;
-      const dw = F[2] - k0;
-      const i1 = Math.min(i0 + 1, nx - 1);
-      const j1 = Math.min(j0 + 1, ny - 1);
-      const k1 = Math.min(k0 + 1, nz - 1);
-      const get = space.get;
-      const c00 = get(data, i0, j0, k0) * (1 - du) + get(data, i1, j0, k0) * du;
-      const c10 = get(data, i0, j1, k0) * (1 - du) + get(data, i1, j1, k0) * du;
-      const c01 = get(data, i0, j0, k1) * (1 - du) + get(data, i1, j0, k1) * du;
-      const c11 = get(data, i0, j1, k1) * (1 - du) + get(data, i1, j1, k1) * du;
-      v = (c00 * (1 - dv) + c10 * dv) * (1 - dw) + (c01 * (1 - dv) + c11 * dv) * dw;
-    }
-    return relative ? (v - mean) / sigma : v;
-  };
+export function makeGridSampler(grid: unknown, opts: { relative?: boolean } = {}): MapSampler {
+  return gridSampler(mapGridOf(grid), opts);
+}
+
+const mapGrids = new WeakMap<object, MapGrid>();
+
+/** A Mol* grid as hetkit's plain MapGrid (see plainGridOf), one per Mol* grid: the samplers
+ * over a grid share it, and the compute worker is sent a grid once, by identity. */
+export function mapGridOf(grid: unknown): MapGrid {
+  const g = grid as Grid;
+  let plain = mapGrids.get(g);
+  if (!plain) {
+    plain = plainGridOf(g);
+    mapGrids.set(g, plain);
+  }
+  return plain;
 }
 
 /** Carve every volume in `vols` around the structure. Call between parse and isosurface
  * build — or again later (with a different budget) before REBUILDING the isosurfaces. */
-export function carveDensityToStructure(
+export async function carveDensityToStructure(
   ctx: PluginContext,
   vols: DensityVolumes,
   structure: Structure,
+  worker: ComputeWorker,
   radius = CARVE_RADIUS,
   opts: { maxPoints?: number } = {},
-): number {
+): Promise<number> {
+  const atoms = carveAtomsOf(structure);
   let carved = 0;
   for (const ref of [vols.twoFoFc, vols.foFc]) {
     if (!ref) continue;
     const data = ctx.state.data.cells.get(ref)?.obj?.data;
-    if (data && carveGridAroundStructure(data, structure, radius, opts)) carved++;
+    if (data && (await carveGridAroundStructure(data, atoms, worker, radius, opts))) carved++;
   }
   return carved;
 }

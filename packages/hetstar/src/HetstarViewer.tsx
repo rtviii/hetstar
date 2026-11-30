@@ -81,7 +81,6 @@ import {
   LOCUS_RSCC_DOMAIN,
   newLocus,
   saveLoci,
-  scoreLocus,
   type Locus,
   type LocusModel,
   type LocusScore,
@@ -150,6 +149,7 @@ import { useModelMetrics, type PrimaryModel } from "./hooks/useModelMetrics";
 import { NOT_COMPUTED } from "./lib/lab/metric-engine";
 import { useStoredResidueData } from "./hooks/useStoredResidueData";
 import { afterPaint } from "./lib/lab/after-paint";
+import { createComputeWorker } from "./lib/lab/compute-worker";
 import { createEmitter } from "./lib/lab/emitter";
 import { createStore, useStoreValue, type ReadableStore } from "./lib/lab/store";
 import { timing } from "./lib/lab/timing";
@@ -493,6 +493,14 @@ export default function HetstarViewer({
   // --- loader / entry state ---
   const [entryInput, setEntryInput] = useState(entryId);
   const [entry, setEntry] = useState<EntryManifest | null>(null);
+  // The thread the work that takes seconds runs on: an entry's maps (the Fourier transform
+  // of its structure factors, the carve around the model) and the costly scores (a model's
+  // RSCC and Q-score, a locus's RSCC). One per entry: letting it go with the entry frees
+  // the tables and the maps it was sent.
+  const computeEntryId = entry?.id ?? null;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const computeWorker = useMemo(() => createComputeWorker(), [computeEntryId]);
+  useEffect(() => () => computeWorker.dispose(), [computeWorker]);
   // the model the main view holds: set with the entry, changed in place by switchMain
   const [mainModelId, setMainModelId] = useState<string | null>(null);
   // a model asked to become the main view while its file is still on its way
@@ -1687,14 +1695,16 @@ export default function HetstarViewer({
           },
         ]);
         setStage("fft", "active");
-        const vols = await loadStructureFactors(ctx, text, { entryId: entry.pdbId, label: `${entry.pdbId}-sf` });
+        const worker = computeWorker;
+        const vols = await loadStructureFactors(ctx, text, { entryId: entry.pdbId, label: `${entry.pdbId}-sf`, worker });
         if (stale()) return;
         if (!vols.twoFoFc && !vols.foFc) throw new Error("no map coefficients found in the sf file");
         setStage("fft", "done");
         setStage("carve", "active");
         const structure = viewer?.getCurrentStructure();
         if (!structure) throw new Error("no structure loaded to carve around");
-        carveDensityToStructure(ctx, vols, structure);
+        await carveDensityToStructure(ctx, vols, structure, worker);
+        if (stale()) return;
         setStage("carve", "done");
         setStage("iso", "active");
         const vis = visRef.current;
@@ -1729,7 +1739,7 @@ export default function HetstarViewer({
         setLoadError(`density failed: ${e instanceof Error ? e.message : String(e)}`);
       }
     })();
-  }, [viewer, entry, primaryLoaded, sceneModels.settled, aTable, densityState, setStage]);
+  }, [viewer, entry, primaryLoaded, sceneModels.settled, aTable, densityState, setStage, computeWorker]);
 
   const retryDensity = useCallback(() => {
     densityRunRef.current = null;
@@ -1789,7 +1799,7 @@ export default function HetstarViewer({
       const spec = DENSITY_QUALITY[q];
       void (async () => {
         try {
-          carveDensityToStructure(ctx, vols, structure, CARVE_RADIUS, { maxPoints: spec.maxPoints });
+          await carveDensityToStructure(ctx, vols, structure, computeWorker, CARVE_RADIUS, { maxPoints: spec.maxPoints });
           // the carve swapped the grids under the volumes outside the state tree, so the
           // surfaces are rebuilt rather than updated in place
           for (const ref of [oldReprs.twoFoFc, oldReprs.foFcPos, oldReprs.foFcNeg]) {
@@ -1812,7 +1822,7 @@ export default function HetstarViewer({
         }
       })();
     },
-    [viewer, densityState, densityBusy, densityQuality, sigma, densityOpacity, showDensity, show2fofc, showFofc],
+    [viewer, densityState, densityBusy, densityQuality, sigma, densityOpacity, showDensity, show2fofc, showFofc, computeWorker],
   );
 
   // --- ensemble members: one AtomTable per MODEL frame of the main model ---
@@ -1996,6 +2006,7 @@ export default function HetstarViewer({
   }, []);
 
   const modelMetrics = useModelMetrics({
+    worker: computeWorker,
     entryId: entry?.id ?? null,
     catalogued,
     bundles,
@@ -2694,20 +2705,24 @@ export default function HetstarViewer({
       const locus = loci.find((candidate) => candidate.id === locusId);
       if (!locus) return;
       setLocusComputing((previous) => new Set(previous).add(locusId));
-      afterPaint(() => {
-        const { sample, models, resolution } = locusInputsRef.current;
-        if (sample && models.length) {
-          const score = scoreLocus(locus, models, sample, resolution);
-          setLocusScores((previous) => new Map(previous).set(locusId, score));
-        }
-        setLocusComputing((previous) => {
-          const next = new Set(previous);
-          next.delete(locusId);
-          return next;
-        });
-      });
+      const { sample, models, resolution } = locusInputsRef.current;
+      const run = sample && models.length ? computeWorker.locus(locus.selection, models, sample, resolution) : Promise.resolve(null);
+      void run
+        .then((score) => {
+          if (score) setLocusScores((previous) => new Map(previous).set(locusId, score));
+        })
+        .catch((e) => {
+          if (!(e instanceof Error && e.name === "AbortError")) console.error("scoring a locus failed:", e);
+        })
+        .finally(() =>
+          setLocusComputing((previous) => {
+            const next = new Set(previous);
+            next.delete(locusId);
+            return next;
+          }),
+        );
     },
-    [loci],
+    [loci, computeWorker],
   );
 
   // one thing is painted on the density at a time: a metric of the model, or a locus

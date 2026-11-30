@@ -139,6 +139,14 @@ import "@dynamic-pdb/hetstar/styles.css";
   `next/dynamic(..., { ssr: false })`.
 - It ships raw TypeScript (like hetkit), so a Next host needs both packages in
   `transpilePackages`.
+- It starts one web worker per entry, for the work that takes seconds: the maps (reading the
+  structure factors, the Fourier transform, the carve around the model) and the scores that
+  are computed on request (RSCC, Q-score, the RSCC of a locus). The worker is created as
+  `new Worker(new URL("./compute.worker.ts", import.meta.url))`, which webpack 5 (so Next)
+  and Vite build into a chunk of its own with no configuration. Where the host's bundler
+  does not, or a content security policy forbids workers, the viewer says so once in the
+  console and does the same work on the main thread: slower to answer, same results. A
+  policy that allows it needs `worker-src 'self'`.
 - Peer dependencies are `molstar ^5.11`, `react ^18` and `react-dom ^18`.
 - The stylesheet is compiled from Tailwind at build time (`npm run css` in the package), so
   the host needs no Tailwind.
