@@ -1,11 +1,6 @@
 import type { PluginContext } from "molstar/lib/mol-plugin/context";
 import { setSubtreeVisibility } from "molstar/lib/mol-plugin/behavior/static/state";
 import { createStructureRepresentationParams } from "molstar/lib/mol-plugin-state/helpers/structure-representation-params";
-import { clearStructureOverpaint } from "molstar/lib/mol-plugin-state/helpers/structure-overpaint";
-import {
-  clearStructureTransparency,
-  setStructureTransparency,
-} from "molstar/lib/mol-plugin-state/helpers/structure-transparency";
 import {
   applyConformerStyling,
   componentsForStructure,
@@ -14,7 +9,9 @@ import {
   isLocusMaskComponent,
   isOverlayComponent,
   isSideChainsComponent,
+  NO_LAYERS,
   representationRefsForStructure,
+  setStructureLayers,
   SIDE_CHAINS_TAG,
   type ConformerPlan,
 } from "./conformers";
@@ -164,17 +161,12 @@ export async function applyModelLook(
   });
 
   if (paint.kind === "ghost") {
-    const components = componentsForStructure(ctx, structureRef);
-    if (components.length) {
-      await clearStructureTransparency(ctx, components);
-      await clearStructureOverpaint(ctx, components);
-      await setStructureTransparency(
-        ctx,
-        components.filter((c) => !isOverlayComponent(c) || isSideChainsComponent(c)),
-        opts.ghostTransparency,
-        async (root) => structureToLoci(root),
-      );
-    }
+    // the whole model translucent, in one commit; the other overlays take no layer
+    await setStructureLayers(ctx, componentsForStructure(ctx, structureRef), (component, root) =>
+      !isOverlayComponent(component) || isSideChainsComponent(component)
+        ? { transparency: [{ loci: structureToLoci(root), value: opts.ghostTransparency }], overpaint: [] }
+        : NO_LAYERS,
+    );
   } else {
     // collapsed to one conformer per residue, like the main view before anything is expanded
     await applyConformerStyling(ctx, structureRef, opts.plan, {

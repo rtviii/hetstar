@@ -1,5 +1,5 @@
 "use client";
-import { type PointerEvent as ReactPointerEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { memo, type PointerEvent as ReactPointerEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 
 import { hexCss } from "../../lib/lab/color";
 import { EyeIcon, EyeOffIcon } from "../compare/icons";
@@ -169,6 +169,115 @@ function GroupRows({
   );
 }
 
+const NO_GROUPS: readonly BoardGroup[] = [];
+
+// The matrix itself, apart from the card around it: moving or sizing the card, and every
+// render of the host that leaves the targets alone, skips it.
+const BoardMatrix = memo(function BoardMatrix({
+  targets,
+  groups,
+  focus,
+  tipFor,
+  rowExtra,
+}: {
+  targets: readonly BoardTarget[];
+  groups: readonly BoardGroup[];
+  focus: string | null;
+  tipFor: (row: BoardRowId) => TipContent | null;
+  rowExtra?: (row: BoardRowId) => ReactNode;
+}) {
+  const several = targets.length > 1;
+  // column groups: runs of targets that stand under the same heading
+  const spans: { title: string; count: number }[] = [];
+  for (const target of targets) {
+    const last = spans[spans.length - 1];
+    if (last && last.title === target.group) last.count += 1;
+    else spans.push({ title: target.group, count: 1 });
+  }
+  const share = `${Math.floor(88 / Math.max(1, targets.length))}%`;
+  return (
+    <table className="hs-matrix">
+      <colgroup>
+        <col className="hs-matrix-namecol" />
+        {several && <col className="hs-matrix-allcol" />}
+        {targets.map((target) => (
+          <col key={target.id} style={{ width: several ? share : undefined }} className={several ? undefined : "hs-matrix-onecol"} />
+        ))}
+        <col className={several ? "hs-matrix-endcol" : undefined} />
+      </colgroup>
+      <thead>
+        {spans.length > 1 && (
+          <tr className="hs-matrix-spans">
+            <th />
+            <th className="hs-matrix-first" />
+            {spans.map((span, index) => (
+              <th key={index} colSpan={span.count} className="hs-matrix-span">
+                <span className="hs-label text-[8.5px]">{span.title}</span>
+              </th>
+            ))}
+            <th />
+          </tr>
+        )}
+        <tr>
+          <th />
+          {several && (
+            <th className="hs-matrix-col hs-matrix-first" title="every target that can show the row">
+              <span className="hs-matrix-label">all</span>
+            </th>
+          )}
+          {targets.map((target) => (
+            <th
+              key={target.id}
+              className="hs-matrix-col"
+              data-focus={target.id === focus}
+              data-main={target.main === true}
+              data-off={target.visible === false}
+            >
+              <Tooltip content={target.tip}>
+                <span className="flex items-center justify-center gap-1">
+                  {target.swatch !== null && <i className="hs-pip" style={{ background: hexCss(target.swatch) }} />}
+                  <span className="hs-matrix-label">{target.label}</span>
+                </span>
+              </Tooltip>
+            </th>
+          ))}
+          <th />
+        </tr>
+        {targets.some((target) => target.visible !== null) && (
+          <tr className="hs-matrix-eyes">
+            <th className="hs-matrix-name">
+              <span className="hs-label text-[8.5px]">shown</span>
+            </th>
+            {several && <th className="hs-matrix-first" />}
+            {targets.map((target) => (
+              <th key={target.id} data-focus={target.id === focus}>
+                {target.visible !== null && (
+                  <button
+                    type="button"
+                    className="hs-cell text-ink-secondary"
+                    aria-pressed={target.visible}
+                    title={`${target.visible ? "hide" : "show"} ${target.title}`}
+                    aria-label={`${target.visible ? "hide" : "show"} ${target.title}`}
+                    onClick={() => target.onVisible?.(!target.visible)}
+                  >
+                    {target.visible ? <EyeIcon /> : <EyeOffIcon />}
+                  </button>
+                )}
+              </th>
+            ))}
+            <th />
+          </tr>
+        )}
+      </thead>
+      <tbody>
+        {groups.map((group) => (
+          <GroupRows key={group.id} group={group} targets={targets} focus={focus} tipFor={tipFor} rowExtra={rowExtra} />
+        ))}
+      </tbody>
+    </table>
+  );
+});
+
 export default function StyleBoard({
   kind,
   title,
@@ -236,13 +345,21 @@ export default function StyleBoard({
   }, [onClose]);
 
   // a tab is offered when one of the targets can show one of its rows
-  const showsAny = (target: BoardTarget, groups: readonly BoardGroup[]) =>
-    groups.some((group) => group.rows.some((row) => target.cell(row.id) !== null));
-  const tabs = everyTab.filter((tab) => everyTarget.some((target) => showsAny(target, tab.groups)));
-  const tab = tabs.find((candidate) => candidate.id === tabId) ?? tabs[0];
-  const groups = tab?.groups ?? [];
-  const targets = everyTarget.filter((target) => showsAny(target, groups));
-  const several = targets.length > 1;
+  // (held between renders: a drag of the card renders this shell on every pointer move, and
+  // the matrix below is skipped while its targets and groups are the same lists)
+  const { tabs, tab, groups, targets } = useMemo(() => {
+    const showsAny = (target: BoardTarget, rows: readonly BoardGroup[]) =>
+      rows.some((group) => group.rows.some((row) => target.cell(row.id) !== null));
+    const offered = everyTab.filter((candidate) => everyTarget.some((target) => showsAny(target, candidate.groups)));
+    const current = offered.find((candidate) => candidate.id === tabId) ?? offered[0];
+    const shownGroups = current?.groups ?? NO_GROUPS;
+    return {
+      tabs: offered,
+      tab: current,
+      groups: shownGroups,
+      targets: everyTarget.filter((target) => showsAny(target, shownGroups)),
+    };
+  }, [everyTab, everyTarget, tabId]);
 
   const track = (onMove: (move: PointerEvent) => void) => {
     const onUp = () => {
@@ -284,15 +401,6 @@ export default function StyleBoard({
     track((move) => setWidth(clamp(move.clientX - cardRect.left, MIN_WIDTH, parentRect.width - left - EDGE)));
   };
 
-  // column groups: runs of targets that stand under the same heading
-  const spans: { title: string; count: number }[] = [];
-  for (const target of targets) {
-    const last = spans[spans.length - 1];
-    if (last && last.title === target.group) last.count += 1;
-    else spans.push({ title: target.group, count: 1 });
-  }
-  const share = `${Math.floor(88 / Math.max(1, targets.length))}%`;
-
   const placed: BoardPlace = place ?? defaultPlace;
   const room = placed.top !== undefined ? placed.top + EDGE : (placed.bottom ?? 0) + EDGE;
   return (
@@ -332,85 +440,7 @@ export default function StyleBoard({
         </button>
       </div>
       <div className="min-h-0 overflow-auto">
-        <table className="hs-matrix">
-          <colgroup>
-            <col className="hs-matrix-namecol" />
-            {several && <col className="hs-matrix-allcol" />}
-            {targets.map((target) => (
-              <col key={target.id} style={{ width: several ? share : undefined }} className={several ? undefined : "hs-matrix-onecol"} />
-            ))}
-            <col className={several ? "hs-matrix-endcol" : undefined} />
-          </colgroup>
-          <thead>
-            {spans.length > 1 && (
-              <tr className="hs-matrix-spans">
-                <th />
-                <th className="hs-matrix-first" />
-                {spans.map((span, index) => (
-                  <th key={index} colSpan={span.count} className="hs-matrix-span">
-                    <span className="hs-label text-[8.5px]">{span.title}</span>
-                  </th>
-                ))}
-                <th />
-              </tr>
-            )}
-            <tr>
-              <th />
-              {several && (
-                <th className="hs-matrix-col hs-matrix-first" title="every target that can show the row">
-                  <span className="hs-matrix-label">all</span>
-                </th>
-              )}
-              {targets.map((target) => (
-                <th
-                  key={target.id}
-                  className="hs-matrix-col"
-                  data-focus={target.id === focus}
-                  data-main={target.main === true}
-                  data-off={target.visible === false}
-                >
-                  <Tooltip content={target.tip}>
-                    <span className="flex items-center justify-center gap-1">
-                      {target.swatch !== null && <i className="hs-pip" style={{ background: hexCss(target.swatch) }} />}
-                      <span className="hs-matrix-label">{target.label}</span>
-                    </span>
-                  </Tooltip>
-                </th>
-              ))}
-              <th />
-            </tr>
-            {targets.some((target) => target.visible !== null) && (
-              <tr className="hs-matrix-eyes">
-                <th className="hs-matrix-name">
-                  <span className="hs-label text-[8.5px]">shown</span>
-                </th>
-                {several && <th className="hs-matrix-first" />}
-                {targets.map((target) => (
-                  <th key={target.id} data-focus={target.id === focus}>
-                    {target.visible !== null && (
-                      <button
-                        type="button"
-                        className="hs-cell text-ink-secondary"
-                        aria-pressed={target.visible}
-                        title={`${target.visible ? "hide" : "show"} ${target.title}`}
-                        aria-label={`${target.visible ? "hide" : "show"} ${target.title}`}
-                        onClick={() => target.onVisible?.(!target.visible)}
-                      >
-                        {target.visible ? <EyeIcon /> : <EyeOffIcon />}
-                      </button>
-                    )}
-                  </th>
-                ))}
-                <th />
-              </tr>
-            )}
-          </thead>
-          <tbody>
-            {groups.map((group) => (
-              <GroupRows key={group.id} group={group} targets={targets} focus={focus} tipFor={tipFor} rowExtra={rowExtra} />
-            ))}
-          </tbody>
-        </table>
+        <BoardMatrix targets={targets} groups={groups} focus={focus} tipFor={tipFor} rowExtra={rowExtra} />
       </div>
       {footer && <div className="shrink-0 border-t border-line px-2.5 py-1">{footer}</div>}
       <div

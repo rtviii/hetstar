@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, type ReactNode } from "react";
+import { memo, useMemo, type ReactNode } from "react";
 
 import { WATER_COMPS, type ProvenanceRecord } from "../../lib/lab/entries";
 import { ROLE_LABELS, type EntryManifest } from "../../lib/dpdb/types";
@@ -105,7 +105,10 @@ function FileRow({ p }: { p: ProvenanceRecord }) {
   );
 }
 
-export default function EntryCard({
+// memoized: its props hold still across the host's renders
+export default memo(EntryCard);
+
+function EntryCard({
   entry,
   desc,
   aTable,

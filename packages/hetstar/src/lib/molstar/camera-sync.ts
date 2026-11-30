@@ -41,6 +41,9 @@ const POSE_EPSILON = 1e-10;
  * drawn at the model's edge (a looking glass) is not cut by the far plane */
 const RADIUS_MARGIN = 1.25;
 const FIT_TOLERANCE = 1e-3;
+/** how far apart the fitted members are re-placed while the pose keeps changing: about 30
+ * times a second, half the rate of the view being turned on a 60 Hz screen */
+const FOLLOW_INTERVAL_MS = 32;
 
 function sameDirection(a: Vec3, b: Vec3): boolean {
   return 1 - Vec3.dot(a, b) < POSE_EPSILON;
@@ -98,15 +101,42 @@ export function createPoseGroup(): PoseGroup {
     );
   };
 
+  // The fitted members follow at their own, slower rate. Placing one makes its plugin draw
+  // its whole scene again, so placed on every change of the pose, each replica drew a frame
+  // for every frame of the main view while it turned. They are placed FOLLOW_INTERVAL_MS
+  // apart instead, always with the newest pose, and once more when the turning stops, so
+  // they end exactly where the main view does. By the value guard above, a member that is
+  // still behind is not taken for one that was turned.
+  let followTimer: ReturnType<typeof setTimeout> | null = null;
+  let lastFollow = -Infinity;
+  const follow = () => {
+    followTimer = null;
+    lastFollow = performance.now();
+    if (!pose) return;
+    for (const member of members) {
+      if (!member.fitted) continue;
+      if (member.placed && sameDirection(member.dir, pose.dir) && sameDirection(member.up, pose.up)) continue;
+      place(member, pose.dir, pose.up);
+    }
+  };
+  const scheduleFollow = () => {
+    if (followTimer !== null) return;
+    const wait = FOLLOW_INTERVAL_MS - (performance.now() - lastFollow);
+    if (wait <= 0) follow();
+    else followTimer = setTimeout(follow, wait);
+  };
+
   const adopt = (member: Member) => {
     pose = { dir: Vec3.clone(scratchDir), up: Vec3.clone(scratchUp) };
     Vec3.copy(member.dir, pose.dir);
     Vec3.copy(member.up, pose.up);
     member.placed = true;
     if (offFit(member)) place(member, pose.dir, pose.up);
+    // a free member (the main view) follows at once, also when a replica is the one turned
     for (const other of members) {
-      if (other !== member) place(other, pose.dir, pose.up);
+      if (other !== member && !other.fitted) place(other, pose.dir, pose.up);
     }
+    scheduleFollow();
   };
 
   const onChanged = (member: Member) => {
@@ -139,6 +169,10 @@ export function createPoseGroup(): PoseGroup {
         leave() {
           subscription.unsubscribe();
           members.delete(member);
+          if (members.size === 0 && followTimer !== null) {
+            clearTimeout(followTimer);
+            followTimer = null;
+          }
         },
         refit() {
           if (pose) place(member, pose.dir, pose.up);
