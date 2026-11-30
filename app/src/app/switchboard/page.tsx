@@ -23,7 +23,7 @@ export default function SwitchboardPage() {
   }, []);
   if (!target) return null;
   return (
-    <main style={{ height: "100vh" }}>
+    <main style={{ height: "calc(100vh - var(--devbar-height))" }}>
       <HetstarViewer entryId={target.entry} modelId={target.model} switchboard={{ boxes: target.boxes, maxBoxes: 6 }} />
     </main>
   );

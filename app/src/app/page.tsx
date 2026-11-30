@@ -22,7 +22,7 @@ export default function Page() {
   }, []);
   if (!entry) return null;
   return (
-    <main style={{ height: "100vh" }}>
+    <main style={{ height: "calc(100vh - var(--devbar-height))" }}>
       <HetstarViewer entryId={entry} preset={preset} />
     </main>
   );
