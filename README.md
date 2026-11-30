@@ -70,24 +70,37 @@ would need from that API.
 
 ```bash
 npm install
-npm run dev        # compiles the viewer CSS, watches it, and serves the app at localhost:3000 (opens 7APT)
+npm run dev        # compiles the viewer CSS, watches it, and serves the app at localhost:3000 (opens 7BCX from the repository)
 npm test           # hetkit test suite (real qFit fixtures)
 npm run typecheck  # app + both packages
 ```
 
 The dev app has three viewer pages and the docs. `/` is the viewer as the website mounts it; `?entry=<id>` picks
-the entry and the default, 7APT, goes through the live catalogue. When dynamicpdb.com is
-unreachable, `/?entry=7A1X` and `/?entry=9JD2` open a qFit model served from
-`app/public/qfit/` against the deposited model and structure factors from RCSB
-(`app/src/lib/local-entries.ts`). `/switchboard` is the Models Switchboard on one catalogue
-deposition. `/hetcif` is the hetcif preset on the example files in `app/public/hetcif/`.
+the entry. `/switchboard` is the Models Switchboard on one catalogue deposition. `/hetcif` is
+the hetcif preset on the example files in `app/public/hetcif/`.
 
-The catalogue proxy of the dev app (`/api/dpdb`) goes to `https://dynamicpdb.com/api/v1`
-unless `DPDB_API_UPSTREAM` says otherwise. With the stand-in of the dynamic-pdb repository
-running (`node tools/local-catalogue/serve.mjs` there), put
-`DPDB_API_UPSTREAM=http://localhost:8080/v1` in `app/.env.local` and open
-`/?entry=dpdb_pmlupz47` or `/switchboard?entry=dpdb_pmlupz47` (7BCX, all four kinds of
-model).
+Two catalogue entries with all four kinds of model (deposited, re-refined, qFit, ensemble)
+are recorded into the repository, so the app opens with no network: 7BCX (`dpdb_pmlupz47`),
+the default of `/`, and 4N0X (`dpdb_llq1s674`), the default of `/switchboard`. For each,
+`app/src/bundled/<dpdb id>.json` holds the catalogue's answers and `app/public/bundled/<PDB>/`
+the model files and the structure factors (47 MB for the two). The catalogue proxy of the dev
+app (`/api/dpdb`) answers for them from the record; the viewer goes through its usual
+catalogue path and knows nothing of it. To record another entry, or these again:
+
+```bash
+node app/scripts/bundle-entry.mjs dpdb_pmlupz47 dpdb_llq1s674
+```
+
+then import the new record in `app/src/lib/bundled.ts` and list it in
+`app/src/lib/local-entries.ts`. That file is the example list of the dev app: the bundled
+entries, a few fetched live from dynamicpdb.com (7APT, 5GQJ), and 7A1X and 9JD2 as a qFit file
+from `app/public/qfit/` against the deposited model and structure factors from RCSB.
+
+For every entry not in the repository the proxy goes to `https://dynamicpdb.com/api/v1`
+unless `DPDB_API_UPSTREAM` in `app/.env.local` says otherwise, e.g.
+`DPDB_API_UPSTREAM=http://localhost:8080/v1` for the stand-in of the dynamic-pdb repository
+(`node tools/local-catalogue/serve.mjs` there). With that set and the stand-in not running,
+the live examples answer 502; the bundled ones still open.
 
 `/docs` is the documentation of the fit-to-data metrics (RSCC, Q-score, R-work and R-free,
 difference density): for each, the theory, how it is computed here, its weak points and what

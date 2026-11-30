@@ -14,7 +14,8 @@ export const PDB_ALIASES: Record<string, { dpdb: string; sfBytesHint?: number }>
 };
 
 export function knownEntryIds(entries: readonly EntryDef[] = ENSEMBLE_ENTRIES): string[] {
-  return [...entries.map((e) => e.id), ...Object.keys(PDB_ALIASES)];
+  // a preset may list an alias as an example of its own
+  return [...new Set([...entries.map((e) => e.id), ...Object.keys(PDB_ALIASES)])];
 }
 
 function manifestFromExample(def: EntryDef): EntryManifest {
@@ -38,6 +39,7 @@ function manifestFromExample(def: EntryDef): EntryManifest {
 export async function resolveEntry(input: string, entries: readonly EntryDef[] = ENSEMBLE_ENTRIES): Promise<EntryManifest> {
   const id = input.trim();
   const local = findEntry(id, entries);
+  if (local?.dpdb) return fetchEntryManifest(local.dpdb.toLowerCase());
   if (local) return manifestFromExample(local);
   if (/^dpdb_/i.test(id)) return fetchEntryManifest(id.toLowerCase());
   const alias = PDB_ALIASES[id.toUpperCase()];
