@@ -8,7 +8,9 @@ import {
   buildIsosurfaces,
   clipSphereObject,
   DENSITY_QUALITY,
+  loadMapCoefficientsMtz,
   loadStructureFactors,
+  pdbeMapCoefficientsUrl,
   removeNode,
   setClipObjects,
   setDensityAlpha,
@@ -66,6 +68,7 @@ import {
   addRange,
   EMPTY_SELECTION,
   formatRanges,
+  normalizeRanges,
   normalizeSelection,
   rangesContain,
   selectionIsEmpty,
@@ -352,6 +355,12 @@ async function fetchText(url: string): Promise<string> {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${url}: ${res.status}`);
   return res.text();
+}
+
+async function fetchBytes(url: string): Promise<ArrayBuffer> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url}: ${res.status}`);
+  return res.arrayBuffer();
 }
 
 // provenance prose for a model: the RCSB example rows bring their own; catalogue models get what
@@ -946,11 +955,25 @@ export default function HetstarViewer({
   // the chosen atoms show and the others vanish. Null when the polymer is not a trace (the
   // polymer component is sticks itself) or no module names any residue.
   const moduleStickRanges = moduleOut?.stickRanges;
+  // A global conformer state names residues the same way: the polymer residues that carry
+  // its letter. Without them the state buttons move nothing under a cartoon. A module's
+  // choice of conformers silences the global state (conformers.ts), so it draws none then.
+  const stateStickRanges = useMemo<ResidueRange[] | null>(() => {
+    if (!globalAlt || conformerOverride || !aSplit) return null;
+    const polymerComps = new Set(aSplit.polymer);
+    const carriers: ResidueRange[] = [];
+    for (const residue of confPlan.byKey.values()) {
+      if (!residue.altIds.includes(globalAlt) || !polymerComps.has(residue.compId)) continue;
+      carriers.push({ chain: residue.ref.chain, from: residue.ref.seq, to: residue.ref.seq });
+    }
+    return normalizeRanges(carriers);
+  }, [globalAlt, conformerOverride, aSplit, confPlan]);
   const moduleSticks = useMemo<ResidueRange[] | null>(() => {
     // with the side chains drawn over the trace, every covered residue is sticks already
-    if (!moduleStickRanges?.length || repStyle.type !== "cartoon" || mainSideChains) return null;
-    return moduleStickRanges;
-  }, [moduleStickRanges, repStyle.type, mainSideChains]);
+    if (repStyle.type !== "cartoon" || mainSideChains) return null;
+    if (moduleStickRanges?.length) return moduleStickRanges;
+    return stateStickRanges?.length ? stateStickRanges : null;
+  }, [moduleStickRanges, stateStickRanges, repStyle.type, mainSideChains]);
 
   useEffect(() => {
     const ctx = viewer?.ctx;
@@ -1596,9 +1619,24 @@ export default function HetstarViewer({
           },
         ]);
         setStage("fft", "active");
-        const vols = await loadStructureFactors(ctx, text, { entryId: entry.pdbId, label: `${entry.pdbId}-sf` });
+        let vols = await loadStructureFactors(ctx, text, { entryId: entry.pdbId, label: `${entry.pdbId}-sf` });
         if (stale()) return;
-        if (!vols.twoFoFc && !vols.foFc) throw new Error("no map coefficients found in the sf file");
+        // deposited amplitudes without phases: the maps come from the coefficients PDBe keeps
+        let coefficientsUrl: string | null = null;
+        if (!vols.twoFoFc && !vols.foFc) {
+          if (!entry.pdbId) throw new Error("no map coefficients found in the sf file");
+          coefficientsUrl = pdbeMapCoefficientsUrl(entry.pdbId);
+          let coefficients: ArrayBuffer;
+          try {
+            coefficients = await fetchBytes(coefficientsUrl);
+          } catch {
+            throw new Error("no map coefficients in the sf file, and PDBe keeps none for this entry");
+          }
+          if (stale()) return;
+          vols = await loadMapCoefficientsMtz(ctx, coefficients, { entryId: entry.pdbId, label: `${entry.pdbId}-map-coefficients` });
+          if (stale()) return;
+          if (!vols.twoFoFc && !vols.foFc) throw new Error("no map coefficients in the sf file or in PDBe's");
+        }
         setStage("fft", "done");
         setStage("carve", "active");
         const structure = viewer?.getCurrentStructure();
@@ -1619,10 +1657,16 @@ export default function HetstarViewer({
         reprsRef.current = reprs;
         setProvenance((prev) => [
           ...prev,
-          {
-            role: "maps",
-            desc: "2Fo-Fc / Fo-Fc: client-side FFT of the sf-cif's 2mFo-DFc / mFo-DFc coefficients (Mol* sfcif provider), carved to the model; not fetched — computed in the browser",
-          },
+          coefficientsUrl
+            ? {
+                role: "maps",
+                desc: "2Fo-Fc / Fo-Fc: the deposited structure factors carry no map coefficients, so these are a client-side FFT of the coefficients PDBe keeps for the entry (its Refmac run on the deposited model and data), carved to the model",
+                url: coefficientsUrl,
+              }
+            : {
+                role: "maps",
+                desc: "2Fo-Fc / Fo-Fc: client-side FFT of the sf-cif's 2mFo-DFc / mFo-DFc coefficients (Mol* sfcif provider), carved to the model; not fetched — computed in the browser",
+              },
         ]);
         setDensityState("ready");
       } catch (e) {
