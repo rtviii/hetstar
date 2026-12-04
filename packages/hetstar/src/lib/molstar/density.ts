@@ -1,6 +1,7 @@
 import { CustomProperties } from "molstar/lib/mol-model/custom-property";
 import { Volume } from "molstar/lib/mol-model/volume";
 import { Mat4, Tensor, Vec3 } from "molstar/lib/mol-math/linear-algebra";
+import { detectMtzColumnPairs } from "molstar/lib/mol-model-formats/volume/mtz";
 import type { PluginContext } from "molstar/lib/mol-plugin/context";
 import { PluginStateObject as SO, PluginStateTransform } from "molstar/lib/mol-plugin-state/objects";
 import { StateTransforms } from "molstar/lib/mol-plugin-state/transforms";
@@ -135,10 +136,51 @@ export async function loadStructureFactors(
   const parsed = (await provider.parse(ctx, raw, { entryId: opts.entryId })) as {
     volumes?: { "2fofc"?: { ref: string }[]; fofc?: { ref: string }[] };
   };
-  return {
-    twoFoFc: parsed.volumes?.["2fofc"]?.[0]?.ref ?? null,
-    foFc: parsed.volumes?.fofc?.[0]?.ref ?? null,
+  const twoFoFc = parsed.volumes?.["2fofc"]?.[0]?.ref ?? null;
+  const foFc = parsed.volumes?.fofc?.[0]?.ref ?? null;
+  // amplitudes without phases: nothing was made of the file, so it does not stay in the tree
+  if (!twoFoFc && !foFc) await ctx.build().delete(raw.ref).commit();
+  return { twoFoFc, foFc };
+}
+
+// --- map coefficients kept by PDBe: the maps of an entry deposited without them ---
+
+/**
+ * The MTZ PDBe keeps for a PDB entry: map coefficients from its own Refmac run on the
+ * deposited model and data (FWT / PHWT, DELFWT / PHDELWT). Deposited structure factors
+ * often carry measured amplitudes and no phases, and then there is nothing in them to
+ * transform; the maps of such an entry come from here.
+ */
+export function pdbeMapCoefficientsUrl(pdbId: string): string {
+  return `https://www.ebi.ac.uk/pdbe/entry-files/${pdbId.toLowerCase()}_map.mtz`;
+}
+
+/** Both maps of a map-coefficient MTZ, read and transformed by Mol*: for each map, the
+ * first column pair Mol* recognises as its coefficients. */
+export async function loadMapCoefficientsMtz(
+  ctx: PluginContext,
+  data: ArrayBuffer,
+  opts: { entryId?: string; label?: string } = {},
+): Promise<DensityVolumes> {
+  const raw = await ctx.builders.data.rawData(
+    { data: new Uint8Array(data), label: opts.label ?? "map coefficients" },
+    { state: { isGhost: true } },
+  );
+  const mtz = await ctx.build().to(raw).apply(StateTransforms.Data.ParseMtz).commit();
+  const header = mtz.obj?.data.header;
+  if (!header) throw new Error("the map coefficient file could not be read");
+  const pairs = detectMtzColumnPairs(header);
+  const build = ctx.build();
+  const volumeOf = (mapType: "2fo-fc" | "fo-fc") => {
+    const pair = pairs.find((candidate) => candidate.label === mapType);
+    if (!pair) return null;
+    return build
+      .to(mtz)
+      .apply(StateTransforms.Volume.VolumeFromMtz, { ampLabel: pair.ampLabel, phiLabel: pair.phiLabel, entryId: opts.entryId ?? "" }).ref;
   };
+  const volumes: DensityVolumes = { twoFoFc: volumeOf("2fo-fc"), foFc: volumeOf("fo-fc") };
+  await build.commit();
+  return volumes;
 }
 
 // Density representations must never intercept picking: hover and right-click belong to

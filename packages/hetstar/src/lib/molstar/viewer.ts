@@ -6,7 +6,7 @@ import {
   StructureProperties,
   type Trajectory,
 } from "molstar/lib/mol-model/structure";
-import { Vec3 } from "molstar/lib/mol-math/linear-algebra";
+import { Vec2, Vec3 } from "molstar/lib/mol-math/linear-algebra";
 import { Task } from "molstar/lib/mol-task";
 import { createPluginUI } from "molstar/lib/mol-plugin-ui";
 import { PluginUIContext } from "molstar/lib/mol-plugin-ui/context";
@@ -460,6 +460,18 @@ export class MolstarViewer {
       callback(pickFromLoci(e), meta);
     });
     return () => sub.unsubscribe();
+  }
+
+  /** what is drawn under a viewport point, picked now (the hold menu asks where the press landed) */
+  pickAt(clientX: number, clientY: number): PickInfo | null {
+    const canvas3d = this.ctx?.canvas3d;
+    const canvasEl = canvas3d?.webgl.gl.canvas;
+    if (!canvas3d || !(canvasEl instanceof HTMLElement)) return null;
+    // identify takes element-relative CSS pixels, as the input observer reports them
+    const rect = canvasEl.getBoundingClientRect();
+    const data = canvas3d.identify(Vec2.create(clientX - rect.left, clientY - rect.top));
+    if (!data) return null;
+    return pickFromLoci({ current: canvas3d.getLoci(data.id), position: data.position });
   }
 
   dispose(): void {

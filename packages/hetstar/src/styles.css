@@ -426,6 +426,55 @@
   box-shadow: 0 6px 18px rgba(26, 30, 42, 0.1);
 }
 
+/* The hold menu (right mouse held on the 3D view): three blocks around the cursor. Its
+   entries are run by letting go on them, so they are a little taller than a button elsewhere,
+   and the one under the pointer is marked by data-active (the menu tracks the pointer itself). */
+.hetstar .hs-hold-block {
+  padding: 4px;
+  border: 1px solid #d0d2e0;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 6px 18px rgba(26, 30, 42, 0.14);
+  white-space: nowrap;
+}
+.hetstar .hs-hold-btn { height: 24px; padding: 0 8px; }
+.hetstar .hs-hold-btn[data-active="true"]:not(:disabled) { border-color: #663be4; background: #efebfb; color: #1a1e2a; }
+.hetstar .hs-hold-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 2px 2px 2px 6px;
+  border-radius: 2px;
+}
+.hetstar .hs-hold-row[data-active="true"] { background: #efebfb; box-shadow: inset 2px 0 0 #663be4; }
+.hetstar .hs-hold-row[data-dim] > .hs-value, .hetstar .hs-hold-row[data-dim] > .hs-pip { opacity: 0.45; }
+/* the current selection's mark, where a locus has its colour */
+.hetstar .hs-hold-cursor { width: 7px; height: 7px; flex: none; border: 1.5px solid #663be4; border-radius: 1px; }
+/* where the press landed */
+.hetstar .hs-hold-mark {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid #663be4;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.8);
+}
+.hetstar .hs-hold-target {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 2px;
+  background: #663be4;
+  white-space: nowrap;
+}
+.hetstar .hs-hold-target > .hs-label { color: rgba(255, 255, 255, 0.75); }
+.hetstar .hs-hold-target > .hs-value { color: #ffffff; font-size: 10px; }
+
 /* The main view's model in the Models Switchboard: the whole card is ruled in the accent. */
 .hetstar .hs-panel .hs-card { box-shadow: none; }
 .hetstar .hs-card[data-main="true"], .hetstar .hs-panel .hs-card[data-main="true"] { border-color: #663be4; box-shadow: 0 0 0 1px #663be4; }
