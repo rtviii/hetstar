@@ -330,9 +330,9 @@ function ModelsSwitchboard({
       const scored = locusScore?.models.find((row) => row.modelId === model.id);
       if (scored) {
         list.push({
-          label: "RSCC",
+          label: "locus RSCC (computed)",
           text: Number.isNaN(scored.value) ? "n/a" : scored.value.toFixed(3),
-          title: `RSCC of the locus in this model, over the mask shared by the scored models (${scored.points} map points)`,
+          title: `RSCC of the locus in this model, computed in the browser over the mask shared by the scored models (${scored.points} map points)`,
         });
       }
       const metric = cards[model.id] ? metricOfSource(cards[model.id].look.color) : null;
@@ -483,7 +483,7 @@ function ModelsSwitchboard({
                   disabled={!!locusBlocked}
                   title={
                     locusBlocked ??
-                    "RSCC of the locus in every loaded model, over the mask they share; the numbers appear on the cards"
+                    "RSCC of the locus in every loaded model, computed in the browser over the mask they share; the numbers appear on the cards"
                   }
                   onClick={onLocusScore}
                 >

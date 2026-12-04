@@ -47,13 +47,14 @@ export function modelColumnName(model: ManifestModel, siblings: readonly Manifes
   return sameRole.length > 1 ? `${name} ${sameRole.findIndex((other) => other.id === model.id) + 1}` : name;
 }
 
-/** everything else the catalogue records about the model, as labelled facts */
+/** everything else the catalogue records about the model, as labelled facts; its metrics are
+ * marked "(stored)", as the values the viewer works out itself are marked "(computed)" */
 export function modelDetailRows(model: ManifestModel): { label: string; text: string }[] {
   const rows: { label: string; text: string }[] = [];
   const kind = [model.modelType, model.purpose].filter(Boolean).join(", ");
   rows.push({ label: "kind", text: kind ? `${ROLE_LABELS[model.role]} (${kind})` : ROLE_LABELS[model.role] });
   if (model.software) rows.push({ label: "software", text: model.software });
-  for (const [key, value] of Object.entries(model.metrics)) rows.push({ label: METRIC_LABELS[key] ?? key, text: String(value) });
+  for (const [key, value] of Object.entries(model.metrics)) rows.push({ label: `${METRIC_LABELS[key] ?? key} (stored)`, text: String(value) });
   rows.push({ label: "file", text: modelFileLine(model) });
   rows.push({ label: "id", text: model.id });
   return rows;

@@ -2286,10 +2286,10 @@ export default function HetstarViewer({
             spacing: 0.5,
             radius: RSCC_DEFAULT_MASK_RADIUS,
             defaultColor: TWO_FOFC_COLOR,
-            label: "RSCC of a locus",
+            label: "RSCC (computed) of a locus",
           });
           setProjected(null);
-            setStatus(`RSCC of a locus: painted inside its mask from ${points.length} atoms`);
+            setStatus(`RSCC (computed) of a locus: painted inside its mask from ${points.length} atoms`);
         });
       }, 120);
       return () => clearTimeout(t);

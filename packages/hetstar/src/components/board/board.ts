@@ -226,7 +226,7 @@ export function colorSourceGroups(args: {
     groups.push({
       id: "loci",
       title: "Loci",
-      rows: args.loci.map((locus) => ({ id: locusSource(locus.id), label: `RSCC of ${locus.label}`, ramp: locus.ramp })),
+      rows: args.loci.map((locus) => ({ id: locusSource(locus.id), label: `RSCC (computed) of ${locus.label}`, ramp: locus.ramp })),
     });
   }
   return groups;
@@ -242,7 +242,7 @@ export function colorSourceLabel(source: ColorSourceId, loci: readonly { id: str
   if (metric) return metricLabel(metric);
   const locusId = locusOfSource(source);
   const locus = locusId ? loci.find((candidate) => candidate.id === locusId) : undefined;
-  return locus ? `RSCC of ${locus.label}` : source;
+  return locus ? `RSCC (computed) of ${locus.label}` : source;
 }
 
 /** a metric's cell from what the engine says about it for one model */
@@ -281,7 +281,7 @@ export function lookTip(source: ColorSourceId): TipContent | null {
   if (look) return LOOK_TIPS[look];
   if (locusOfSource(source)) {
     return {
-      title: "RSCC of a locus",
+      title: "RSCC (computed) of a locus",
       is: "The locus residue by residue, painted on the 2Fo-Fc surface inside its shared mask; the rest of the map keeps its colour.",
       rows: [
         { label: "model", text: "The main view's model." },

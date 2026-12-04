@@ -210,7 +210,7 @@ const list: AnyMetric[] = [
   },
   {
     id: "qscore",
-    label: "Q-score",
+    label: "Q-score (computed)",
     description:
       "How closely the 2Fo-Fc map around each atom follows a Gaussian of width 0.6 A centred on it (MapQ's Q-score), as the occupancy-weighted mean over the residue's non-hydrogen atoms.",
     level: "residue",
@@ -220,7 +220,7 @@ const list: AnyMetric[] = [
   },
   {
     id: "rscc-delta",
-    label: "RSCC vs reference (shared mask)",
+    label: "RSCC vs reference (computed, shared mask)",
     description:
       "Computed RSCC of the model minus that of the reference model, per polymer residue, both scored over the same points: the union of the two models' masks, in one pass on one lattice. Positive: the model's simulated density agrees with the map better there than the reference's does.",
     level: "residue",

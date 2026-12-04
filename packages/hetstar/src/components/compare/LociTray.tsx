@@ -32,6 +32,7 @@ const RSCC_TIP: TipContent = {
     { label: "changes", text: "When another model is loaded and the locus is computed again." },
     { label: "ensembles", text: "A large ensemble widens the union, which then describes the surroundings more than the locus." },
     { label: "map", text: "Phased by the deposited model, so it favours that model." },
+    { label: "computed", text: "In the browser, when asked for. Not a value stored in the catalogue." },
   ],
 };
 
@@ -142,7 +143,7 @@ export default function LociTray({
 
         <div className="flex items-center justify-between gap-1.5">
           <Tooltip content={RSCC_TIP}>
-            <span className="hs-label">RSCC, shared mask</span>
+            <span className="hs-label">RSCC (computed), shared mask</span>
           </Tooltip>
           {blocked && status !== "ready" ? (
             <TinyText>{blocked}</TinyText>

@@ -587,7 +587,7 @@ export default function SelectionActionsPopup({
                 {locus.label}
               </span>
               {locus.score !== null && (
-                <span className="hs-value shrink-0 text-[9.5px] text-ink-muted" title="RSCC of this locus in the main view's model">
+                <span className="hs-value shrink-0 text-[9.5px] text-ink-muted" title="RSCC of this locus in the main view's model, computed in the browser">
                   {Number.isNaN(locus.score) ? "n/a" : locus.score.toFixed(3)}
                 </span>
               )}
@@ -617,7 +617,7 @@ export default function SelectionActionsPopup({
                     <ReplicaIcon />
                   </SwitchButton>
                 </Tooltip>
-                <Tooltip content={locusBlocked ?? "RSCC of this locus in every loaded model, over the mask they share"}>
+                <Tooltip content={locusBlocked ?? "RSCC of this locus in every loaded model, computed in the browser over the mask they share"}>
                   <button
                     type="button"
                     className="hs-btn"
