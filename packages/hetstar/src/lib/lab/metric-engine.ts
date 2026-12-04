@@ -38,6 +38,8 @@ export interface ModelInputs {
   stored: StoredTracks | null | undefined;
   /** metrics only the main view produces for this model: the track, or why it is not there yet */
   local?: Partial<Record<MetricId, Track | string>>;
+  /** metrics not offered for this model, each with the reason shown in its place */
+  withheld?: Partial<Record<MetricId, string>>;
 }
 
 export interface MapSamplers {
@@ -88,6 +90,8 @@ function othersCompared(model: ModelInputs, context: MetricContext): ModelInputs
 }
 
 function blocked(id: MetricId, model: ModelInputs, context: MetricContext): string | null {
+  const withheld = model.withheld?.[id];
+  if (withheld) return withheld;
   if (STORED_METRICS.has(id)) {
     if (model.stored === undefined) return "loading stored data";
     return model.stored?.[id as StoredMetricId] ? null : "no stored data for this model";
@@ -110,6 +114,8 @@ function blocked(id: MetricId, model: ModelInputs, context: MetricContext): stri
     return typeof local === "string" ? local : null;
   }
   if (needs.reference && !context.reference) return NO_REFERENCE;
+  const referenceWithheld = needs.reference ? context.reference?.withheld?.[id] : undefined;
+  if (referenceWithheld) return `reference model: ${referenceWithheld}`;
   if (needs.ensemble && (model.ensemble?.count ?? 0) < 2) return "needs a multi-model ensemble";
   if (needs.map && !samplerFor(id, context.maps)) return "enables with the density";
   return null;

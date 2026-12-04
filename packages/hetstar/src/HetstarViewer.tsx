@@ -204,6 +204,7 @@ import {
   type ManifestModel,
 } from "./lib/dpdb/types";
 import { resolveEntry } from "./lib/dpdb/resolve";
+import { withheldMetrics } from "./lib/dpdb/sampleworks";
 import { configureDpdb, toFetchableUrl, type DpdbConfig } from "./lib/dpdb/client";
 import {
   buildSequenceModel,
@@ -2132,12 +2133,14 @@ export default function HetstarViewer({
     setBoxedModelIds((prev) => (prev.length === ids.length && prev.every((id, i) => id === ids[i]) ? prev : ids));
   }, []);
 
+  const withheldByModel = useMemo(() => withheldMetrics(entry?.models ?? []), [entry]);
   const modelMetrics = useModelMetrics({
     worker: computeWorker,
     entryId: entry?.id ?? null,
     catalogued,
     bundles,
     stored: storedResidueData.tracks,
+    withheld: withheldByModel,
     primary: primaryModel,
     referenceId,
     comparedIds,
