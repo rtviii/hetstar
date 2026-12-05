@@ -1,5 +1,5 @@
 "use client";
-import { type Dispatch, type PointerEvent as ReactPointerEvent, type SetStateAction, useEffect, useMemo, useState } from "react";
+import { memo, type Dispatch, type PointerEvent as ReactPointerEvent, type SetStateAction, useEffect, useMemo, useState } from "react";
 import { Vec3 } from "molstar/lib/mol-math/linear-algebra";
 import { frameOffset } from "@dynamic-pdb/hetkit/metrics";
 import type { AtomTable, ResidueRef } from "@dynamic-pdb/hetkit/model";
@@ -7,36 +7,47 @@ import type { BundleState, ModelBundles } from "../../hooks/useModelBundles";
 import type { ModelMetrics } from "../../hooks/useModelMetrics";
 import { modelDetailRows, modelDisplayName, modelFileLine } from "../../lib/dpdb/names";
 import { ROLE_LABELS, type EntryManifest, type ManifestModel } from "../../lib/dpdb/types";
+import { hexCss } from "../../lib/lab/color";
 import type { Emitter } from "../../lib/lab/emitter";
+import { locusLabel, type Locus, type LocusScore } from "../../lib/lab/loci";
 import { altlocSummaryOf } from "../../lib/lab/model-bundle";
-import type { LabSelection } from "../../lib/lab/selection";
+import { rangesContain, selectionToRanges, type LabSelection } from "../../lib/lab/selection";
 import type { ModelLook } from "../../lib/molstar/appearance";
 import { createPoseGroup } from "../../lib/molstar/camera-sync";
-import type { ReplicaGlass } from "../../lib/molstar/replica";
+import type { ReplicaFocus, ReplicaGlass } from "../../lib/molstar/replica";
 import type { SelRepOverlay } from "../../lib/molstar/selrep";
 import { GHOST_B_COLOR } from "../../lib/molstar/style";
 import type { TrackPaint } from "../../lib/molstar/track-theme";
 import type { MolstarViewer as ViewerInstance, PickInfo } from "../../lib/molstar/viewer";
 import type { HetstarPreset } from "../../presets/types";
 import { lookOfSource, metricOfSource } from "../board/board";
-import { metricLabel } from "../compare/metrics";
+import { metricLabel, metricUnit } from "../compare/metrics";
+import { PrismMark } from "../compare/ui";
 import { isLoadable, maxReplicas, OFF_FRAME_ANGSTROM, withCard, type ModelCards, type SwitchboardOptions } from "./cards";
-import ModelCard, { type HoverTarget, type ModelFact, type ReplicaWiring } from "./SwitchboardBox";
+import ModelCard, { type HoverTarget, type ModelFact, type ModelValue, type ReplicaWiring } from "./SwitchboardBox";
 
 // The Models Switchboard: the layer where the models of an entry are told apart and placed.
-// A panel at the viewer's right edge, the models stacked in it; drag its left edge to size
-// it. Every model has a card: on its left what the model is, with the switches that make it
-// the main view, draw it behind the main view, open its style, mark it as the reference, and
-// show its replica; on its right that replica. A replica is the WHOLE model in a small canvas
-// turned exactly like the main view; it carries the main view's selection, overrides and
-// hover, and marks the region the main view is on, so it reads as a minimap of that model
-// and as a side-by-side of the entry's models.
+// A panel at the viewer's right edge, the models laid out in it as cards, as many abreast
+// as its width holds; drag its left edge to size it. A card is a header naming the model
+// (what the model is shows on hovering it), its replica, and under the replica a strip of
+// the switches that make it the main view, draw it behind the main view, show its replica,
+// open its style and mark it as the reference.
+//
+// The board is on one of two things. On WHOLE MODELS a replica is the whole model in a
+// small canvas turned exactly like the main view; it carries the main view's selection,
+// overrides and hover, and marks the region the main view is on, so it reads as a minimap
+// of that model and as a side-by-side of the entry's models. On a LOCUS every replica draws
+// just that locus of its model, framed on it and in its model's look, so one part of the
+// structure is compared across the models: a model's style and its metrics are chosen as
+// on whole models, and the strip carries the locus's numbers for the model.
 
 const VIEW_SPHERE_DEBOUNCE_MS = 150;
 const MIN_WIDTH = 300;
 const MAX_WIDTH = 720;
 /** the panel's width, kept while the page lives: a card is its facts beside its replica */
-let rememberedWidth = 400;
+let rememberedWidth = 432;
+/** the narrowest a card gets before the panel holds one fewer abreast */
+const CARD_MIN_WIDTH = 190;
 
 interface ModelsSwitchboardProps {
   /** the panel is unfolded; folded, the host shows a chip that opens it */
@@ -87,8 +98,21 @@ interface ModelsSwitchboardProps {
   clip: { center: [number, number, number]; radius: number } | null;
   onNavigate: (pick: PickInfo) => void;
   onHoverResidue: (ref: ResidueRef | null) => void;
+  /** the loci of the entry: each can be what the board is on */
+  loci: readonly Locus[];
+  /** the locus the board is on; null on whole models */
+  perspectiveId: string | null;
+  onPerspective: (locusId: string | null) => void;
+  /** the RSCC of that locus per model, when it was computed */
+  locusScore: LocusScore | null;
+  locusComputing: boolean;
+  /** why it cannot be computed now; null when it can */
+  locusBlocked: string | null;
+  onLocusScore: () => void;
   options?: SwitchboardOptions;
 }
+
+const NO_VALUES: readonly ModelValue[] = [];
 
 const offsetCache = new WeakMap<AtomTable, WeakMap<AtomTable, { mean: number; matched: number }>>();
 
@@ -107,7 +131,7 @@ function offsetBetween(main: AtomTable, other: AtomTable): { mean: number; match
   return offset;
 }
 
-/** what a card says about its model: the catalogue's facts, then what its file shows */
+/** what a card says about its model on hover: the catalogue's facts, then what its file shows */
 function modelFacts(
   model: ManifestModel,
   state: BundleState | undefined,
@@ -118,10 +142,6 @@ function modelFacts(
   const kind = [model.modelType, model.purpose].filter(Boolean).join(", ");
   facts.push({ label: "kind", text: kind ? `${ROLE_LABELS[model.role]} (${kind})` : ROLE_LABELS[model.role] });
   if (model.software) facts.push({ label: "made by", text: model.software });
-  const { r_work: rWork, r_free: rFree } = model.metrics;
-  if (rWork != null || rFree != null) {
-    facts.push({ label: "R w / f", text: `${rWork != null ? rWork.toFixed(3) : "n/a"} / ${rFree != null ? rFree.toFixed(3) : "n/a"}` });
-  }
   const bundle = state?.status === "ready" ? state.bundle : null;
   if (bundle?.ensemble && bundle.ensemble.modelCount > 1) {
     facts.push({ label: "members", text: String(bundle.ensemble.modelCount) });
@@ -151,10 +171,19 @@ function modelFacts(
   }
   const status = state?.status === "loading" ? ", loading" : state?.status === "error" ? ", failed to load" : !state && isLoadable(model) ? ", not loaded" : "";
   facts.push({ label: "file", text: `${modelFileLine(model)}${status}` });
+  // whatever else the catalogue records and the lines above did not say
+  for (const row of modelDetailRows(model)) {
+    if (row.label === "software" || facts.some((fact) => fact.label === row.label)) continue;
+    facts.push(row);
+  }
   return facts;
 }
 
-export default function ModelsSwitchboard({
+// Memoized: the host renders for much that the dock does not show (a slider, the popup, a
+// lane toggle), and every render of the dock renders every card.
+export default memo(ModelsSwitchboard);
+
+function ModelsSwitchboard({
   open,
   onOpen,
   mainViewer,
@@ -186,6 +215,13 @@ export default function ModelsSwitchboard({
   clip,
   onNavigate,
   onHoverResidue,
+  loci,
+  perspectiveId,
+  onPerspective,
+  locusScore,
+  locusComputing,
+  locusBlocked,
+  onLocusScore,
   options,
 }: ModelsSwitchboardProps) {
   const replicaCap = maxReplicas(options);
@@ -193,7 +229,16 @@ export default function ModelsSwitchboard({
   const poseGroup = useMemo(() => createPoseGroup(), []);
 
   const models = useMemo(() => entry?.models ?? [], [entry]);
-  const active = open && primaryLoaded;
+  // The replicas wait for an entry's main view to come in the first time, and from then on
+  // stay through a switch of the main view to another model (during which primaryLoaded is
+  // false for a while): gated on primaryLoaded alone, every switch unmounted every replica,
+  // and each came back as a new Mol* plugin parsing its model's file again.
+  const [startedEntry, setStartedEntry] = useState<typeof entry>(null);
+  useEffect(() => {
+    if (primaryLoaded && entry) setStartedEntry(entry);
+  }, [primaryLoaded, entry]);
+  const started = primaryLoaded || (entry !== null && startedEntry === entry);
+  const active = open && started;
 
   // the models whose replica is on are the ones the board lists as replicas
   const replicaIds = useMemo(
@@ -216,7 +261,7 @@ export default function ModelsSwitchboard({
   }, [active, models, cards, requestBundle, onNeedStoredData]);
 
   // the main camera is the pose reference
-  const mainCamera = primaryLoaded ? (mainViewer?.ctx?.canvas3d?.camera ?? null) : null;
+  const mainCamera = started ? (mainViewer?.ctx?.canvas3d?.camera ?? null) : null;
   useEffect(() => {
     if (!mainCamera) return;
     const member = poseGroup.join(mainCamera);
@@ -263,6 +308,60 @@ export default function ModelsSwitchboard({
     return viewSphere ? { ...viewSphere, always: false } : null;
   }, [clip, viewSphere]);
 
+  // --- what the board is on: whole models, or one locus across them ---
+
+  const perspective = perspectiveId ? (loci.find((locus) => locus.id === perspectiveId) ?? null) : null;
+  const focusKey = perspective ? JSON.stringify(perspective.selection) : null;
+  const focus = useMemo<ReplicaFocus | null>(
+    () => (perspective && focusKey ? { key: focusKey, selection: perspective.selection } : null),
+    // the key stands for the selection
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [focusKey],
+  );
+
+  // the locus's numbers per model: its RSCC over the shared mask when that was computed, and
+  // the mean over its residues of the metric the model is coloured by
+  const values = useMemo(() => {
+    const out = new Map<string, ModelValue[]>();
+    if (!perspective) return out;
+    const ranges = selectionToRanges(perspective.selection);
+    for (const model of models) {
+      const list: ModelValue[] = [];
+      const scored = locusScore?.models.find((row) => row.modelId === model.id);
+      if (scored) {
+        list.push({
+          label: "locus RSCC (computed)",
+          text: Number.isNaN(scored.value) ? "n/a" : scored.value.toFixed(3),
+          title: `RSCC of the locus in this model, computed in the browser over the mask shared by the scored models (${scored.points} map points)`,
+        });
+      }
+      const metric = cards[model.id] ? metricOfSource(cards[model.id].look.color) : null;
+      if (metric && cards[model.id].replica) {
+        const outcome = metrics.resolve(model.id, metric);
+        if (typeof outcome !== "string") {
+          let sum = 0;
+          let count = 0;
+          for (let i = 0; i < outcome.keys.length; i += 1) {
+            const value = outcome.values[i];
+            if (Number.isNaN(value) || !rangesContain(ranges, outcome.keys[i].chain, outcome.keys[i].seq)) continue;
+            sum += value;
+            count += 1;
+          }
+          if (count) {
+            const unit = metricUnit(metric);
+            list.push({
+              label: metricLabel(metric),
+              text: `${(sum / count).toFixed(2)}${unit ? ` ${unit}` : ""}`,
+              title: `${metricLabel(metric)} of this model, mean over the ${count} residue${count === 1 ? "" : "s"} of the locus that have a value`,
+            });
+          }
+        }
+      }
+      if (list.length) out.set(model.id, list);
+    }
+    return out;
+  }, [perspective, models, cards, metrics, locusScore]);
+
   const wiring = useMemo<ReplicaWiring>(
     () => ({
       colorThemes: preset.colorThemes,
@@ -271,10 +370,11 @@ export default function ModelsSwitchboard({
       selRepOverlays,
       hoverBus,
       glass,
+      focus,
       onHoverResidue,
       onNavigate,
     }),
-    [preset.colorThemes, poseGroup, selection, selRepOverlays, hoverBus, glass, onHoverResidue, onNavigate],
+    [preset.colorThemes, poseGroup, selection, selRepOverlays, hoverBus, glass, focus, onHoverResidue, onNavigate],
   );
 
   if (!entry || !mainId || !open) return null;
@@ -290,13 +390,21 @@ export default function ModelsSwitchboard({
     event.preventDefault();
     const startX = event.clientX;
     const startWidth = width;
+    // one render of the panel per frame, however many pointer events the frame brought
+    let frame: number | null = null;
     const onMove = (move: PointerEvent) => {
       rememberedWidth = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, startWidth + startX - move.clientX));
-      setWidth(rememberedWidth);
+      if (frame !== null) return;
+      frame = requestAnimationFrame(() => {
+        frame = null;
+        setWidth(rememberedWidth);
+      });
     };
     const onUp = () => {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
+      if (frame !== null) cancelAnimationFrame(frame);
+      setWidth(rememberedWidth);
     };
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
@@ -330,7 +438,66 @@ export default function ModelsSwitchboard({
           {replicaIds.length}/{replicaCap} replicas
         </span>
       </div>
-      <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto bg-surface-muted p-2">
+      {loci.length > 0 && (
+        <div className="flex shrink-0 flex-col gap-1 border-b border-line px-2 py-1">
+          <div className="flex items-start gap-1.5">
+            <span className="hs-label mt-[3px]" title="what every replica draws: its whole model, or one locus of it">
+              on
+            </span>
+            <span className="flex min-w-0 flex-wrap gap-px">
+              <button
+                type="button"
+                className="hs-btn hs-btn-sm"
+                aria-pressed={!perspective}
+                title="every replica is its whole model, a minimap of the main view"
+                onClick={() => onPerspective(null)}
+              >
+                whole models
+              </button>
+              {loci.map((locus) => (
+                <button
+                  key={locus.id}
+                  type="button"
+                  className="hs-btn hs-btn-sm max-w-[150px] gap-1"
+                  aria-pressed={locus.id === perspectiveId}
+                  title={`every replica is just the locus ${locusLabel(locus)} of its model, in the model's own look`}
+                  onClick={() => onPerspective(locus.id === perspectiveId ? null : locus.id)}
+                >
+                  <span className="hs-pip" style={{ background: hexCss(locus.color) }} />
+                  <span className="min-w-0 truncate">{locusLabel(locus)}</span>
+                </button>
+              ))}
+            </span>
+          </div>
+          {perspective && (
+            <div className="flex items-center gap-1.5 text-[10px] text-ink-muted">
+              <span className="min-w-0 flex-1 truncate" title="colour and metrics are the model's own: open a card's style to change them">
+                the locus in each model, in that model&apos;s look
+              </span>
+              {locusComputing ? (
+                <PrismMark size={14} label="computing the RSCC of the locus" />
+              ) : (
+                <button
+                  type="button"
+                  className="hs-btn hs-btn-sm shrink-0"
+                  disabled={!!locusBlocked}
+                  title={
+                    locusBlocked ??
+                    "RSCC of the locus in every loaded model, computed in the browser over the mask they share; the numbers appear on the cards"
+                  }
+                  onClick={onLocusScore}
+                >
+                  {locusScore ? "rscc again" : "rscc"}
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+      <div
+        className="grid min-h-0 flex-1 content-start items-start gap-2 overflow-y-auto bg-surface-muted p-2"
+        style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${CARD_MIN_WIDTH}px, 1fr))` }}
+      >
         {!primaryLoaded && <span className="hs-label px-0.5">waiting for the main view</span>}
         {models.map((model) => {
           const card = cards[model.id];
@@ -354,7 +521,6 @@ export default function ModelsSwitchboard({
             <ModelCard
               key={model.id}
               name={name}
-              detail={modelDetailRows(model)}
               facts={modelFacts(model, state, mainTable, isMain)}
               color={colors.get(model.id) ?? GHOST_B_COLOR}
               loadable={isLoadable(model)}
@@ -374,6 +540,7 @@ export default function ModelsSwitchboard({
               wiring={wiring}
               onStyle={() => onStyle(model.id)}
               styleOpen={styleModelId === model.id}
+              values={values.get(model.id) ?? NO_VALUES}
               members={
                 memberCount > 1
                   ? {

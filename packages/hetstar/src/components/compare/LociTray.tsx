@@ -1,13 +1,13 @@
 "use client";
 import { hexCss } from "../../lib/lab/color";
 import { locusLabel, type Locus, type LocusScore } from "../../lib/lab/loci";
-import { EyeIcon, LocusIcon, MaskIcon, TargetIcon } from "./icons";
+import { EyeIcon, LocusIcon, MaskIcon, ReplicaIcon, TargetIcon } from "./icons";
 import { TrayButton } from "./StyleTray";
 import { CARD_SHELL, OnRequestControls, SwitchButton, TinyText, Tooltip, type TipContent } from "./ui";
 
 // The loci stack: one tray icon carrying the number of loci, which opens (and, pressed
 // again, closes) a stack of rows, one per locus. A row names the locus and holds its
-// switches (shown, mask shell, select again, remove) and its RSCC: computed on request,
+// switches (shown, mask shell, the Models Switchboard on it, select again, remove) and its RSCC: computed on request,
 // one number per loaded model over the shared mask, and paintable onto the 2Fo-Fc
 // surface inside that mask. Renders nothing while the entry has no loci.
 
@@ -16,7 +16,7 @@ const MASK_TEXT =
 
 const MASK_TIP: TipContent = {
   title: "Draw the mask",
-  is: "A faint shell around this model's atoms of the locus.",
+  is: "A faint shell in the locus's own colour around this model's atoms of the locus.",
   rows: [
     { label: "mask", text: MASK_TEXT },
     { label: "shared", text: "The numbers below are taken over this shell plus the same shell around the other models' atoms." },
@@ -32,6 +32,7 @@ const RSCC_TIP: TipContent = {
     { label: "changes", text: "When another model is loaded and the locus is computed again." },
     { label: "ensembles", text: "A large ensemble widens the union, which then describes the surroundings more than the locus." },
     { label: "map", text: "Phased by the deposited model, so it favours that model." },
+    { label: "computed", text: "In the browser, when asked for. Not a value stored in the catalogue." },
   ],
 };
 
@@ -45,6 +46,8 @@ export default function LociTray({
   onOpen,
   onVisible,
   onMask,
+  perspectiveId,
+  onPerspective,
   onSelect,
   onDelete,
   scores,
@@ -61,6 +64,9 @@ export default function LociTray({
   onOpen: (open: boolean) => void;
   onVisible: (id: string) => void;
   onMask: (id: string) => void;
+  /** the locus the Models Switchboard is on; null on whole models */
+  perspectiveId: string | null;
+  onPerspective: (id: string) => void;
   onSelect: (id: string) => void;
   onDelete: (id: string) => void;
   scores: ReadonlyMap<string, LocusScore>;
@@ -99,6 +105,24 @@ export default function LociTray({
                 <MaskIcon />
               </SwitchButton>
             </Tooltip>
+            <Tooltip
+              content={
+                perspectiveId === locus.id
+                  ? "the Models Switchboard is on this locus; press to put it back on whole models"
+                  : {
+                      title: "In the Models Switchboard",
+                      is: "Every replica draws just this locus of its model, framed on it.",
+                      rows: [
+                        { label: "look", text: "Each model's own: its colours, its conformers by letter, its metric." },
+                        { label: "numbers", text: "The locus's RSCC and the mean of the model's metric, on each card." },
+                      ],
+                    }
+              }
+            >
+              <SwitchButton pressed={perspectiveId === locus.id} onClick={() => onPerspective(locus.id)}>
+                <ReplicaIcon />
+              </SwitchButton>
+            </Tooltip>
             <Tooltip content="select these atoms again">
               <button type="button" className="hs-btn hs-btn-icon" aria-label="select the locus" onClick={() => onSelect(locus.id)}>
                 <TargetIcon />
@@ -119,7 +143,7 @@ export default function LociTray({
 
         <div className="flex items-center justify-between gap-1.5">
           <Tooltip content={RSCC_TIP}>
-            <span className="hs-label">RSCC, shared mask</span>
+            <span className="hs-label">RSCC (computed), shared mask</span>
           </Tooltip>
           {blocked && status !== "ready" ? (
             <TinyText>{blocked}</TinyText>

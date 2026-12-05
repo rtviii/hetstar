@@ -9,3 +9,5 @@ dist/
 
 *.cif
 */*.cif
+# example and bundled model files of the dev app are part of the repository
+!app/public/**/*.cif

@@ -309,7 +309,7 @@ export interface MetricProvenance {
 const MASK_NOTE =
   "Every point within 1.5 A of the residue's heavy atoms, in every conformer and every ensemble member. RSCC compares the map with the model's simulated density over these points.";
 const ON_REQUEST_NOTE =
-  "When asked for (seconds on a large ensemble), kept until erased. A change of the reference or of the map makes it stale.";
+  "In the browser, when asked for (seconds on a large ensemble), kept until erased. Not a value stored in the catalogue. A change of the reference or of the map makes it stale.";
 const MODEL_KEYED_NOTE = "By the model's own residues: swapping the model and its reference changes the result.";
 const WEIGHTS_NOTE = "Altloc conformers count by occupancy, ensemble members equally.";
 const FRAME_NOTE = "Atoms matched by residue and atom name in the crystal frame, without superposition.";

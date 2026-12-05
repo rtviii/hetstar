@@ -1,7 +1,8 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { memo, useEffect, useRef } from "react";
 import type { ColorTheme } from "molstar/lib/mol-theme/color";
 import { useMolstarViewer } from "../hooks/useMolstarViewer";
+import { settledResize } from "../lib/lab/settled-resize";
 import type { MolstarViewer as MolstarViewerInstance } from "../lib/molstar/viewer";
 import type { StructureView } from "../lib/molstar/style";
 
@@ -9,7 +10,10 @@ import type { StructureView } from "../lib/molstar/style";
 // manages lifecycle via the hook, and (re)loads whenever `data` (or the requested view) changes.
 // New data under the same `sceneKey` replaces the primary model alone and keeps the camera;
 // a new scene clears the whole tree.
-export default function MolstarViewer({
+// memoized: the host renders often and this wrapper's props hold still between loads
+export default memo(MolstarViewer);
+
+function MolstarViewer({
   data,
   sceneKey = null,
   schedule,
@@ -61,16 +65,19 @@ export default function MolstarViewer({
     const el = containerRef.current;
     if (!el || !viewer || !ready) return;
     let raf: number | null = null;
-    const ro = new ResizeObserver(() => {
+    // one resize for a single change of size, one more at the end of a dragged one
+    const resize = settledResize(() => {
       if (raf != null) return;
       raf = requestAnimationFrame(() => {
         raf = null;
         viewer.handleResize();
       });
     });
+    const ro = new ResizeObserver(resize.request);
     ro.observe(el);
     return () => {
       ro.disconnect();
+      resize.cancel();
       if (raf != null) cancelAnimationFrame(raf);
     };
   }, [viewer, ready]);

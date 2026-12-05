@@ -79,6 +79,24 @@ export const mergeExpressions = (exprs: any[]) =>
 export const exceptExpression = (base: any, by: any) =>
   MS.struct.modifier.exceptBy({ 0: base, by });
 
+// The atoms of one element within residue ranges (the selection menu's colouring by element).
+export const buildRangesElementQuery = (
+  ranges: readonly { chain: string; from: number; to: number }[],
+  symbol: string,
+) =>
+  mergeExpressions(
+    ranges.map((r) =>
+      MS.struct.generator.atomGroups({
+        "chain-test": MS.core.rel.eq([MS.ammp("auth_asym_id"), r.chain]),
+        "residue-test":
+          r.from === r.to
+            ? MS.core.rel.eq([MS.ammp("auth_seq_id"), r.from])
+            : MS.core.rel.inRange([MS.ammp("auth_seq_id"), r.from, r.to]),
+        "atom-test": MS.core.rel.eq([MS.acp("elementSymbol"), MS.es(symbol)]),
+      }),
+    ),
+  );
+
 // All instances of a chemical component (e.g. every HEM ligand), by residue name.
 export const buildComponentQuery = (compId: string) =>
   MS.struct.generator.atomGroups({
@@ -142,28 +160,9 @@ export const executeQuery = (query: any, structure: Structure): StructureElement
   return StructureSelection.toLociWithSourceUnits(selection);
 };
 
-// Residue/range loci with a compiled-query cache. Compilation is structure-independent
-// and drag/hover over the lanes asks for the same few keys at pointer rate, so the
-// MolScript compile (the expensive half of executeQuery) runs once per distinct range.
-const residueQueryCache = new Map<string, (ctx: QueryContext) => StructureSelection>();
-
-export const residueLoci = (
-  structure: Structure,
-  chainId: string,
-  from: number,
-  to: number = from,
-): StructureElement.Loci | null => {
-  const key = `${chainId}|${from}|${to}`;
-  let compiled = residueQueryCache.get(key);
-  if (!compiled) {
-    if (residueQueryCache.size >= 512) residueQueryCache.clear();
-    compiled = compile<StructureSelection>(buildResidueQuery(chainId, from, to === from ? undefined : to));
-    residueQueryCache.set(key, compiled);
-  }
-  const selection = compiled(new QueryContext(structure));
-  if (StructureSelection.isEmpty(selection)) return null;
-  return StructureSelection.toLociWithSourceUnits(selection);
-};
+// Residue, altloc-group and selection loci come straight from a per-structure index
+// (residue-index.ts): no expression, no compile, no walk over the whole structure.
+export { altSelectorsLoci, residueLoci, selectionLoci } from "./residue-index";
 
 export const structureToLoci = (structure: Structure): StructureElement.Loci =>
   Structure.toStructureElementLoci(structure);

@@ -987,6 +987,91 @@
   box-shadow: 0 6px 18px rgba(26, 30, 42, 0.1);
 }
 
+/* The hold menu (right mouse held on the 3D view): three blocks around the cursor. Its
+   entries are run by letting go on them, so they are a little taller than a button elsewhere,
+   and the one under the pointer is marked by data-active (the menu tracks the pointer itself). */
+
+.hetstar .hs-hold-block {
+  padding: 4px;
+  border: 1px solid #d0d2e0;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 6px 18px rgba(26, 30, 42, 0.14);
+  white-space: nowrap;
+}
+
+.hetstar .hs-hold-btn {
+  height: 24px;
+  padding: 0 8px;
+}
+
+.hetstar .hs-hold-btn[data-active="true"]:not(:disabled) {
+  border-color: #663be4;
+  background: #efebfb;
+  color: #1a1e2a;
+}
+
+.hetstar .hs-hold-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 2px 2px 2px 6px;
+  border-radius: 2px;
+}
+
+.hetstar .hs-hold-row[data-active="true"] {
+  background: #efebfb;
+  box-shadow: inset 2px 0 0 #663be4;
+}
+
+.hetstar .hs-hold-row[data-dim] > .hs-value, .hetstar .hs-hold-row[data-dim] > .hs-pip {
+  opacity: 0.45;
+}
+
+/* the current selection's mark, where a locus has its colour */
+
+.hetstar .hs-hold-cursor {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border: 1.5px solid #663be4;
+  border-radius: 1px;
+}
+
+/* where the press landed */
+
+.hetstar .hs-hold-mark {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid #663be4;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.hetstar .hs-hold-target {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 2px;
+  background: #663be4;
+  white-space: nowrap;
+}
+
+.hetstar .hs-hold-target > .hs-label {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.hetstar .hs-hold-target > .hs-value {
+  color: #ffffff;
+  font-size: 10px;
+}
+
 /* The main view's model in the Models Switchboard: the whole card is ruled in the accent. */
 
 .hetstar .hs-panel .hs-card {
@@ -1203,6 +1288,14 @@
   margin-left: auto;
 }
 
+.hetstar .mt-\[3px\] {
+  margin-top: 3px;
+}
+
+.hetstar .\!block {
+  display: block !important;
+}
+
 .hetstar .block {
   display: block;
 }
@@ -1275,6 +1368,10 @@
   height: 1rem;
 }
 
+.hetstar .h-5 {
+  height: 1.25rem;
+}
+
 .hetstar .h-6 {
   height: 1.5rem;
 }
@@ -1293,10 +1390,6 @@
 
 .hetstar .h-full {
   height: 100%;
-}
-
-.hetstar .max-h-64 {
-  max-height: 16rem;
 }
 
 .hetstar .max-h-\[140px\] {
@@ -1327,6 +1420,10 @@
   width: 0.875rem;
 }
 
+.hetstar .w-4 {
+  width: 1rem;
+}
+
 .hetstar .w-40 {
   width: 10rem;
 }
@@ -1339,6 +1436,10 @@
   width: 18rem;
 }
 
+.hetstar .w-9 {
+  width: 2.25rem;
+}
+
 .hetstar .w-\[248px\] {
   width: 248px;
 }
@@ -1347,8 +1448,12 @@
   width: 272px;
 }
 
-.hetstar .w-\[42\%\] {
-  width: 42%;
+.hetstar .w-\[50px\] {
+  width: 50px;
+}
+
+.hetstar .w-\[58px\] {
+  width: 58px;
 }
 
 .hetstar .w-auto {
@@ -1367,16 +1472,24 @@
   min-width: 0.75rem;
 }
 
-.hetstar .min-w-\[148px\] {
-  min-width: 148px;
+.hetstar .min-w-\[150px\] {
+  min-width: 150px;
+}
+
+.hetstar .max-w-\[150px\] {
+  max-width: 150px;
 }
 
 .hetstar .max-w-\[160px\] {
   max-width: 160px;
 }
 
-.hetstar .max-w-\[232px\] {
-  max-width: 232px;
+.hetstar .max-w-\[180px\] {
+  max-width: 180px;
+}
+
+.hetstar .max-w-\[200px\] {
+  max-width: 200px;
 }
 
 .hetstar .max-w-\[260px\] {
@@ -1389,6 +1502,10 @@
 
 .hetstar .max-w-\[72px\] {
   max-width: 72px;
+}
+
+.hetstar .max-w-\[84px\] {
+  max-width: 84px;
 }
 
 .hetstar .max-w-\[calc\(100\%-16px\)\] {
@@ -1405,6 +1522,10 @@
 
 .hetstar .shrink-0 {
   flex-shrink: 0;
+}
+
+.hetstar .\!grow {
+  flex-grow: 1 !important;
 }
 
 .hetstar .grow {
@@ -1440,6 +1561,10 @@
 
 .hetstar .cursor-auto {
   cursor: auto;
+}
+
+.hetstar .cursor-default {
+  cursor: default;
 }
 
 .hetstar .cursor-ew-resize {
@@ -1502,6 +1627,10 @@
   flex-wrap: wrap;
 }
 
+.hetstar .content-start {
+  align-content: flex-start;
+}
+
 .hetstar .items-start {
   align-items: flex-start;
 }
@@ -1516,6 +1645,10 @@
 
 .hetstar .justify-start {
   justify-content: flex-start;
+}
+
+.hetstar .justify-end {
+  justify-content: flex-end;
 }
 
 .hetstar .justify-center {
@@ -1598,10 +1731,6 @@
   align-self: flex-start;
 }
 
-.hetstar .self-stretch {
-  align-self: stretch;
-}
-
 .hetstar .overflow-auto {
   overflow: auto;
 }
@@ -1656,6 +1785,11 @@
   border-radius: 1px;
 }
 
+.hetstar .rounded-l-none {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
 .hetstar .border {
   border-width: 1px;
 }
@@ -1675,6 +1809,10 @@
 
 .hetstar .border-l {
   border-left-width: 1px;
+}
+
+.hetstar .border-l-0 {
+  border-left-width: 0px;
 }
 
 .hetstar .border-l-2 {
@@ -1705,6 +1843,10 @@
 
 .hetstar .border-amber-400\/70 {
   border-color: rgb(251 191 36 / 0.7);
+}
+
+.hetstar .border-danger\/40 {
+  border-color: rgb(180 35 29 / 0.4);
 }
 
 .hetstar .border-line {
@@ -1852,6 +1994,10 @@
   padding-bottom: 3px;
 }
 
+.hetstar .pb-0\.5 {
+  padding-bottom: 0.125rem;
+}
+
 .hetstar .pl-1\.5 {
   padding-left: 0.375rem;
 }
@@ -1890,6 +2036,10 @@
 
 .hetstar .pt-2 {
   padding-top: 0.5rem;
+}
+
+.hetstar .pt-\[5px\] {
+  padding-top: 5px;
 }
 
 .hetstar .text-left {
@@ -2080,10 +2230,6 @@
   accent-color: #663be4;
 }
 
-.hetstar .opacity-40 {
-  opacity: 0.4;
-}
-
 .hetstar .opacity-50 {
   opacity: 0.5;
 }
@@ -2120,6 +2266,11 @@
   --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
   --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);
   box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+}
+
+.hetstar .blur {
+  --tw-blur: blur(8px);
+  filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
 }
 
 .hetstar .invert {
@@ -2159,6 +2310,11 @@
 .hetstar .hover\:border-accent-line:hover {
   --tw-border-opacity: 1;
   border-color: rgb(217 207 250 / var(--tw-border-opacity, 1));
+}
+
+.hetstar .hover\:border-ink:hover {
+  --tw-border-opacity: 1;
+  border-color: rgb(26 30 42 / var(--tw-border-opacity, 1));
 }
 
 .hetstar .hover\:bg-accent-soft:hover {

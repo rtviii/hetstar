@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fit-to-map metrics across model kinds: open questions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Harbor Mono on the Prism palette: Plex Mono capitals for labels, Plex Sans for prose,
+     plain Plex Mono for values. 2 px corners, no shadows, a section is its title stripe
+     and its content. Purple is the only saturated colour, red only for a known gap. */
+  :root {
+    --accent: #663be4; --accent-soft: #f1edfd; --accent-line: #d9cffa;
+    --ink: #1a1e2a; --ink-2: #3d414f; --ink-3: #5f616b; --ink-4: #9a9dab;
+    --line: #e6e7f0; --line-strong: #d0d2e0;
+    --surface-muted: #f4f4f9; --surface-head: #f6f4fd;
+    --danger: #b4231d; --danger-soft: #fbecea;
+    --sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.55; }
+  main { max-width: 880px; margin: 0 auto; padding: 32px 24px 80px; }
+  .label { font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-3); }
+  h1 { font-size: 22px; font-weight: 600; line-height: 1.25; margin: 6px 0 10px; }
+  .lede { color: var(--ink-2); max-width: 70ch; margin: 0 0 8px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 0; padding: 8px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .meta span b { font-family: var(--mono); font-weight: 400; font-size: 12px; color: var(--ink); margin-left: 6px; text-transform: none; letter-spacing: 0; }
+  section { margin-top: 28px; border: 1px solid var(--line); border-radius: 2px; }
+  section > h2 { margin: 0; padding: 6px 10px 6px 14px; background: var(--surface-head); border-bottom: 1px solid var(--line); position: relative;
+    font-family: var(--mono); font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-2); }
+  section > h2::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); }
+  section > .body { padding: 12px 14px 14px; }
+  h3 { font-size: 14px; font-weight: 600; margin: 16px 0 4px; }
+  h3:first-child { margin-top: 0; }
+  p { margin: 6px 0; max-width: 78ch; }
+  ul, ol { margin: 6px 0; padding-left: 20px; max-width: 78ch; }
+  li { margin: 4px 0; }
+  code, .v { font-family: var(--mono); font-size: 12px; }
+  a { color: var(--accent); }
+  .tag { display: inline-block; font-family: var(--mono); font-size: 9.5px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 1px 5px; border: 1px solid var(--line-strong); border-radius: 2px; color: var(--ink-3); background: #fff; white-space: nowrap; vertical-align: 1px; }
+  .tag.arb { border-color: var(--accent); background: var(--accent-soft); color: #5730c7; }
+  .tag.gap { border-color: #e5b3af; background: var(--danger-soft); color: var(--danger); }
+  .tag.fit { border-color: var(--accent-line); color: #5730c7; }
+  .tag.meas { background: var(--surface-muted); color: var(--ink-2); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0 0; color: var(--ink-3); font-size: 12.5px; }
+  .tablewrap { overflow-x: auto; margin: 8px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th { text-align: left; font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-3);
+    padding: 5px 8px; border-bottom: 1px solid var(--line-strong); white-space: nowrap; }
+  td { padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td.v { white-space: nowrap; }
+  .note { border-left: 3px solid var(--accent); background: var(--surface-muted); padding: 8px 12px; margin: 10px 0; max-width: 78ch; }
+  .masks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0 4px; }
+  .masks figure { margin: 0; border: 1px solid var(--line); border-radius: 2px; padding: 8px; }
+  .masks svg { display: block; width: 100%; height: auto; }
+  .masks figcaption { margin-top: 6px; font-size: 12.5px; color: var(--ink-2); }
+  .decision { border-top: 1px solid var(--line); padding: 10px 0 8px; }
+  .decision:first-child { border-top: 0; padding-top: 0; }
+  .decision h3 { margin: 0 0 2px; }
+  .decision .n { font-family: var(--mono); color: var(--accent); margin-right: 6px; }
+  .now { color: var(--ink-3); font-size: 13px; }
+  footer { margin-top: 28px; color: var(--ink-3); font-size: 12.5px; }
+  @media (max-width: 640px) { .masks { grid-template-columns: 1fr; } main { padding: 20px 14px 60px; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="label"><a href="/">hetstar</a> / working notes</div>
+  <h1>Fit-to-map metrics across model kinds: what is settled, what is arbitrary</h1>
+  <p class="lede">We show RSCC and Q-score per residue for every model of an entry: the deposited model, re-refinements, qFit multiconformer models and ensemble refinements. The numbers are computed and they are plausible. Whether they are comparable between model kinds is not settled, and several of the choices underneath them were made to get something on screen. This page lists those choices and the decisions we still owe.</p>
+  <div class="meta">
+    <span class="label">written<b>2026-11-20</b></span>
+    <span class="label">code<b>hetkit metrics/rscc.ts, metrics/qscore.ts</b></span>
+    <span class="label">calibrated on<b>2 entries (4N0X 1.63 A, 7APT 1.13 A)</b></span>
+  </div>
+  <div class="legend">
+    <span><span class="tag meas">measured</span> checked against a reference</span>
+    <span><span class="tag fit">fitted</span> tuned on the two entries</span>
+    <span><span class="tag">copied</span> taken from the published method</span>
+    <span><span class="tag arb">arbitrary</span> our pick, no evidence behind it</span>
+    <span><span class="tag gap">known gap</span> we know it is wrong or missing</span>
+  </div>
+
+  <section>
+    <h2>1. The setup, and why it is not straightforward</h2>
+    <div class="body">
+      <p>One entry has one experiment and several models of it. The models differ in how they write heterogeneity down:</p>
+      <ul>
+        <li><b>Deposited and re-refined models</b>: one set of coordinates, a few alternate conformers at most, B-factors carrying the rest.</li>
+        <li><b>qFit multiconformer models</b>: many residues split into altloc conformers with occupancies.</li>
+        <li><b>Ensemble refinements</b>: tens of complete copies of the molecule (67 on 4N0X), each member a full model.</li>
+      </ul>
+      <p>A per-residue map score needs two things from a model: the density it predicts, and the region of space the score is taken over. Both depend on how many states the model has and where they sit. A score that is fair inside one model kind is therefore not automatically fair between kinds.</p>
+      <p>There is also only <b>one map per entry</b> in the viewer: 2Fo-Fc and Fo-Fc computed in the browser from the map coefficients in the deposited structure-factor file. Those coefficients are phased by the deposited model. Every other model is scored against a map that was made with a competitor's phases. <span class="tag gap">known gap</span></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>2. What we compute today</h2>
+    <div class="body">
+      <div class="tablewrap">
+      <table>
+        <thead><tr><th>Metric</th><th>What it is</th><th>Region scored</th><th>Standing</th></tr></thead>
+        <tbody>
+          <tr><td>RSCC (stored)</td><td>The wwPDB validation report's number as served by RCSB, kept in the catalogue.</td><td>The report's own.</td><td>Exists only for models that have stored rows. Made with that model's own map and Fc, so it is a different quantity from everything below.</td></tr>
+          <tr><td>RSCC (computed)</td><td>Pearson correlation of the 2Fo-Fc map with a density simulated from the model, one Gaussian per atom.</td><td>The model's own mask: points within 1.5 A of the residue's heavy atoms in any conformer or member.</td><td>An approximation of the report's RSCC. Not comparable between model kinds.</td></tr>
+          <tr><td>RSCC vs reference</td><td>Computed RSCC of a model minus that of the reference model.</td><td>The union of the two models' masks.</td><td>Our current answer to cross-model comparison. Provisional for ensembles.</td></tr>
+          <tr><td>RSCC of a locus</td><td>One correlation per loaded model for a user selection.</td><td>The union of the masks of all loaded models (up to 8).</td><td>Same idea, different union: see 4.</td></tr>
+          <tr><td>Q-score</td><td>MapQ's Q: how closely the map around an atom follows a Gaussian of width 0.6 A.</td><td>Shell points around each atom that no other atom is nearer to.</td><td>A cryo-EM metric applied to crystallographic maps. Near its ceiling at our resolutions.</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. RSCC: the choices underneath</h2>
+    <div class="body">
+      <h3>The model's density is not an Fc map</h3>
+      <ul>
+        <li>One Gaussian per heavy atom, amplitude = occupancy times electron count, width from the B-factor plus a blur. No form factors, no resolution truncation, so no series-termination ripples. <span class="tag arb">arbitrary</span></li>
+        <li>The blur is <span class="v">6 x d^2</span> A^2 (d = resolution). The factor 6 is the one that agreed best with the stored RSCC of two deposited models. <span class="tag fit">fitted</span></li>
+        <li>No bulk solvent and no symmetry mates in the simulated density, so residues at lattice contacts and on the surface read lower than they should. <span class="tag gap">known gap</span></li>
+        <li>Isotropic B only. Anisotropic ADPs and TLS are ignored. <span class="tag gap">known gap</span></li>
+        <li>Missing B becomes 20, B is floored at 1, an unknown element counts 8 electrons, hydrogens are skipped. <span class="tag arb">arbitrary</span></li>
+      </ul>
+      <h3>States are summed as filed</h3>
+      <ul>
+        <li>Every altloc conformer and every ensemble member contributes its atoms at the occupancy and B written in the file. Correlation ignores overall scale, so 67 members at occupancy 1 are fine in principle.</li>
+        <li>This assumes the B-factors of an ensemble member mean the same thing as those of a single-model refinement, and that members are equally weighted. We have not checked what the ensemble-refinement files actually carry. <span class="tag arb">arbitrary</span></li>
+      </ul>
+      <h3>Agreement with the validation report</h3>
+      <div class="tablewrap">
+      <table>
+        <thead><tr><th>Entry</th><th>Resolution</th><th>Residues</th><th>r with stored RSCC</th><th>Mean difference</th></tr></thead>
+        <tbody>
+          <tr><td class="v">4N0X</td><td class="v">1.63 A</td><td class="v">258</td><td class="v">0.91</td><td class="v">0.016</td></tr>
+          <tr><td class="v">7APT</td><td class="v">1.13 A</td><td class="v">127</td><td class="v">0.74</td><td class="v">0.040</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Deposited models only. Two entries, both at high resolution. Nothing at 2 A or worse, and no check of any kind for qFit or ensemble models, because no reference number exists for them. <span class="tag meas">measured</span> <span class="tag gap">known gap</span></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>4. The mask: the question we keep running into</h2>
+    <div class="body">
+      <p>A residue's mask is the set of lattice points its score is taken over. A model with more states covers more space, so its own mask is larger, it includes more weak density at the edges, and it reads lower for that reason alone.</p>
+      <div class="masks">
+        <figure>
+          <svg viewBox="0 0 200 110" role="img" aria-label="own masks: each model scored over its own region">
+            <circle cx="78" cy="55" r="30" fill="#f1edfd" stroke="#663be4" stroke-width="1.5"/>
+            <ellipse cx="118" cy="55" rx="52" ry="40" fill="none" stroke="#5f616b" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <text x="62" y="59" font-family="monospace" font-size="10" fill="#5730c7">A</text>
+            <text x="150" y="59" font-family="monospace" font-size="10" fill="#5f616b">B</text>
+          </svg>
+          <figcaption><span class="label">own</span><br>Each model over its own points. A single model (A) and an ensemble (B) are scored over different regions.</figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 200 110" role="img" aria-label="union mask: both models scored over the combined region">
+            <ellipse cx="118" cy="55" rx="52" ry="40" fill="#f1edfd" stroke="#663be4" stroke-width="1.5"/>
+            <circle cx="78" cy="55" r="30" fill="#f1edfd" stroke="#663be4" stroke-width="1.5"/>
+            <ellipse cx="118" cy="55" rx="51" ry="39" fill="#f1edfd"/>
+            <text x="62" y="59" font-family="monospace" font-size="10" fill="#5730c7">A</text>
+            <text x="150" y="59" font-family="monospace" font-size="10" fill="#5730c7">B</text>
+          </svg>
+          <figcaption><span class="label">union</span><br>Both over every point either covers. Comparable, but the region is set by the larger model.</figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 200 110" role="img" aria-label="intersection mask: both models scored over the shared region only">
+            <defs><clipPath id="clipA"><circle cx="78" cy="55" r="30"/></clipPath></defs>
+            <ellipse cx="118" cy="55" rx="52" ry="40" fill="#f1edfd" stroke="none" clip-path="url(#clipA)"/>
+            <circle cx="78" cy="55" r="30" fill="none" stroke="#5f616b" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <ellipse cx="118" cy="55" rx="52" ry="40" fill="none" stroke="#5f616b" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <text x="54" y="59" font-family="monospace" font-size="10" fill="#5f616b">A</text>
+            <text x="150" y="59" font-family="monospace" font-size="10" fill="#5f616b">B</text>
+          </svg>
+          <figcaption><span class="label">intersection</span><br>Only the points both cover. Comparable, but it discards the space where the models differ.</figcaption>
+        </figure>
+      </div>
+      <h3>What we measured, on one entry</h3>
+      <ul>
+        <li>On 4N0X the 67-member ensemble's mean RSCC is <span class="v">0.016</span> below the re-refined model's on own masks, and only <span class="v">0.002 to 0.004</span> below on a common mask. Most of the apparent gap was the mask. <span class="tag meas">measured</span></li>
+        <li>With an ensemble in the pair, the union is two to nine times a single model's mask: <span class="v">4,400 to 9,200</span> points against about <span class="v">1,000</span> for surface side chains. At that size the score describes the neighbourhood (neighbouring residues, solvent) more than the residue. <span class="tag meas">measured</span></li>
+      </ul>
+      <h3>What is arbitrary here</h3>
+      <ul>
+        <li>The <span class="v">1.5 A</span> radius was fitted on per-model masks and is reused for shared masks without refitting. <span class="tag fit">fitted</span> <span class="tag arb">arbitrary</span></li>
+        <li>The union was chosen because it penalises a model for density near the other model's atoms that it leaves unexplained. That is an argument, not a result. Intersection and "the mask of model n" are implemented in hetkit and unused in the viewer. <span class="tag arb">arbitrary</span></li>
+        <li>The pairwise difference uses the union of two models; a locus uses the union of all loaded models. The same residue can therefore get different numbers in two places, and the locus number changes when another model is loaded. <span class="tag gap">known gap</span></li>
+        <li>All masks are binary and built from model atoms. We have not tried a mask that no model defines: a fixed shape around the residue, a region picked from the map itself, or weighting points instead of including or excluding them.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>5. Q-score: the choices underneath</h2>
+    <div class="body">
+      <p>Q is the correlation between map values sampled around an atom and a Gaussian of fixed width (0.6 A) centred on it: the atom centre, then 20 shells out to 2.0 A, at points no other atom is closer to than 0.9 of the shell radius. All of that is MapQ's default. <span class="tag">copied</span></p>
+      <h3>Where we depart from MapQ</h3>
+      <ul>
+        <li>Symmetry copies of the model count as neighbours (MapQ has none; its models are cryo-EM). Built from the cell and space group in the entry's files; an entry that states neither is scored without them.</li>
+        <li>An atom with an altloc label is shadowed only by atoms of the same label or with none. In MapQ the conformers of one residue shadow each other. <span class="tag arb">arbitrary</span></li>
+        <li>The residue value is the occupancy-weighted mean over its atoms (MapQ: plain mean). <span class="tag arb">arbitrary</span></li>
+        <li>For an ensemble, each member is scored alone against the full map and the residue takes the mean over members. <span class="tag arb">arbitrary</span></li>
+      </ul>
+      <h3>What it does and does not measure</h3>
+      <ul>
+        <li>Q looks at positions only. It does not use B-factors, and occupancy enters only as a weight in the residue average. Two models with the same coordinates and different occupancies get the same atom scores. It cannot credit a model for getting populations right.</li>
+        <li>The reference Gaussian has one width whatever the resolution. At 1.1 to 1.6 A the mean is 0.95 on both test entries: it sets apart the poorly ordered residues and says little about the rest. It falls with resolution, so it compares the models of one entry, not entries. <span class="tag meas">measured</span></li>
+        <li>An ensemble member is scored against density that is the average over all states. Whether the mean over members is the right summary is undecided: a member sitting in a minor state scores the shape of a weak, overlapped peak.</li>
+      </ul>
+      <h3>Agreement with ChimeraX QScore, same map</h3>
+      <div class="tablewrap">
+      <table>
+        <thead><tr><th>Entry</th><th>Resolution</th><th>Residues</th><th>r</th><th>Mean difference</th></tr></thead>
+        <tbody>
+          <tr><td class="v">4N0X</td><td class="v">1.63 A</td><td class="v">258</td><td class="v">0.995</td><td class="v">0.008</td></tr>
+          <tr><td class="v">7APT</td><td class="v">1.13 A</td><td class="v">127</td><td class="v">0.984</td><td class="v">0.006</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Ours reads lower by that much. Deposited models only. Not checked against MapQ itself, nor at lower resolution. <span class="tag meas">measured</span></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>6. Things that cut across both metrics</h2>
+    <div class="body">
+      <ul>
+        <li><b>The map is phased by the deposited model.</b> The size of the bias toward it is not quantified. A fair comparison probably needs a map per model, which means computing structure factors with bulk solvent and scaling for each model, and that is server-side work, not something the browser does. <span class="tag gap">known gap</span></li>
+        <li><b>Density is an average.</b> A map sees the occupancy-weighted mean over the crystal. Two models that produce the same average density score the same, however differently they describe which states occur together. No map metric of this kind can rank a multiconformer description against an ensemble on that question.</li>
+        <li><b>More parameters fit better.</b> Extra conformers or 67 members can raise a real-space score without being more right. Reciprocal space has R-free for this; our per-residue scores have no equivalent, and we do nothing about it today. <span class="tag gap">known gap</span></li>
+        <li><b>Frames.</b> Models are assumed to sit in the frame of the map. The switchboard shows how far two models are from each other as filed, but the metrics do not refuse or remap a model filed at another origin or symmetry copy. <span class="tag gap">known gap</span></li>
+        <li><b>Matching.</b> Residues are matched across models by author chain, number and insertion code (plus atom name for loci). A renumbered or rechained model silently loses residues.</li>
+        <li><b>Resolution.</b> One number per entry from the catalogue sets the blur and the lattice spacing. Per-model or local resolution is not considered.</li>
+        <li><b>Scope differs by metric.</b> Computed RSCC covers every residue including ligands and waters; the difference to a reference covers polymer residues; Q-score covers polymer residues.</li>
+        <li><b>Calibration is two entries.</b> Both high resolution, deposited models only. The mask numbers come from one entry.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>7. Decisions we owe</h2>
+    <div class="body">
+      <div class="decision">
+        <h3><span class="n">1</span>Which map does each model get scored against?</h3>
+        <p>The one deposited-phase map for all (today), a map per model from recomputed structure factors, or an omit-style map that favours none of them.</p>
+        <p class="now">Today: one map, phased by the deposited model.</p>
+      </div>
+      <div class="decision">
+        <h3><span class="n">2</span>One mask rule for cross-model comparison, used everywhere</h3>
+        <p>Union, intersection, a reference model's mask, or a mask no model defines. Then: the radius for it, and whether the pairwise and the locus views should share one definition.</p>
+        <p class="now">Today: union, 1.5 A, two different unions in two places.</p>
+      </div>
+      <div class="decision">
+        <h3><span class="n">3</span>Simulated Gaussians or a real Fc map</h3>
+        <p>Keep the browser approximation and state its limits, or move RSCC to a server-side calculation with form factors, solvent, symmetry and anisotropy. The first is interactive; the second is the number crystallographers expect.</p>
+        <p class="now">Today: Gaussians in the browser.</p>
+      </div>
+      <div class="decision">
+        <h3><span class="n">4</span>How an ensemble enters a density and a score</h3>
+        <p>Member weights, what the member B-factors mean, and for Q-score whether the summary is the mean over members or something else.</p>
+        <p class="now">Today: members summed as filed for RSCC; mean over members for Q.</p>
+      </div>
+      <div class="decision">
+        <h3><span class="n">5</span>What Q-score is for here</h3>
+        <p>Keep it as a resolvability readout within one entry, adapt it (a width that follows resolution, a rule for conformers we can defend), or drop it for crystallographic entries.</p>
+        <p class="now">Today: MapQ's definition with three departures of our own.</p>
+      </div>
+      <div class="decision">
+        <h3><span class="n">6</span>Do we show absolute values per model, or only differences on a shared region?</h3>
+        <p>The absolute computed RSCC is the number people recognise, and it is the one that misleads between model kinds.</p>
+        <p class="now">Today: both, with a caveat in the tooltip.</p>
+      </div>
+      <div class="decision">
+        <h3><span class="n">7</span>A validation set and a reference implementation</h3>
+        <p>How many entries across which resolution range, and which program is the reference for each metric (the validation report, phenix real-space correlation, EDSTATS; MapQ for Q). Without this the fitted constants stay fitted on two entries.</p>
+        <p class="now">Today: 4N0X and 7APT.</p>
+      </div>
+      <div class="decision">
+        <h3><span class="n">8</span>A guard against rewarding model size</h3>
+        <p>Whether a real-space score between models of very different parameter counts needs a cross-validated form, or should always be read next to R-free.</p>
+        <p class="now">Today: nothing.</p>
+      </div>
+      <div class="decision">
+        <h3><span class="n">9</span>Frame and matching checks</h3>
+        <p>Refuse, warn or remap when a model is not in the map's frame or does not share the numbering.</p>
+        <p class="now">Today: the offset is displayed; the metrics run regardless.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>8. The constants, and where each came from</h2>
+    <div class="body">
+      <div class="tablewrap">
+      <table>
+        <thead><tr><th>Constant</th><th>Value</th><th>Origin</th></tr></thead>
+        <tbody>
+          <tr><td>RSCC blur added to every B</td><td class="v">6 x d^2 A^2</td><td><span class="tag fit">fitted</span> on 4N0X and 7APT</td></tr>
+          <tr><td>RSCC mask radius</td><td class="v">1.5 A</td><td><span class="tag fit">fitted</span> on own masks, reused for shared ones</td></tr>
+          <tr><td>RSCC lattice spacing</td><td class="v">d / 4, kept within 0.35 to 0.7 A</td><td><span class="tag arb">arbitrary</span>; coarsened above 6 million points</td></tr>
+          <tr><td>RSCC atom reach</td><td class="v">to 0.1 % of peak, at most 3.5 A</td><td><span class="tag arb">arbitrary</span></td></tr>
+          <tr><td>RSCC minimum points for a value</td><td class="v">8</td><td><span class="tag arb">arbitrary</span></td></tr>
+          <tr><td>B when missing; B floor; electrons when unknown</td><td class="v">20; 1; 8</td><td><span class="tag arb">arbitrary</span></td></tr>
+          <tr><td>Models scored in one pass</td><td class="v">at most 8</td><td>engineering limit</td></tr>
+          <tr><td>Q reference width</td><td class="v">0.6 A</td><td><span class="tag">copied</span> from MapQ</td></tr>
+          <tr><td>Q shells, points per shell, neighbour factor</td><td class="v">20 x 0.1 A; 8; 0.9</td><td><span class="tag">copied</span> from MapQ</td></tr>
+          <tr><td>Q minimum radii with data for a value</td><td class="v">3</td><td><span class="tag arb">arbitrary</span></td></tr>
+          <tr><td>Symmetry copies kept around the model</td><td class="v">within 4 A of its box</td><td>follows from the Q shell geometry</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Sources: <code>packages/hetkit/src/metrics/rscc.ts</code>, <code>qscore.ts</code>, <code>registry.ts</code>, and the metric tooltips in <code>packages/hetstar/src/components/compare/metrics.ts</code>, where the measured numbers above are recorded. Not exhaustive: Fo-Fc and B-factor based metrics are left out.
+  </footer>
+</main>
+</body>
+</html>

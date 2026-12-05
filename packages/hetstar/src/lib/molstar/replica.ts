@@ -1,28 +1,47 @@
 import type { Camera } from "molstar/lib/mol-canvas3d/camera";
 import { Vec3 } from "molstar/lib/mol-math/linear-algebra";
 import { type Structure, StructureElement } from "molstar/lib/mol-model/structure";
+import { setSubtreeVisibility } from "molstar/lib/mol-plugin/behavior/static/state";
 import { PluginCommands } from "molstar/lib/mol-plugin/commands";
 import { PluginContext } from "molstar/lib/mol-plugin/context";
+import { createStructureRepresentationParams } from "molstar/lib/mol-plugin-state/helpers/structure-representation-params";
 import type { ColorTheme } from "molstar/lib/mol-theme/color";
 import { Color } from "molstar/lib/mol-util/color";
 import type { LabSelection } from "../lab/selection";
-import { EMPTY_SELECTION } from "../lab/selection";
+import { EMPTY_SELECTION, rangesContain, selectionToRanges } from "../lab/selection";
 import type { FitSphere } from "./camera-sync";
 import { applyModelLook, applyModelVisibility, type ModelLook } from "./appearance";
-import type { ConformerPlan, ResidueRange } from "./conformers";
+import {
+  applyLetterLayers,
+  componentsForStructure,
+  FOCUS_TAG,
+  isFocusComponent,
+  type ConformerPlan,
+  type ResidueRange,
+} from "./conformers";
+import { removeNode } from "./density";
 import { ensureLookingGlass, type LookingGlass, type LookingGlassRefs } from "./looking-glass";
-import { executeQuery, residueLoci, selectionExpression } from "./queries";
-import { DEFAULT_REP_STYLE, ensureLabComponents, repTypeOfKind, type CompSplit, type RepStyle } from "./repstyle";
+import { residueLoci, selectionExpression, selectionLoci } from "./queries";
+import {
+  BORN_HIDDEN,
+  DEFAULT_REP_STYLE,
+  ensureLabComponents,
+  overlaySpec,
+  repTypeOfKind,
+  type CompSplit,
+  type RepStyle,
+} from "./repstyle";
 import { syncSelRepOverlays, type SelRepOverlay } from "./selrep";
 import { replicaSpec } from "./spec";
 import { STYLIZED_POSTPROCESSING, WHITE_BACKGROUND } from "./style";
-import { TrackColorThemeProvider } from "./track-theme";
+import { TRACK_THEME_NAME, TrackColorThemeProvider } from "./track-theme";
 import { AS_MODELED, pickFromLoci, type ClickMeta, type PickInfo } from "./viewer";
 
 // One switchboard box: a headless Mol* plugin showing a whole model as a small replica of
-// what the main view holds. The box owns nothing about WHAT to show: the switchboard hands
-// it a desired state (model, look, mirrored selection and overrides, looking glass) and
-// one reconcile loop applies whatever changed, in a fixed order. The order matters the same
+// what the main view holds, or, given a focus, one locus of that model alone and framed on
+// it. The box owns nothing about WHAT to show: the switchboard hands it a desired state
+// (model, focus, look, mirrored selection and overrides, looking glass) and one reconcile
+// loop applies whatever changed, in a fixed order. The order matters the same
 // way the main view's effect order does: a look change rewrites every representation's
 // params, which drops the selection marks, so the selection is always the last stage.
 
@@ -36,6 +55,13 @@ export interface ReplicaModel {
   plan: ConformerPlan;
 }
 
+/** the part of the model a box draws instead of the whole of it (a locus) */
+export interface ReplicaFocus {
+  /** identity of the atoms: a change rebuilds the focus */
+  key: string;
+  selection: LabSelection;
+}
+
 export interface ReplicaGlass extends LookingGlass {
   /** a clip sphere always draws; a camera-derived one only while it is a fraction of the model */
   always: boolean;
@@ -46,24 +72,33 @@ const GHOST_TRANSPARENCY = 0.55;
 /** a camera-derived looking glass is hidden once the main view frames most of the model */
 const GLASS_MAX_FRACTION = 0.6;
 
-type Stage = "load" | "look" | "selRep" | "glass" | "selection";
+/** what a focus is framed with: its own sphere, with room around it, and never tighter than this */
+const FOCUS_MARGIN = 2;
+const FOCUS_MIN_RADIUS = 6;
+
+type Stage = "load" | "focus" | "look" | "selRep" | "glass" | "selection";
 
 const DEFAULT_LOOK: ModelLook = { rep: "cartoon", het: true, ions: true, paint: { kind: "ghost" } };
 
 export class ReplicaViewer {
   ctx: PluginContext | null = null;
-  /** fired after a model finished loading (its bounding sphere is known) */
+  /** fired when what the box frames changed: a model finished loading, a focus was set or left */
   onLoaded: (() => void) | null = null;
   onError: ((message: string) => void) | null = null;
+  /** fired after a focus was applied: whether the model has any of its atoms */
+  onFocus: ((present: boolean) => void) | null = null;
 
   private initPromise: Promise<void> | null = null;
   private disposed = false;
   private structureRef: string | null = null;
   private sphere: FitSphere | null = null;
+  private modelSphere: FitSphere | null = null;
+  private focusRefs: { component: string; repr: string } | null = null;
   private selRepRefs = new Map<string, string>();
   private glassRefs: LookingGlassRefs | null = null;
 
   private model: ReplicaModel | null = null;
+  private focus: ReplicaFocus | null = null;
   private look: ModelLook = DEFAULT_LOOK;
   private selRep: readonly SelRepOverlay[] = [];
   private glass: ReplicaGlass | null = null;
@@ -130,7 +165,8 @@ export class ReplicaViewer {
     return this.ctx?.canvas3d?.camera ?? null;
   }
 
-  /** the loaded model's bounding sphere; null before the first load lands */
+  /** the sphere the box frames: the focus when there is one, else the whole model; null
+   * before the first load lands */
   get fitSphere(): FitSphere | null {
     return this.sphere;
   }
@@ -145,6 +181,12 @@ export class ReplicaViewer {
     if (model?.key === this.model?.key) return;
     this.model = model;
     this.mark("load");
+  }
+
+  setFocus(focus: ReplicaFocus | null): void {
+    if ((focus?.key ?? null) === (this.focus?.key ?? null)) return;
+    this.focus = focus;
+    this.mark("focus");
   }
 
   setLook(look: ModelLook): void {
@@ -240,7 +282,12 @@ export class ReplicaViewer {
       if (!ctx || this.disposed) return;
       if (this.take("load")) {
         await this.load(ctx);
-        for (const stage of ["look", "selRep", "glass", "selection"] as const) this.dirty.add(stage);
+        for (const stage of ["focus", "look", "selRep", "glass", "selection"] as const) this.dirty.add(stage);
+        continue;
+      }
+      if (this.take("focus")) {
+        await this.applyFocus(ctx);
+        for (const stage of ["look", "glass", "selection"] as const) this.dirty.add(stage);
         continue;
       }
       if (this.take("glass")) {
@@ -267,6 +314,8 @@ export class ReplicaViewer {
           { ...this.style(), colorMode: "element" },
           { uniformColor: model.color },
         );
+        // overrides are born shown; a box on a locus draws the locus alone
+        if (this.focus) this.applyVisibility(ctx, structureRef);
         continue;
       }
       if (this.take("selection")) this.applySelection(ctx);
@@ -295,6 +344,8 @@ export class ReplicaViewer {
     });
     this.structureRef = null;
     this.sphere = null;
+    this.modelSphere = null;
+    this.focusRefs = null;
     this.selRepRefs.clear();
     this.glassRefs = null;
     const model = this.model;
@@ -308,11 +359,114 @@ export class ReplicaViewer {
     await ensureLabComponents(ctx, structure.ref, model.split, this.style(), { uniformColor: model.color, hidden: true });
     this.structureRef = structure.ref;
     const boundary = structure.data?.boundary.sphere;
-    this.sphere = boundary ? { center: Vec3.clone(boundary.center), radius: boundary.radius } : null;
+    this.modelSphere = boundary ? { center: Vec3.clone(boundary.center), radius: boundary.radius } : null;
+    this.sphere = this.modelSphere;
     this.onLoaded?.();
   }
 
+  /** The focus component: the locus's atoms of this model, built hidden (the look stage that
+   * follows styles and shows it). Without a focus, or where the model has none of the atoms,
+   * the box frames the whole model again. */
+  private async applyFocus(ctx: PluginContext): Promise<void> {
+    const structureRef = this.structureRef;
+    if (!structureRef) return;
+    if (this.focusRefs) {
+      try {
+        await removeNode(ctx, this.focusRefs.component);
+      } catch {
+        // died with a rebuild of the tree
+      }
+      this.focusRefs = null;
+    }
+    let sphere = this.modelSphere;
+    const focus = this.focus;
+    if (focus) {
+      const expression = selectionExpression(focus.selection);
+      const component = expression
+        ? await ctx.builders.structure.tryCreateComponentFromExpression(structureRef, expression, FOCUS_TAG, {
+            label: "focus",
+            tags: [FOCUS_TAG],
+          })
+        : undefined;
+      if (component && this.model) {
+        const repr = await ctx.builders.structure.representation.addRepresentation(
+          component,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          this.focusSpec(this.model) as any,
+          BORN_HIDDEN,
+        );
+        this.focusRefs = { component: component.ref, repr: repr.ref };
+        const boundary = component.data?.boundary.sphere;
+        if (boundary) {
+          sphere = {
+            center: Vec3.clone(boundary.center),
+            radius: Math.max(FOCUS_MIN_RADIUS, boundary.radius + FOCUS_MARGIN),
+          };
+        }
+      }
+      this.onFocus?.(!!this.focusRefs);
+    }
+    this.sphere = sphere;
+    this.onLoaded?.();
+  }
+
+  /** the focus as its model looks: sticks (small spheres when the model is drawn as atoms)
+   * in the model's colour mode or its metric; a ghost's focus keeps its elements */
+  private focusSpec(model: ReplicaModel) {
+    const paint = this.look.paint;
+    return overlaySpec(
+      { ...DEFAULT_REP_STYLE, colorMode: paint.kind === "color" ? paint.mode : "element" },
+      {
+        uniformColor: model.color,
+        type: this.look.rep === "spacefill" ? "spacefill" : "ball-and-stick",
+        colorOverride: paint.kind === "track" ? { color: TRACK_THEME_NAME, colorParams: { paint: paint.paint } } : undefined,
+      },
+    );
+  }
+
+  private async applyFocusLook(ctx: PluginContext, structureRef: string, model: ReplicaModel): Promise<void> {
+    const refs = this.focusRefs;
+    const focus = this.focus;
+    if (!refs || !focus) return;
+    const structure = ctx.state.data.cells.get(refs.component)?.obj?.data;
+    if (!structure) return;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const params = createStructureRepresentationParams(ctx, structure, this.focusSpec(model) as any);
+    await ctx.build().to(refs.repr).update(params).commit();
+    // every conformer of the locus shows; under the conformer look each letter in its colour
+    const paint = this.look.paint;
+    const letterKeys: string[] = [];
+    if (paint.kind === "color" && paint.mode === "conformer") {
+      const ranges = selectionToRanges(focus.selection);
+      for (const [key, residue] of model.plan.byKey) {
+        if (rangesContain(ranges, residue.ref.chain, residue.ref.seq)) letterKeys.push(key);
+      }
+    }
+    await applyLetterLayers(ctx, componentsForStructure(ctx, structureRef).filter(isFocusComponent), model.plan, {
+      hidden: [],
+      letterKeys,
+    });
+  }
+
+  /** the whole model with its parts, or on a locus the focus component alone */
+  private applyVisibility(ctx: PluginContext, structureRef: string): void {
+    if (!this.focus) {
+      applyModelVisibility(ctx, structureRef, { visible: true, het: this.look.het, ions: this.look.ions });
+      return;
+    }
+    for (const component of componentsForStructure(ctx, structureRef)) {
+      setSubtreeVisibility(ctx.state.data, component.cell.transform.ref, !isFocusComponent(component));
+    }
+  }
+
   private async applyLook(ctx: PluginContext, structureRef: string, model: ReplicaModel): Promise<void> {
+    // on a locus the rest of the model is not drawn: only the focus is styled, and the
+    // whole model is styled again when the focus is left (which marks this stage)
+    if (this.focus) {
+      await this.applyFocusLook(ctx, structureRef, model);
+      this.applyVisibility(ctx, structureRef);
+      return;
+    }
     const look = this.look;
     await applyModelLook(ctx, structureRef, look, {
       base: DEFAULT_REP_STYLE,
@@ -323,13 +477,14 @@ export class ReplicaViewer {
       flatGhost: false,
       pickable: true,
     });
-    applyModelVisibility(ctx, structureRef, { visible: true, het: look.het, ions: look.ions });
+    this.applyVisibility(ctx, structureRef);
   }
 
   private async applyGlass(ctx: PluginContext): Promise<void> {
     const glass = this.glass;
+    // a box on a locus is not a map of its model: nothing to mark the main view's region on
     const shown =
-      glass && (glass.always || !this.sphere || glass.radius < GLASS_MAX_FRACTION * this.sphere.radius) ? glass : null;
+      !this.focus && glass && (glass.always || !this.sphere || glass.radius < GLASS_MAX_FRACTION * this.sphere.radius) ? glass : null;
     this.glassRefs = await ensureLookingGlass(ctx, this.glassRefs, shown);
   }
 
@@ -337,8 +492,7 @@ export class ReplicaViewer {
     const structure = this.structure();
     if (!structure) return;
     const selects = ctx.managers.interactivity.lociSelects;
-    const expression = selectionExpression(this.selection);
-    const loci = expression ? executeQuery(expression, structure) : null;
+    const loci = selectionLoci(structure, this.selection);
     if (loci) {
       selects.selectOnly({ loci }, false);
       return;

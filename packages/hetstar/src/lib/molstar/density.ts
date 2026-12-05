@@ -10,6 +10,8 @@ import { ExternalVolumeColorThemeParams } from "molstar/lib/mol-theme/color/exte
 import { Task } from "molstar/lib/mol-task";
 import { Color } from "molstar/lib/mol-util/color";
 import { ParamDefinition as PD } from "molstar/lib/mol-util/param-definition";
+import type { ComputeWorker } from "../lab/compute-worker";
+import { gridOfRawMap, type RawMap, type RawMaps } from "./raw-map";
 
 // Density-map plumbing, all against stock Mol* 5.11:
 //  - structure-factor CIF (map coefficients) to 2Fo-Fc / Fo-Fc volumes via the built-in
@@ -50,11 +52,81 @@ export interface DensityReprs {
 
 // --- structure factors to volumes (client-side FFT) ---
 
+// A map computed off the plugin (lib/molstar/raw-map.ts), put into the state tree as the
+// volume Mol*'s own structure-factor transform makes: same grid, same statistics. What it
+// does not carry is the parsed reflection table as its source data, which nothing reads.
+const VolumeFromRawMap = PluginStateTransform.BuiltIn({
+  name: "hetstar-volume-from-raw-map",
+  display: { name: "Volume from a computed map", description: "A map computed from structure factors on the compute worker." },
+  from: SO.Root,
+  to: SO.Volume.Data,
+  params: {
+    map: PD.Value<RawMap | null>(null, { isHidden: true }),
+    label: PD.Text(""),
+    entryId: PD.Text(""),
+    mapLabel: PD.Text(""),
+  },
+})({
+  apply({ params }) {
+    return Task.create("Volume from a computed map", async () => {
+      if (!params.map) throw new Error("no map");
+      const grid = gridOfRawMap(params.map);
+      const volume: Volume = {
+        label: params.label || undefined,
+        entryId: params.entryId || undefined,
+        grid,
+        instances: [{ transform: Mat4.identity() }],
+        sourceData: { kind: "sf", name: params.label, data: {} },
+        customProperties: new CustomProperties(),
+        _propertyData: Object.create(null),
+        _localPropertyData: Object.create(null),
+      };
+      const [x, y, z] = params.map.dimensions;
+      return new SO.Volume.Data(volume, {
+        label: params.entryId || params.label,
+        description: `${params.mapLabel} Volume ${x}×${y}×${z}`,
+      });
+    });
+  },
+  dispose({ b }) {
+    b?.data.customProperties.dispose();
+  },
+});
+
+/**
+ * The entry's maps from the text of its structure-factor CIF. The reading and the Fourier
+ * transform run on `worker`, so the viewer keeps answering during the seconds they take;
+ * only the finished grids come back to be made into volumes. Where there is no worker, or
+ * it fails, the maps are made the way they were before it: by Mol*'s sfcif data format,
+ * inside the plugin, on this thread. Either way the transform is Mol*'s own function.
+ */
 export async function loadStructureFactors(
   ctx: PluginContext,
   data: string | Uint8Array,
-  opts: { entryId?: string; label?: string } = {},
+  opts: { entryId?: string; label?: string; worker?: ComputeWorker } = {},
 ): Promise<DensityVolumes> {
+  if (opts.worker && typeof data === "string") {
+    let maps: RawMaps | null = null;
+    try {
+      maps = await opts.worker.maps(data);
+    } catch (e) {
+      // the worker went with its entry: these maps are not wanted any more
+      if (e instanceof Error && e.name === "AbortError") throw e;
+      console.warn("hetstar: the compute worker could not make the maps, the plugin makes them instead.", e);
+    }
+    if (maps) {
+      const refs: DensityVolumes = { twoFoFc: null, foFc: null };
+      const build = ctx.build();
+      const add = (map: RawMap | null, mapLabel: string) =>
+        map
+          ? build.toRoot().apply(VolumeFromRawMap, { map, label: opts.label ?? "structure factors", entryId: opts.entryId ?? "", mapLabel }).ref
+          : null;
+      refs.twoFoFc = add(maps.twoFoFc, "2Fo-Fc");
+      refs.foFc = add(maps.foFc, "Fo-Fc");
+      await build.commit();
+      return refs;
+    }
+  }
   const provider = ctx.dataFormats.get("sfcif");
   if (!provider) throw new Error("No 'sfcif' data format provider; molstar >= 5.11 required.");
   const raw = await ctx.builders.data.rawData(

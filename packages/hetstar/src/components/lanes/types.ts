@@ -29,6 +29,14 @@ export interface LaneMetric {
   track: Track;
 }
 
+/** The metrics of the model the lanes show, by metric id: a track, the reason there is none,
+ * or undefined while no model is loaded. A metric is computed when it is first asked for,
+ * so one that no lane, paint or readout reads costs nothing; the object is replaced when an
+ * answer it gave has changed. */
+export interface LaneMetricSource {
+  get(id: string): LaneMetric | string | undefined;
+}
+
 export interface LaneContext {
   chain: ChainSequence;
   aTable: AtomTable | null;
@@ -36,7 +44,7 @@ export interface LaneContext {
   /** helix and strand spans of this chain in positions; null when the source file has none */
   secondary: SecondarySpan[] | null;
   /** computed tracks by metric id; a string is why that metric cannot be computed yet */
-  metrics: Map<string, LaneMetric | string>;
+  metrics: LaneMetricSource;
   /** ramp coloring of the sequence lane, resolved by the host from its color-by choice */
   colorBy: LaneMetric | null;
   /** PDBe annotations, host-fetched once per entry; "loading" while in flight, null without a PDB id */

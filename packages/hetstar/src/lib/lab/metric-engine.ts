@@ -5,12 +5,14 @@ import {
   resolveMetric,
   STORED_METRICS,
   type MapSampler,
+  type MetricSources,
   type StoredMetricId,
   type SymmetryOperator,
   type Track,
 } from "@dynamic-pdb/hetkit/metrics";
 import type { AtomTable } from "@dynamic-pdb/hetkit/model";
 import { METRIC_UI, type MetricId } from "../../components/compare/metrics";
+import type { ComputeWorker } from "./compute-worker";
 
 // "Metric X of model M, optionally against reference R": the one place the lanes, the
 // density paint and the switchboard boxes get their tracks from. A metric comes from one
@@ -36,6 +38,8 @@ export interface ModelInputs {
   stored: StoredTracks | null | undefined;
   /** metrics only the main view produces for this model: the track, or why it is not there yet */
   local?: Partial<Record<MetricId, Track | string>>;
+  /** metrics not offered for this model, each with the reason shown in its place */
+  withheld?: Partial<Record<MetricId, string>>;
 }
 
 export interface MapSamplers {
@@ -64,8 +68,9 @@ export interface MetricEngine {
   resolve(id: MetricId, model: ModelInputs, context: MetricContext): MetricOutcome;
   /** why the metric cannot be computed for the model at all; null when it can */
   blocked(id: MetricId, model: ModelInputs, context: MetricContext): string | null;
-  /** runs an on-request metric now, replacing what was kept */
-  compute(id: MetricId, model: ModelInputs, context: MetricContext): MetricOutcome;
+  /** computes an on-request metric, replacing what was kept once it is there; with a
+   * compute worker the thread that asks stays free meanwhile */
+  compute(id: MetricId, model: ModelInputs, context: MetricContext): Promise<MetricOutcome>;
   erase(id: MetricId, modelId: string): void;
 }
 
@@ -85,6 +90,8 @@ function othersCompared(model: ModelInputs, context: MetricContext): ModelInputs
 }
 
 function blocked(id: MetricId, model: ModelInputs, context: MetricContext): string | null {
+  const withheld = model.withheld?.[id];
+  if (withheld) return withheld;
   if (STORED_METRICS.has(id)) {
     if (model.stored === undefined) return "loading stored data";
     return model.stored?.[id as StoredMetricId] ? null : "no stored data for this model";
@@ -107,6 +114,8 @@ function blocked(id: MetricId, model: ModelInputs, context: MetricContext): stri
     return typeof local === "string" ? local : null;
   }
   if (needs.reference && !context.reference) return NO_REFERENCE;
+  const referenceWithheld = needs.reference ? context.reference?.withheld?.[id] : undefined;
+  if (referenceWithheld) return `reference model: ${referenceWithheld}`;
   if (needs.ensemble && (model.ensemble?.count ?? 0) < 2) return "needs a multi-model ensemble";
   if (needs.map && !samplerFor(id, context.maps)) return "enables with the density";
   return null;
@@ -117,6 +126,8 @@ interface Computation {
   cacheKey: string;
   /** the track is kept while these are the same objects */
   inputs: readonly unknown[];
+  /** what hetkit computes it from (gathers an ensemble's member tables: not free) */
+  sources(): MetricSources;
   run(): Track | null;
 }
 
@@ -127,6 +138,16 @@ function computationOf(id: MetricId, model: ModelInputs, context: MetricContext)
   const reference = needs.reference ? context.reference : null;
   const referenceOverMembers = needs.states && !!reference?.ensemble;
   const sampler = samplerFor(id, context.maps);
+  const sources = (): MetricSources => ({
+    table: model.table,
+    reference: reference?.table ?? null,
+    members: overMembers ? model.ensemble?.tables() : undefined,
+    referenceMembers: referenceOverMembers ? reference?.ensemble?.tables() : undefined,
+    // the one map the metric samples: a worker is sent every map it is handed
+    maps: needs.map === "fofc" ? { foFc: sampler } : needs.map ? { twoFoFc: sampler } : undefined,
+    resolution: context.resolution,
+    symmetryOperators: model.symmetry ?? null,
+  });
   return {
     cacheKey: `${model.modelId}|${id}|${reference?.modelId ?? ""}`,
     inputs: [
@@ -135,22 +156,17 @@ function computationOf(id: MetricId, model: ModelInputs, context: MetricContext)
       sampler,
       model.symmetry ?? null,
     ],
+    sources,
     run: () => {
-      const resolved = resolveMetric(id, {
-        table: model.table,
-        reference: reference?.table ?? null,
-        members: overMembers ? model.ensemble?.tables() : undefined,
-        referenceMembers: referenceOverMembers ? reference?.ensemble?.tables() : undefined,
-        maps: context.maps,
-        resolution: context.resolution,
-        symmetryOperators: model.symmetry ?? null,
-      });
+      const resolved = resolveMetric(id, sources());
       return "track" in resolved ? resolved.track : null;
     },
   };
 }
 
-export function createMetricEngine(): MetricEngine {
+/** `worker`: where the metrics that are computed on request run. Without one they are
+ * computed in place, on the thread that asks. */
+export function createMetricEngine(worker?: ComputeWorker): MetricEngine {
   // computed tracks, kept while the inputs they were computed from are the same objects
   const cache = new Map<string, { inputs: readonly unknown[]; track: Track }>();
   const kept = (key: string, inputs: readonly unknown[]): Track | null => {
@@ -198,18 +214,38 @@ export function createMetricEngine(): MetricEngine {
     return cached(computation.cacheKey, computation.inputs, computation.run);
   };
 
-  const compute = (id: MetricId, model: ModelInputs, context: MetricContext): MetricOutcome => {
+  // the newest request per kept track: a score that comes back after it was erased, or
+  // after it was asked for again, is dropped
+  const requests = new Map<string, number>();
+  let requestCount = 0;
+
+  const compute = async (id: MetricId, model: ModelInputs, context: MetricContext): Promise<MetricOutcome> => {
     const reason = blocked(id, model, context);
     if (reason) return reason;
     const computation = computationOf(id, model, context);
-    const track = computation?.run();
-    if (!computation || !track) return "unavailable";
+    if (!computation) return "unavailable";
+    const request = ++requestCount;
+    requests.set(computation.cacheKey, request);
+    let track: Track | null;
+    if (worker) {
+      const resolved = await worker.metric(id, computation.sources());
+      track = "track" in resolved ? resolved.track : null;
+    } else {
+      track = computation.run();
+    }
+    if (requests.get(computation.cacheKey) !== request) return NOT_COMPUTED;
+    requests.delete(computation.cacheKey);
+    if (!track) return "unavailable";
+    // kept under the inputs it was asked with: if the model or the map was replaced while
+    // it was computed, a lookup with the new ones does not find it
     cache.set(computation.cacheKey, { inputs: computation.inputs, track });
     return track;
   };
 
   const erase = (id: MetricId, modelId: string) => {
-    for (const key of [...cache.keys()]) if (key.startsWith(`${modelId}|${id}|`)) cache.delete(key);
+    const prefix = `${modelId}|${id}|`;
+    for (const key of [...cache.keys()]) if (key.startsWith(prefix)) cache.delete(key);
+    for (const key of [...requests.keys()]) if (key.startsWith(prefix)) requests.delete(key);
   };
 
   return { unavailable, resolve, blocked, compute, erase };

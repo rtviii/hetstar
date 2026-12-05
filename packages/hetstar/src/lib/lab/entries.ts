@@ -1,8 +1,8 @@
-// Example entries that do not come from the Dynamic PDB catalogue: deposited NMR ensembles
-// fetched straight from RCSB for the ensemble views, plus whatever list a preset brings
-// (presets/types.ts `entries`). Everything else is resolved live from the catalogue
-// (lib/dpdb/); both paths produce the same EntryManifest (lib/dpdb/types.ts) via
-// lib/dpdb/resolve.ts.
+// Example entries: deposited NMR ensembles fetched straight from RCSB for the ensemble views,
+// plus whatever list a preset brings (presets/types.ts `entries`). A row either names its
+// files itself or points at a catalogue entry (`dpdb`); everything not listed is resolved
+// from the catalogue (lib/dpdb/). Both paths produce the same EntryManifest
+// (lib/dpdb/types.ts) via lib/dpdb/resolve.ts.
 
 export interface EntrySource {
   url: string;
@@ -20,6 +20,9 @@ export interface EntryDef {
   group: string;
   /** one sentence on what the example shows, for the dropdown's description line */
   blurb?: string;
+  /** a catalogue entry listed as an example: its dpdb id. The entry is then resolved through
+   * the catalogue like any typed dpdb id, and the three file fields below are not read. */
+  dpdb?: string;
   /** model A: qFit multiconformer CIF */
   qfit?: EntrySource;
   /** model B, or the ONLY model (an NMR/ensemble mmCIF) when qfit is absent */

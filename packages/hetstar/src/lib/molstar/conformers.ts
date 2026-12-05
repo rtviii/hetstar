@@ -1,15 +1,11 @@
-import { EmptyLoci } from "molstar/lib/mol-model/loci";
-import type { Structure } from "molstar/lib/mol-model/structure";
+import { isEmptyLoci, Loci } from "molstar/lib/mol-model/loci";
+import { type Structure, StructureElement } from "molstar/lib/mol-model/structure";
 import type { PluginContext } from "molstar/lib/mol-plugin/context";
 import type { StructureComponentRef } from "molstar/lib/mol-plugin-state/manager/structure/hierarchy-state";
-import {
-  clearStructureOverpaint,
-  setStructureOverpaint,
-} from "molstar/lib/mol-plugin-state/helpers/structure-overpaint";
-import {
-  clearStructureTransparency,
-  setStructureTransparency,
-} from "molstar/lib/mol-plugin-state/helpers/structure-transparency";
+import { StateTransforms } from "molstar/lib/mol-plugin-state/transforms";
+import { StateSelection } from "molstar/lib/mol-state";
+import { Overpaint } from "molstar/lib/mol-theme/overpaint";
+import { Transparency } from "molstar/lib/mol-theme/transparency";
 import { Color } from "molstar/lib/mol-util/color";
 import {
   residueKey,
@@ -17,7 +13,7 @@ import {
   type AltlocSummary,
 } from "@dynamic-pdb/hetkit/model";
 import { ALT_FALLBACK_COLOR, AltColors } from "./altloc-theme";
-import { type AltGroupSelector, buildAltGroupExpression, executeQuery } from "./queries";
+import { type AltGroupSelector, altSelectorsLoci, executeQuery } from "./queries";
 import { conformerFadeLayers, lociWhereConformerCount } from "./ghost-theme";
 
 // The collapse engine for the viewer. One ball-and-stick representation covers
@@ -109,6 +105,17 @@ export interface ConformerStyleState {
    * residue it covers; residues with altlocs it does not cover fall back to the per-residue
    * collapse; globalAlt is ignored */
   override?: ConformerOverride;
+  /** what the reader painted or hid by hand on residue sets (the selection menu): applied to
+   * every component, the polymer trace included, under the letter colours */
+  paint?: PaintLayers;
+}
+
+/** hand-made layers over residue sets, as MolScript expressions */
+export interface PaintLayers {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  hidden: any | null;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  overpaints: readonly { color: number; expression: any }[];
 }
 
 export interface ConformerOverride {
@@ -127,8 +134,9 @@ function isPolymerComponent(c: StructureComponentRef): boolean {
   return !!c.cell.transform.tags?.some((t) => t.endsWith("polymer"));
 }
 
-// the selection-bonds overlay component (interactions representation): never a target
-// for the collapse/accent layers or the rep-style pass
+// the bond overlay's components (the partner residues as sticks, the partner waters): never
+// a target for the rep-style pass, and their layers are their owner's (the bonds effect),
+// not the collapse engine's
 export function isBondsComponent(c: StructureComponentRef): boolean {
   return !!c.cell.transform.tags?.includes("lab-bonds");
 }
@@ -159,11 +167,25 @@ export function isSideChainsComponent(c: StructureComponentRef): boolean {
   return !!c.cell.transform.tags?.includes(SIDE_CHAINS_TAG);
 }
 
-// a locus (lib/molstar/loci.ts): a selection set apart as a component of its own. Exempt
-// from the rep-style pass, the chemistry rebuild and the collapse/accent layers alike: it
-// shows every conformer of its atoms whatever the structure underneath is showing.
+// a locus (lib/molstar/loci.ts): a selection set apart as a component of its own, drawn as
+// sticks in the look of its model. Exempt from the rep-style pass and the chemistry rebuild;
+// it takes the collapse/accent layers, so it shows the conformers its model shows.
 export function isLocusComponent(c: StructureComponentRef): boolean {
   return !!c.cell.transform.tags?.includes("lab-locus");
+}
+
+// the mask shell of a locus: a component of its own, so that no layer ever reaches it (the
+// mask is around every conformer, shown or not)
+export const LOCUS_MASK_TAG = "lab-locusmask";
+export function isLocusMaskComponent(c: StructureComponentRef): boolean {
+  return !!c.cell.transform.tags?.includes(LOCUS_MASK_TAG);
+}
+
+// the one component a replica draws while it is on a locus instead of on its whole model
+// (lib/molstar/replica.ts); styled and layered by the replica itself
+export const FOCUS_TAG = "lab-focus";
+export function isFocusComponent(c: StructureComponentRef): boolean {
+  return !!c.cell.transform.tags?.includes(FOCUS_TAG);
 }
 
 /** any app-managed overlay component whose lifecycle its own effect owns */
@@ -173,7 +195,9 @@ export function isOverlayComponent(c: StructureComponentRef): boolean {
     isSelRepComponent(c) ||
     isModuleSticksComponent(c) ||
     isSideChainsComponent(c) ||
-    isLocusComponent(c)
+    isLocusComponent(c) ||
+    isLocusMaskComponent(c) ||
+    isFocusComponent(c)
   );
 }
 
@@ -225,12 +249,107 @@ export function hiddenConformerSelectors(plan: ConformerPlan, state: ConformerSt
   return hidden;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function lociGetter(expr: any) {
-  return async (root: Structure) => executeQuery(expr, root) ?? EmptyLoci;
+// --- per-loci layers (transparency, overpaint) of a structure's representations ---
+// Mol*'s helpers (structure-transparency / structure-overpaint) commit once per call and
+// only ever add a layer, so a restyle through them was a clear of each kind followed by one
+// commit per layer: five and more passes over the tree, every one of them redrawing, with
+// the cleared state on screen in between. Here the layers a representation is to END UP
+// with are worked out first and written in one commit: a layer node is updated in place,
+// made where there was none, removed where nothing is left, and left alone (Mol* compares
+// the loci) where nothing changed. The nodes carry Mol*'s own tags, so its helpers and its
+// UI still see them as theirs.
+
+const TRANSPARENCY_TAG = "transparency-controls";
+const OVERPAINT_TAG = "overpaint-controls";
+
+export interface StructureLayers {
+  /** later layers shadow earlier ones on the atoms they share */
+  transparency: { loci: StructureElement.Loci | null; value: number }[];
+  overpaint: { loci: StructureElement.Loci | null; color: Color }[];
 }
 
-/** Clear-and-reapply of every collapse/accent layer on the primary structure. Idempotent. */
+export const NO_LAYERS: StructureLayers = { transparency: [], overpaint: [] };
+
+const present = <T extends { loci: StructureElement.Loci | null }>(
+  layer: T,
+): layer is T & { loci: StructureElement.Loci } => !!layer.loci && !isEmptyLoci(layer.loci) && !Loci.isEmpty(layer.loci);
+
+/**
+ * Bring the layers of every representation of `comps` in line with what `layersOf` asks for
+ * (its loci are on the ROOT structure it is handed; NO_LAYERS clears a component). One commit.
+ */
+export async function setStructureLayers(
+  ctx: PluginContext,
+  comps: readonly StructureComponentRef[],
+  layersOf: (component: StructureComponentRef, root: Structure) => StructureLayers,
+): Promise<void> {
+  const state = ctx.state.data;
+  const update = state.build();
+  let dirty = false;
+  for (const component of comps) {
+    for (const representation of component.representations) {
+      const cell = representation.cell;
+      const structure = cell.obj?.data.sourceData as Structure | undefined;
+      if (!structure) continue;
+      const wanted = layersOf(component, structure.root);
+
+      const transparencyCell = state.select(
+        StateSelection.Generators.ofTransformer(
+          StateTransforms.Representation.TransparencyStructureRepresentation3DFromBundle,
+          cell.transform.ref,
+        ).withTag(TRANSPARENCY_TAG),
+      )[0];
+      const transparencyLayers = wanted.transparency.filter(present);
+      const transparency = transparencyLayers.length
+        ? Transparency.filter(Transparency.merge({ kind: "element-loci", layers: transparencyLayers }), structure)
+        : null;
+      if (transparency && transparency.layers.length) {
+        const params = Transparency.toBundle(transparency as Transparency<StructureElement.Loci>);
+        if (transparencyCell) update.to(transparencyCell.transform.ref).update(params);
+        else {
+          update
+            .to(cell.transform.ref)
+            .apply(StateTransforms.Representation.TransparencyStructureRepresentation3DFromBundle, params, {
+              tags: TRANSPARENCY_TAG,
+            });
+        }
+        dirty = true;
+      } else if (transparencyCell) {
+        update.delete(transparencyCell.transform.ref);
+        dirty = true;
+      }
+
+      const overpaintCell = state.select(
+        StateSelection.Generators.ofTransformer(
+          StateTransforms.Representation.OverpaintStructureRepresentation3DFromBundle,
+          cell.transform.ref,
+        ).withTag(OVERPAINT_TAG),
+      )[0];
+      const overpaintLayers = wanted.overpaint.filter(present).map((layer) => ({ ...layer, clear: false }));
+      const overpaint = overpaintLayers.length
+        ? Overpaint.filter(Overpaint.merge({ kind: "element-loci", layers: overpaintLayers }), structure)
+        : null;
+      if (overpaint && overpaint.layers.length) {
+        const params = Overpaint.toBundle(overpaint as Overpaint<StructureElement.Loci>);
+        if (overpaintCell) update.to(overpaintCell.transform.ref).update(params);
+        else {
+          update
+            .to(cell.transform.ref)
+            .apply(StateTransforms.Representation.OverpaintStructureRepresentation3DFromBundle, params, {
+              tags: OVERPAINT_TAG,
+            });
+        }
+        dirty = true;
+      } else if (overpaintCell) {
+        update.delete(overpaintCell.transform.ref);
+        dirty = true;
+      }
+    }
+  }
+  if (dirty) await update.commit({ doNotUpdateCurrent: true });
+}
+
+/** The collapse/accent layers of the primary structure, brought to `state` in one commit. Idempotent. */
 export async function applyConformerStyling(
   ctx: PluginContext,
   structureRef: string,
@@ -240,27 +359,14 @@ export async function applyConformerStyling(
   const comps = componentsForStructure(ctx, structureRef);
   if (!comps.length) return;
 
-  // clear on ALL comps (layers may linger from a previous polymer rep type), apply on
-  // the filtered set
-  await clearStructureTransparency(ctx, comps);
-  await clearStructureOverpaint(ctx, comps);
-  const baseComps = comps.filter((c) => !isBondsComponent(c) && !isLocusComponent(c));
-  if (state.polymerAsTrace && state.polymerFade) {
-    const polymerComps = baseComps.filter(isPolymerComponent);
-    for (const { test, value } of conformerFadeLayers()) {
-      await setStructureTransparency(ctx, polymerComps, value, async (root) => lociWhereConformerCount(root, test));
-    }
-  }
-  const layerComps = state.polymerAsTrace ? baseComps.filter((c) => !isPolymerComponent(c)) : baseComps;
-  if (!layerComps.length) return;
+  // every comp this engine layers; the bond overlay, a locus mask and a replica's focus keep
+  // layers of their own and are not touched here
+  const baseComps = comps.filter((c) => !isBondsComponent(c) && !isLocusMaskComponent(c) && !isFocusComponent(c));
+  if (!baseComps.length) return;
 
   // non-kept letters of every collapsed altloc residue; a global state overrides the
   // per-residue top-occupancy choice wherever the residue actually has that letter
   const hiddenSelectors = hiddenConformerSelectors(plan, state);
-
-  if (hiddenSelectors.length) {
-    await setStructureTransparency(ctx, layerComps, 1, lociGetter(buildAltGroupExpression(hiddenSelectors)));
-  }
 
   // letter colors on expanded residues, one overpaint layer per letter
   const byLetter = new Map<string, AltGroupSelector[]>();
@@ -293,12 +399,87 @@ export async function applyConformerStyling(
     }
     byLetter.set(letter, list);
   }
-  for (const [letter, selectors] of byLetter) {
-    await setStructureOverpaint(
-      ctx,
-      layerComps,
-      Color(AltColors[letter] ?? ALT_FALLBACK_COLOR),
-      lociGetter(buildAltGroupExpression(selectors)),
-    );
+
+  // the loci are the same for every component of a structure: worked out once per root
+  const perRoot = new Map<Structure, { collapse: StructureLayers; trace: StructureLayers }>();
+  const layersOn = (root: Structure) => {
+    let layers = perRoot.get(root);
+    if (!layers) {
+      // the reader's own paint and hiding (the selection menu): on every component, the trace
+      // included, under the letter colours. MolScript scans, but only while a paint exists.
+      const paintHidden = state.paint?.hidden ? [{ loci: executeQuery(state.paint.hidden, root), value: 1 }] : [];
+      const paintOver = (state.paint?.overpaints ?? []).map((layer) => ({
+        loci: executeQuery(layer.expression, root),
+        color: Color(layer.color),
+      }));
+      layers = {
+        collapse: {
+          transparency: [...paintHidden, { loci: altSelectorsLoci(root, hiddenSelectors), value: 1 }],
+          overpaint: [
+            ...paintOver,
+            ...[...byLetter].map(([letter, selectors]) => ({
+              loci: altSelectorsLoci(root, selectors),
+              color: Color(AltColors[letter] ?? ALT_FALLBACK_COLOR),
+            })),
+          ],
+        },
+        // a trace takes the per-count fade of the card look and the paint, never the collapse
+        // (see polymerAsTrace)
+        trace: {
+          transparency: [
+            ...(state.polymerFade
+              ? conformerFadeLayers().map(({ test, value }) => ({ loci: lociWhereConformerCount(root, test), value }))
+              : []),
+            ...paintHidden,
+          ],
+          overpaint: paintOver,
+        },
+      };
+      perRoot.set(root, layers);
+    }
+    return layers;
+  };
+
+  await setStructureLayers(ctx, baseComps, (component, root) =>
+    state.polymerAsTrace && isPolymerComponent(component) ? layersOn(root).trace : layersOn(root).collapse,
+  );
+}
+
+/**
+ * The layers of a component that shows conformers by letter whatever its model does (the
+ * bond overlay's partner sticks, a replica on a locus): `hidden` taken out and every letter
+ * of the residues in `letterKeys` painted in its colour, in one commit.
+ */
+export async function applyLetterLayers(
+  ctx: PluginContext,
+  comps: StructureComponentRef[],
+  plan: ConformerPlan,
+  opts: { hidden: AltGroupSelector[]; letterKeys: Iterable<string> },
+): Promise<void> {
+  if (!comps.length) return;
+  const byLetter = new Map<string, AltGroupSelector[]>();
+  for (const key of opts.letterKeys) {
+    const res = plan.byKey.get(key);
+    if (!res) continue;
+    for (const letter of res.altIds) {
+      const list = byLetter.get(letter) ?? [];
+      list.push({ chain: res.ref.chain, seqStart: res.ref.seq, seqEnd: res.ref.seq, altId: letter, atomId: null });
+      byLetter.set(letter, list);
+    }
   }
+  const perRoot = new Map<Structure, StructureLayers>();
+  await setStructureLayers(ctx, comps, (_component, root) => {
+    let layers = perRoot.get(root);
+    if (!layers) {
+      layers = {
+        transparency: [{ loci: altSelectorsLoci(root, opts.hidden), value: 1 }],
+        overpaint: [...byLetter].map(([letter, selectors]) => ({
+          loci: altSelectorsLoci(root, selectors),
+          color: Color(AltColors[letter] ?? ALT_FALLBACK_COLOR),
+        })),
+      };
+      perRoot.set(root, layers);
+    }
+    return layers;
+  });
 }

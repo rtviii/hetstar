@@ -4,3 +4,41 @@ body {
   background: #ffffff;
   font-family: var(--font-plex-sans), system-ui, -apple-system, sans-serif;
 }
+
+/* The dev app's strip above the viewer (DevBar.tsx), in the viewer's label voice. Pages size
+   themselves with --devbar-height so the viewer keeps exactly the rest of the window. */
+:root {
+  --devbar-height: 24px;
+}
+.devbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: var(--devbar-height);
+  box-sizing: border-box;
+  padding: 0 10px;
+  border-bottom: 1px solid #e6e7f0;
+  background: #f6f4fd;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.devbar-name {
+  color: #1a1e2a;
+  font-weight: 600;
+}
+.devbar a {
+  color: #5f616b;
+  text-decoration: none;
+}
+.devbar a:hover {
+  color: #663be4;
+}
+.devbar a[aria-current="page"] {
+  color: #5730c7;
+  box-shadow: inset 0 -2px 0 #663be4;
+  line-height: var(--devbar-height);
+}

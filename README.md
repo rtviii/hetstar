@@ -18,12 +18,18 @@ would need from that API.
   it was left on. A multi-model ensemble loads with a member stepper on its card and
   per-residue RMSF.
 - The Models Switchboard: a panel at the right edge of the viewer, resizable by its left edge,
-  with one card per model of the entry stacked in it. A card says what the model is (kind,
-  software, R-work and R-free, altlocs or members, distance from the main model as filed) and
-  carries switches for main view, drawn in the main view, its replica (the model alone in a
-  small canvas turned like the main view), its style, and reference. The facts and switches
-  are the card's left half and the replica its right half, so that more models fit in the
-  panel's height. The main view's model is the card ruled in the accent colour.
+  with one card per model of the entry, as many abreast as its width holds. A card is a header
+  naming the model (hovering it shows what the model is: kind, software, altlocs or members,
+  distance from the main model as filed, file, catalogue metrics), its replica, and under the
+  replica a thin strip of switches: main view, drawn in the main view, replica, style,
+  reference. The main view's model is the card ruled in the accent colour. The board is on
+  whole models by default: a replica is the model alone in a small canvas turned like the
+  main view. It can be put on a locus instead (from the bar under its title, the loci stack
+  or the selection menu): every replica then draws just that locus of its model, framed on
+  it and in its model's look, with every conformer shown (by letter colour under the
+  conformer look), and the strip carries the locus's RSCC and the mean over the locus of the
+  metric the model is coloured by. Style and metrics are chosen per model exactly as on
+  whole models.
 - Experimental density computed in the browser. The deposited structure factors (sf-cif) are
   FFT'd by Mol* into 2Fo-Fc and Fo-Fc maps, then carved around the model. Sigma, opacity and
   clip controls are available. Density loads in the background and is off until toggled.
@@ -46,19 +52,62 @@ would need from that API.
 - A sequence lane viewer under the canvas: one chain at a time, secondary structure, PDBe
   domain and modification annotations, ligand contacts, and metric plots, all linked to the 3D
   selection.
-- Selection tools: multi-range and atom-level selection, representation actions, conformer
-  distances (Mol* measurements), hydrogen bond and contact dashes, and loci: selections set
-  apart as components of their own, each with a row in the loci stack, a visibility switch, its
-  mask drawn in 3D and an RSCC per loaded model.
+- Selection tools, on the right-click menu, in rows: select (add the neighbours within a
+  distance, the bond partners, the whole chain, the whole helix or strand), view (focus,
+  isolate), conformers (expand, letters on and off, distances between copies), bonds, draw
+  as (atoms or sticks over the model's representation), colour (a colour, by element, by a
+  metric of the main model; hide; back to the model's look), clip, and loci.
+- Bonds in 3D: hydrogen bonds and contacts as dashes with both partners of each drawn,
+  residues as sticks in the model's look and waters as small spheres. A conformer that shows
+  is drawn in its letter colour, and each half of a dash takes the colour of the end it
+  starts from, so a dash always matches what it joins.
+- Loci: selections set apart as components of their own, drawn as sticks in the look of the
+  model they lie on (its colours, its conformers, its metric). Each has a row in the loci
+  stack, a visibility switch, its mask drawn in 3D and an RSCC per loaded model; the selection
+  can be added to a locus or taken out of it, and the Models Switchboard can be put on one.
 
 ## Running it
 
 ```bash
 npm install
-npm run dev        # compiles the viewer CSS, watches it, and serves the app at localhost:3000 (opens 7APT)
+npm run dev        # compiles the viewer CSS, watches it, and serves the app at localhost:3000 (opens 7BCX from the repository)
 npm test           # hetkit test suite (real qFit fixtures)
 npm run typecheck  # app + both packages
 ```
+
+The dev app has three viewer pages and the docs. `/` is the viewer as the website mounts it; `?entry=<id>` picks
+the entry. `/switchboard` is the Models Switchboard on one catalogue deposition. `/hetcif` is
+the hetcif preset on the example files in `app/public/hetcif/`.
+
+Two catalogue entries with all four kinds of model (deposited, re-refined, qFit, ensemble)
+are recorded into the repository, so the app opens with no network: 7BCX (`dpdb_pmlupz47`),
+the default of `/`, and 4N0X (`dpdb_llq1s674`), the default of `/switchboard`. For each,
+`app/src/bundled/<dpdb id>.json` holds the catalogue's answers and `app/public/bundled/<PDB>/`
+the model files and the structure factors (47 MB for the two). The catalogue proxy of the dev
+app (`/api/dpdb`) answers for them from the record; the viewer goes through its usual
+catalogue path and knows nothing of it. To record another entry, or these again:
+
+```bash
+node app/scripts/bundle-entry.mjs dpdb_pmlupz47 dpdb_llq1s674
+```
+
+then import the new record in `app/src/lib/bundled.ts` and list it in
+`app/src/lib/local-entries.ts`. That file is the example list of the dev app: the bundled
+entries, a few fetched live from dynamicpdb.com (7APT, 5GQJ), and 7A1X and 9JD2 as a qFit file
+from `app/public/qfit/` against the deposited model and structure factors from RCSB.
+
+For every entry not in the repository the proxy goes to `https://dynamicpdb.com/api/v1`
+unless `DPDB_API_UPSTREAM` in `app/.env.local` says otherwise, e.g.
+`DPDB_API_UPSTREAM=http://localhost:8080/v1` for the stand-in of the dynamic-pdb repository
+(`node tools/local-catalogue/serve.mjs` there). With that set and the stand-in not running,
+the live examples answer 502; the bundled ones still open.
+
+`/docs` is the documentation of the fit-to-data metrics (RSCC, Q-score, R-work and R-free,
+difference density): for each, the theory, how it is computed here, its weak points and what
+it means for each kind of model, with a formal page and the open decisions. The pages are
+`app/src/app/docs`; their figures are Mol* boxes on a toy crystal (`app/src/docs/toy`,
+`app/src/docs/figures`) whose numbers are computed in the browser by hetkit's own functions.
+The single page of notes they replaced is kept at `/docs/metrics-2026-11-20.html`.
 
 Layout:
 
@@ -132,6 +181,14 @@ import "@dynamic-pdb/hetstar/styles.css";
   `next/dynamic(..., { ssr: false })`.
 - It ships raw TypeScript (like hetkit), so a Next host needs both packages in
   `transpilePackages`.
+- It starts one web worker per entry, for the work that takes seconds: the maps (reading the
+  structure factors, the Fourier transform, the carve around the model) and the scores that
+  are computed on request (RSCC, Q-score, the RSCC of a locus). The worker is created as
+  `new Worker(new URL("./compute.worker.ts", import.meta.url))`, which webpack 5 (so Next)
+  and Vite build into a chunk of its own with no configuration. Where the host's bundler
+  does not, or a content security policy forbids workers, the viewer says so once in the
+  console and does the same work on the main thread: slower to answer, same results. A
+  policy that allows it needs `worker-src 'self'`.
 - Peer dependencies are `molstar ^5.11`, `react ^18` and `react-dom ^18`.
 - The stylesheet is compiled from Tailwind at build time (`npm run css` in the package), so
   the host needs no Tailwind.

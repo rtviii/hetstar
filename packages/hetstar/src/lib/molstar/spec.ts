@@ -1,8 +1,21 @@
 import type { FC } from "react";
 import { DefaultPluginUISpec, type PluginUISpec } from "molstar/lib/mol-plugin-ui/spec";
 import { DefaultPluginSpec, PluginSpec } from "molstar/lib/mol-plugin/spec";
-import { PluginConfig } from "molstar/lib/mol-plugin/config";
+import { PluginConfig, type PluginConfigItem } from "molstar/lib/mol-plugin/config";
 import { PluginBehaviors } from "molstar/lib/mol-plugin/behavior";
+
+// The WebGL canvas of every plugin here, without two defaults that cost on each frame and
+// show nothing in this viewer. Both views always draw through Mol*'s postprocessing (the
+// outline is never off) and its SMAA pass, so the scene reaches the canvas as one
+// full-screen quad: multisampling the canvas itself antialiases nothing, and is a resolve
+// of the whole canvas per frame. And nothing reads the canvas back (Mol*'s own image
+// export renders to a target of its own), so the browser need not keep a copy of each
+// frame after showing it. At retina size on the main canvas, and once more per replica,
+// both were paid on every frame drawn.
+const LEAN_CANVAS: [PluginConfigItem, unknown][] = [
+  [PluginConfig.General.DisableAntialiasing, true],
+  [PluginConfig.General.DisablePreserveDrawingBuffer, true],
+];
 
 // A component that renders nothing, used to strip Mol*'s viewport button strip
 // (reset / expand / settings / screenshot / illumination) off the canvas entirely.
@@ -40,7 +53,7 @@ export const labViewerSpec: PluginUISpec = {
     PluginSpec.Behavior(PluginBehaviors.CustomProps.StructureInfo),
     PluginSpec.Behavior(PluginBehaviors.CustomProps.Interactions, { autoAttach: false, showTooltip: false }),
   ],
-  config: [[PluginConfig.Viewport.ShowAnimation, false]],
+  config: [[PluginConfig.Viewport.ShowAnimation, false], ...LEAN_CANVAS],
   components: {
     controls: { top: "none", bottom: "none", left: "none", right: "none" },
     viewport: { controls: NoViewportControls },
@@ -54,6 +67,7 @@ export const labViewerSpec: PluginUISpec = {
 // representation rebuilds. No camera behaviors: the pose group owns the box camera.
 export const replicaSpec: PluginSpec = {
   ...DefaultPluginSpec(),
+  config: [...LEAN_CANVAS],
   behaviors: [
     PluginSpec.Behavior(PluginBehaviors.Representation.HighlightLoci),
     PluginSpec.Behavior(PluginBehaviors.Representation.SelectLoci),

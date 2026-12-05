@@ -1,12 +1,7 @@
-import {
-  realSpaceCorrelationOfSelection,
-  type AtomSelector,
-  type MapSampler,
-  type Track,
-} from "@dynamic-pdb/hetkit/metrics";
-import { isHeavy, residueKey, type AtomTable } from "@dynamic-pdb/hetkit/model";
-import type { MetricPoint } from "../molstar/density";
-import { EMPTY_SELECTION, formatRanges, normalizeSelection, rangesContain, selectionToRanges, type LabSelection } from "./selection";
+import { EMPTY_SELECTION, formatRanges, normalizeSelection, selectionToRanges, type LabSelection } from "./selection";
+
+// what a locus is scored from and as: locus-score.ts, which the compute worker runs
+export { locusSelector, type LocusModel, type LocusScore } from "./locus-score";
 
 // A locus: a selection the user set apart. It has a component of its own in the 3D view
 // (sticks in its colour over the structure, which stays as it is), a row in the loci stack,
@@ -102,78 +97,4 @@ export function saveLoci(entryId: string, items: readonly Locus[]): void {
   } catch {
     // storage unavailable (private mode, quota): loci stay session-only
   }
-}
-
-/** the locus as hetkit selects atoms: whole residues of its ranges, named atoms elsewhere */
-export function locusSelector(selection: LabSelection): AtomSelector {
-  const atomsOfResidue = new Map<string, Set<string>>();
-  for (const atom of selection.atoms) {
-    const key = `${atom.chain}|${atom.seq}`;
-    const names = atomsOfResidue.get(key) ?? new Set<string>();
-    names.add(atom.atom);
-    atomsOfResidue.set(key, names);
-  }
-  return (residue) => {
-    if (rangesContain(selection.ranges, residue.ref.chain, residue.ref.seq)) return true;
-    return atomsOfResidue.get(`${residue.ref.chain}|${residue.ref.seq}`) ?? false;
-  };
-}
-
-/** a model as the frames it is scored from: one table, or one per ensemble member */
-export interface LocusModel {
-  modelId: string;
-  name: string;
-  states: readonly AtomTable[];
-}
-
-export interface LocusScore {
-  /** one row per model scored, the main view's model first */
-  models: { modelId: string; name: string; value: number; points: number }[];
-  /** the locus's residues in the main view's model, each over the shared mask of its selected atoms */
-  residues: Track;
-  /** the selected atoms of every scored model, each carrying its residue's value in the
-   * main view's model: splatted at the mask radius they paint exactly the shared mask */
-  paintPoints: MetricPoint[];
-}
-
-/** RSCC of a locus in several models, all over the union of their masks of the locus.
- * `models[0]` is the main view's model. */
-export function scoreLocus(
-  locus: Locus,
-  models: readonly LocusModel[],
-  sample: MapSampler,
-  resolution: number,
-): LocusScore {
-  const select = locusSelector(locus.selection);
-  const result = realSpaceCorrelationOfSelection(
-    models.map((model) => model.states),
-    sample,
-    { resolution, select, mask: "union" },
-  );
-  const residues = result.residues[0];
-  const valueOf = new Map<string, number>();
-  residues.keys.forEach((ref, i) => {
-    if (!Number.isNaN(residues.values[i])) valueOf.set(residueKey(ref), residues.values[i]);
-  });
-  const paintPoints: MetricPoint[] = [];
-  for (const model of models) {
-    for (const table of model.states) {
-      for (const residue of table.residues) {
-        const value = valueOf.get(residueKey(residue.ref));
-        if (value === undefined) continue;
-        const selected = select(residue);
-        if (selected === false) continue;
-        for (const row of residue.rows) {
-          if (!isHeavy(table, row) || !(table.occupancy[row] > 0)) continue;
-          if (selected !== true && !selected.has(table.atomName[row])) continue;
-          paintPoints.push({ x: table.x[row], y: table.y[row], z: table.z[row], value });
-        }
-      }
-    }
-  }
-  return {
-    models: models.map((model, m) => ({ modelId: model.modelId, name: model.name, ...result.pooled[m] })),
-    residues,
-    paintPoints,
-  };
 }

@@ -1,0 +1,4014 @@
+{
+ "about": "Dynamic PDB dpdb_llq1s674 (PDB 4N0X) as https://dynamicpdb.com/api/v1 answered on 2026-11-30; written by app/scripts/bundle-entry.mjs, not by hand",
+ "pdb": "4N0X",
+ "responses": {
+  "entries/dpdb_llq1s674": {
+   "data": {
+    "attributes": {
+     "cofactors": [
+      "ZN"
+     ],
+     "created_at": "2026-10-02T05:51:10.003936Z",
+     "crystallography": {
+      "crystals": [
+       {
+        "diffractions": [
+         {
+          "id": "1",
+          "temperature_kelvin": 293
+         }
+        ],
+        "growth": {
+         "ph": 8.5,
+         "temperature_kelvin": 293
+        },
+        "id": "1"
+       }
+      ]
+     },
+     "depositor_polymer_entities": [],
+     "external_refs": {
+      "pdb": "4N0X"
+     },
+     "field_sources": null,
+     "ligands": [
+      "EVJ"
+     ],
+     "method": "X-ray crystallography",
+     "polymer_entities": [
+      {
+       "created_at": "2026-10-02T05:51:10.003936Z",
+       "description": "Carbonic anhydrase 2",
+       "id": "140f6276-b8dd-4233-b51d-25fd57493004",
+       "label_entity_id": "1",
+       "mutations": [],
+       "source_organisms": [
+        {
+         "ncbi_taxonomy_id": 9606,
+         "scientific_name": "Homo sapiens"
+        }
+       ],
+       "uniprot_mappings": [
+        {
+         "accession": "P00918",
+         "source": "sifts",
+         "unp_release": "2026_03"
+        }
+       ]
+      }
+     ],
+     "published_at": "2026-10-02T05:51:10.006047Z",
+     "resolution": 1.63,
+     "revision_number": 4,
+     "space_group": "P 1 21 1",
+     "thumbnail_image_url": "https://files.dynamicpdb.com/5f122003-448e-48bc-85dc-e15670caaa93/artifacts/cd1d3c4a-12f3-4b42-96ca-67fc53198d6c/4n0x_assembly-1.jpeg",
+     "title": "Room temperature crystal structure of human carbonic anhydrase II in complex with thiophene-2-sulfonamide",
+     "updated_at": "2026-10-02T05:51:10.006047Z"
+    },
+    "id": "dpdb_llq1s674",
+    "relationships": {
+     "created_by": {
+      "data": {
+       "id": "00000000-0000-0000-0000-000000000001",
+       "type": "users"
+      }
+     },
+     "protein_sequences": {
+      "data": [
+       {
+        "id": "0457fac6-188f-4a1b-8358-fe84b49f2264",
+        "type": "protein_sequences"
+       }
+      ]
+     }
+    },
+    "type": "entries"
+   },
+   "included": [
+    {
+     "attributes": {
+      "created_at": "2026-08-10T19:38:56.062675Z",
+      "header": "4N0X_1|Chain A[auth B]|Carbonic anhydrase 2|Homo sapiens (9606)",
+      "record_index": 0,
+      "sequence": "MSHHWGYGKHNGPEHWHKDFPIAKGERQSPVDIDTHTAKYDPSLKPLSVSYDQATSLRILNNGHAFNVEFDDSQDKAVLKGGPLDGTYRLIQFHFHWGSLDGQGSEHTVDKKKYAAELHLVHWNTKYGDFGKAVQQPDGLAVLGIFLKVGSAKPGLQKVVDVLDSIKTKGKSADFTNFDPRGLLPESLDYWTYPGSLTTPPLLECVTWIVLKEPISVSSEQVLKFRKLNFNGEGEPEELMVDNWRPAQPLKNRQIKASFK"
+     },
+     "id": "0457fac6-188f-4a1b-8358-fe84b49f2264",
+     "relationships": {
+      "source_artifact": {
+       "data": {
+        "id": "7823c6ea-31e6-4921-8901-f81cf1062815",
+        "type": "artifacts"
+       }
+      }
+     },
+     "type": "protein_sequences"
+    }
+   ]
+  },
+  "entries/dpdb_llq1s674/models": {
+   "data": [
+    {
+     "attributes": {
+      "created_at": "2026-08-10T19:39:04.321639Z",
+      "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+      "entry_id": "dpdb_llq1s674",
+      "id": "dpdb_llq1s674_m_002",
+      "idempotency_key": null,
+      "metadata": {
+       "altloc_fraction": 0.007751937984496124,
+       "atom_count": 2373,
+       "authors": null,
+       "cofactors": null,
+       "ligands": [
+        "EVJ",
+        "ZN"
+       ],
+       "model_type": "Multiconformer",
+       "modeled_residues": 258,
+       "purpose": "Refinement",
+       "unique_protein_chains": 1
+      },
+      "metrics": [
+       {
+        "created_at": "2026-08-10T19:39:04.321639Z",
+        "id": "8b3362be-3908-45f9-b56f-9f04cd3c6c7d",
+        "key": "r_free",
+        "run_id": null,
+        "software_name": null,
+        "software_version": null,
+        "value": 0.1761
+       },
+       {
+        "created_at": "2026-08-10T19:39:04.321639Z",
+        "id": "9b55b1a0-d325-425c-b45f-bb4fedb1e62f",
+        "key": "r_work",
+        "run_id": null,
+        "software_name": null,
+        "software_version": null,
+        "value": 0.1397
+       },
+       {
+        "created_at": "2026-09-11T03:18:32.537164Z",
+        "id": "231542d8-62ad-4dad-8f42-3c03f0246049",
+        "key": "ramachandran_outliers",
+        "run_id": null,
+        "software_name": null,
+        "software_version": null,
+        "value": 0
+       },
+       {
+        "created_at": "2026-09-11T03:18:32.537164Z",
+        "id": "26f82931-b666-47b0-b663-bb5024c20ab5",
+        "key": "clashscore",
+        "run_id": null,
+        "software_name": null,
+        "software_version": null,
+        "value": 4.14
+       }
+      ],
+      "primary_artifact_id": "daac3ee3-a556-4cd6-80fb-93d375e6b4dd",
+      "published_at": "2026-08-10T19:39:04.321639Z",
+      "revision_number": 1,
+      "thumbnail_image_url": null,
+      "title": "Rerefined model",
+      "updated_at": "2026-09-11T03:18:32.537164Z"
+     },
+     "id": "dpdb_llq1s674_m_002",
+     "type": "models"
+    },
+    {
+     "attributes": {
+      "created_at": "2026-08-10T19:39:51.567939Z",
+      "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+      "entry_id": "dpdb_llq1s674",
+      "id": "dpdb_llq1s674_m_003",
+      "idempotency_key": null,
+      "metadata": {
+       "altloc_fraction": 0,
+       "atom_count": 144103,
+       "authors": null,
+       "cofactors": null,
+       "ligands": [
+        "EVJ",
+        "ZN"
+       ],
+       "model_type": "Ensemble",
+       "modeled_residues": 258,
+       "purpose": "Refinement",
+       "unique_protein_chains": 1
+      },
+      "metrics": [
+       {
+        "created_at": "2026-08-10T19:39:51.567939Z",
+        "id": "46a7b836-88c7-4846-9032-d6235b734bc7",
+        "key": "r_work",
+        "run_id": null,
+        "software_name": null,
+        "software_version": null,
+        "value": 0.1617
+       },
+       {
+        "created_at": "2026-08-10T19:39:51.567939Z",
+        "id": "c6edf9cb-3c2d-428e-9d80-028eda4b1000",
+        "key": "r_free",
+        "run_id": null,
+        "software_name": null,
+        "software_version": null,
+        "value": 0.2095
+       }
+      ],
+      "primary_artifact_id": "5feef780-3d73-4d5e-8634-5633a5d6e927",
+      "published_at": "2026-08-10T19:39:51.567939Z",
+      "revision_number": 1,
+      "thumbnail_image_url": null,
+      "title": "Ensemble refinement model",
+      "updated_at": "2026-09-11T03:18:36.084548Z"
+     },
+     "id": "dpdb_llq1s674_m_003",
+     "type": "models"
+    },
+    {
+     "attributes": {
+      "created_at": "2026-08-10T19:39:57.171573Z",
+      "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+      "entry_id": "dpdb_llq1s674",
+      "id": "dpdb_llq1s674_m_004",
+      "idempotency_key": null,
+      "metadata": {
+       "altloc_fraction": 0.9031007751937985,
+       "atom_count": 4558,
+       "authors": null,
+       "cofactors": null,
+       "ligands": [
+        "EVJ",
+        "ZN"
+       ],
+       "model_type": "Multiconformer",
+       "modeled_residues": 258,
+       "purpose": "Model Building",
+       "unique_protein_chains": 1
+      },
+      "metrics": [
+       {
+        "created_at": "2026-08-10T19:39:57.171573Z",
+        "id": "25f7b1a9-a016-47a4-aabc-d5682c9b3e89",
+        "key": "r_work",
+        "run_id": null,
+        "software_name": null,
+        "software_version": null,
+        "value": 0.119
+       },
+       {
+        "created_at": "2026-08-10T19:39:57.171573Z",
+        "id": "750079d6-5286-418a-a82f-d062825c43d3",
+        "key": "r_free",
+        "run_id": null,
+        "software_name": null,
+        "software_version": null,
+        "value": 0.1481
+       }
+      ],
+      "primary_artifact_id": "535a27ae-32bc-4935-a2fb-1bcc360c0d12",
+      "published_at": "2026-08-10T19:39:57.171573Z",
+      "revision_number": 1,
+      "thumbnail_image_url": null,
+      "title": "qFit model",
+      "updated_at": "2026-09-11T03:18:33.159426Z"
+     },
+     "id": "dpdb_llq1s674_m_004",
+     "type": "models"
+    },
+    {
+     "attributes": {
+      "created_at": "2026-09-23T06:04:09.82771Z",
+      "created_by": "00000000-0000-0000-0000-000000000001",
+      "entry_id": "dpdb_llq1s674",
+      "id": "dpdb_llq1s674_m_001",
+      "idempotency_key": null,
+      "metadata": {
+       "atom_count": 2292,
+       "authors": [
+        "Fisher, S.Z.",
+        "Williams, R.F."
+       ],
+       "cofactors": null,
+       "external_refs": {
+        "pdb": "4N0X"
+       },
+       "ligands": [
+        "EVJ",
+        "ZN"
+       ],
+       "model_type": "Deposited",
+       "modeled_residues": 258,
+       "purpose": "Reference",
+       "unique_protein_chains": 1,
+       "unmodeled_fraction": 0.007692307692307693
+      },
+      "metrics": [
+       {
+        "created_at": "2026-09-09T19:47:14.214369Z",
+        "id": "2fd95cf5-8106-4f3e-810a-331d7ffba397",
+        "key": "ramachandran_outliers",
+        "run_id": null,
+        "software_name": "wwPDB validation pipeline",
+        "software_version": null,
+        "value": 0
+       },
+       {
+        "created_at": "2026-09-09T19:47:14.214369Z",
+        "id": "49bad3d3-fda9-46cb-8058-a32f628a6e0b",
+        "key": "clashscore",
+        "run_id": null,
+        "software_name": "wwPDB validation pipeline",
+        "software_version": null,
+        "value": 1.96
+       },
+       {
+        "created_at": "2026-09-09T19:47:14.214369Z",
+        "id": "70faeb06-deb7-4e50-9dec-93aa0c597589",
+        "key": "r_free",
+        "run_id": null,
+        "software_name": "PHENIX",
+        "software_version": "(phenix.refine: 1.8.2_1309)",
+        "value": 0.1743
+       },
+       {
+        "created_at": "2026-09-09T19:47:14.214369Z",
+        "id": "ec2168d7-9f92-41f7-b72a-8c883fe1cba5",
+        "key": "r_work",
+        "run_id": null,
+        "software_name": "PHENIX",
+        "software_version": "(phenix.refine: 1.8.2_1309)",
+        "value": 0.1482
+       }
+      ],
+      "primary_artifact_id": "ea0c7636-0957-4815-86fb-7b3222b8bb73",
+      "published_at": "2026-09-23T06:04:09.828219Z",
+      "revision_number": 3,
+      "thumbnail_image_url": null,
+      "title": "Deposited model",
+      "updated_at": "2026-09-23T06:04:09.828219Z"
+     },
+     "id": "dpdb_llq1s674_m_001",
+     "type": "models"
+    }
+   ]
+  },
+  "entries/dpdb_llq1s674/models/dpdb_llq1s674_m_002": {
+   "data": {
+    "attributes": {
+     "created_at": "2026-08-10T19:39:04.321639Z",
+     "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+     "entry_id": "dpdb_llq1s674",
+     "field_sources": null,
+     "flagged_for_review": false,
+     "id": "dpdb_llq1s674_m_002",
+     "idempotency_key": null,
+     "metadata": {
+      "altloc_fraction": 0.007751937984496124,
+      "atom_count": 2373,
+      "authors": null,
+      "cofactors": null,
+      "ligands": [
+       "EVJ",
+       "ZN"
+      ],
+      "model_type": "Multiconformer",
+      "modeled_residues": 258,
+      "purpose": "Refinement",
+      "unique_protein_chains": 1
+     },
+     "metrics": [
+      {
+       "created_at": "2026-08-10T19:39:04.321639Z",
+       "id": "8b3362be-3908-45f9-b56f-9f04cd3c6c7d",
+       "key": "r_free",
+       "run_id": null,
+       "software_name": null,
+       "software_version": null,
+       "value": 0.1761
+      },
+      {
+       "created_at": "2026-08-10T19:39:04.321639Z",
+       "id": "9b55b1a0-d325-425c-b45f-bb4fedb1e62f",
+       "key": "r_work",
+       "run_id": null,
+       "software_name": null,
+       "software_version": null,
+       "value": 0.1397
+      },
+      {
+       "created_at": "2026-09-11T03:18:32.537164Z",
+       "id": "231542d8-62ad-4dad-8f42-3c03f0246049",
+       "key": "ramachandran_outliers",
+       "run_id": null,
+       "software_name": null,
+       "software_version": null,
+       "value": 0
+      },
+      {
+       "created_at": "2026-09-11T03:18:32.537164Z",
+       "id": "26f82931-b666-47b0-b663-bb5024c20ab5",
+       "key": "clashscore",
+       "run_id": null,
+       "software_name": null,
+       "software_version": null,
+       "value": 4.14
+      }
+     ],
+     "missing_info": [
+      {
+       "kind": "metric_software",
+       "metric_id": "8b3362be-3908-45f9-b56f-9f04cd3c6c7d"
+      },
+      {
+       "kind": "metric_software",
+       "metric_id": "9b55b1a0-d325-425c-b45f-bb4fedb1e62f"
+      },
+      {
+       "kind": "metric_software",
+       "metric_id": "231542d8-62ad-4dad-8f42-3c03f0246049"
+      },
+      {
+       "kind": "metric_software",
+       "metric_id": "26f82931-b666-47b0-b663-bb5024c20ab5"
+      }
+     ],
+     "modeled_compounds": {
+      "complete": true,
+      "copies": [
+       {
+        "auth_asym_id": "B",
+        "auth_seq_id": "302",
+        "ccd_id": "EVJ",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "B",
+        "auth_seq_id": "301",
+        "ccd_id": "ZN",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       }
+      ],
+      "last_error": null,
+      "parser_version": "1.3.0",
+      "read_at": "2026-11-03T13:50:25.538524Z",
+      "status": "done",
+      "warnings": []
+     },
+     "primary_artifact_id": "daac3ee3-a556-4cd6-80fb-93d375e6b4dd",
+     "published_at": "2026-08-10T19:39:04.321639Z",
+     "residue_data": [],
+     "revision_number": 1,
+     "thumbnail_image_url": null,
+     "title": "Rerefined model",
+     "updated_at": "2026-09-11T03:18:32.537164Z"
+    },
+    "id": "dpdb_llq1s674_m_002",
+    "type": "models"
+   }
+  },
+  "entries/dpdb_llq1s674/models/dpdb_llq1s674_m_002/artifacts": {
+   "data": [
+    {
+     "attributes": {
+      "checksum": {
+       "checked_at": "2026-10-31T06:18:48.025633Z",
+       "copy_status": "own_storage",
+       "sha256": "f8eb83549e491d86ab480a598fdf3426b38f7554913972002675a82b8e856fc2",
+       "size_bytes": 84937,
+       "status": "verified",
+       "stored_uri": null
+      },
+      "created_at": "2026-08-10T19:39:04.321639Z",
+      "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+      "format": "log",
+      "id": "68d7ce5f-fe8a-4467-b054-041f1afd5528",
+      "level": "L2",
+      "metadata": {},
+      "name": "4n0x_020.log",
+      "sha256": "f8eb83549e491d86ab480a598fdf3426b38f7554913972002675a82b8e856fc2",
+      "size_bytes": 84937,
+      "type": "other",
+      "uri": "https://files.dynamicpdb.com/5f122003-448e-48bc-85dc-e15670caaa93/models/dbcd4955-67f2-4870-84c5-29626608d50a/artifacts/68d7ce5f-fe8a-4467-b054-041f1afd5528/4n0x_020.log"
+     },
+     "id": "68d7ce5f-fe8a-4467-b054-041f1afd5528",
+     "type": "artifacts"
+    },
+    {
+     "attributes": {
+      "checksum": {
+       "checked_at": "2026-10-31T05:15:30.399774Z",
+       "copy_status": "copied",
+       "sha256": "fcc5e73b81ce2fe1da2c843156b864733726b7ab8539cdfefd908f8e87b68cac",
+       "size_bytes": 2542291,
+       "status": "verified",
+       "stored_uri": "https://files.dynamicpdb.com/dpdb_llq1s674/models/dpdb_llq1s674_m_004/artifacts/5de7f537-b992-415a-bb31-ad197b0be96f/4n0x-sf.cif"
+      },
+      "created_at": "2026-08-10T19:39:04.321639Z",
+      "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+      "format": "structure_factors_cif",
+      "id": "b04f8cf9-4927-4f89-b541-8b835adc2443",
+      "level": "L1",
+      "metadata": {},
+      "name": "4n0x-sf.cif",
+      "sha256": "fcc5e73b81ce2fe1da2c843156b864733726b7ab8539cdfefd908f8e87b68cac",
+      "size_bytes": 2542291,
+      "type": "structure_factors",
+      "uri": "/bundled/4N0X/4N0X-sf.cif",
+      "source_uri": "https://files.rcsb.org/download/4N0X-sf.cif"
+     },
+     "id": "b04f8cf9-4927-4f89-b541-8b835adc2443",
+     "type": "artifacts"
+    },
+    {
+     "attributes": {
+      "checksum": {
+       "checked_at": "2026-10-31T18:01:57.148165Z",
+       "copy_status": "own_storage",
+       "sha256": "94d96e2ca6412705b72a7d713398c6caacbc87dc6331fa885b523e3127cd20f4",
+       "size_bytes": 193679,
+       "status": "verified",
+       "stored_uri": null
+      },
+      "created_at": "2026-08-10T19:39:04.321639Z",
+      "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+      "format": "pdb",
+      "id": "daac3ee3-a556-4cd6-80fb-93d375e6b4dd",
+      "level": "L2",
+      "metadata": {},
+      "name": "4n0x_020.pdb",
+      "sha256": "94d96e2ca6412705b72a7d713398c6caacbc87dc6331fa885b523e3127cd20f4",
+      "size_bytes": 193679,
+      "type": "model",
+      "uri": "/bundled/4N0X/4n0x_020.pdb",
+      "source_uri": "https://files.dynamicpdb.com/5f122003-448e-48bc-85dc-e15670caaa93/models/dbcd4955-67f2-4870-84c5-29626608d50a/artifacts/daac3ee3-a556-4cd6-80fb-93d375e6b4dd/4n0x_020.pdb"
+     },
+     "id": "daac3ee3-a556-4cd6-80fb-93d375e6b4dd",
+     "type": "artifacts"
+    }
+   ],
+   "meta": {
+    "relations": [
+     {
+      "artifact_id": "68d7ce5f-fe8a-4467-b054-041f1afd5528",
+      "direction": "output",
+      "position": null,
+      "run_id": "20dd5875-d0f3-42d7-9106-08a28aeb9b7d"
+     },
+     {
+      "artifact_id": "b04f8cf9-4927-4f89-b541-8b835adc2443",
+      "direction": "input",
+      "position": null,
+      "run_id": "20dd5875-d0f3-42d7-9106-08a28aeb9b7d"
+     },
+     {
+      "artifact_id": "daac3ee3-a556-4cd6-80fb-93d375e6b4dd",
+      "direction": "output",
+      "position": null,
+      "run_id": "20dd5875-d0f3-42d7-9106-08a28aeb9b7d"
+     }
+    ],
+    "runs": [
+     {
+      "command": null,
+      "created_at": "2026-08-10T19:39:04.321639Z",
+      "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+      "finished_at": null,
+      "id": "20dd5875-d0f3-42d7-9106-08a28aeb9b7d",
+      "metadata": {},
+      "name": "PHENIX",
+      "parameters": {},
+      "software_name": "PHENIX",
+      "software_version": "2.0_5824",
+      "started_at": null,
+      "updated_at": "2026-08-10T19:39:04.321639Z"
+     }
+    ]
+   }
+  },
+  "entries/dpdb_llq1s674/models/dpdb_llq1s674_m_003": {
+   "data": {
+    "attributes": {
+     "created_at": "2026-08-10T19:39:51.567939Z",
+     "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+     "entry_id": "dpdb_llq1s674",
+     "field_sources": null,
+     "flagged_for_review": false,
+     "id": "dpdb_llq1s674_m_003",
+     "idempotency_key": null,
+     "metadata": {
+      "altloc_fraction": 0,
+      "atom_count": 144103,
+      "authors": null,
+      "cofactors": null,
+      "ligands": [
+       "EVJ",
+       "ZN"
+      ],
+      "model_type": "Ensemble",
+      "modeled_residues": 258,
+      "purpose": "Refinement",
+      "unique_protein_chains": 1
+     },
+     "metrics": [
+      {
+       "created_at": "2026-08-10T19:39:51.567939Z",
+       "id": "46a7b836-88c7-4846-9032-d6235b734bc7",
+       "key": "r_work",
+       "run_id": null,
+       "software_name": null,
+       "software_version": null,
+       "value": 0.1617
+      },
+      {
+       "created_at": "2026-08-10T19:39:51.567939Z",
+       "id": "c6edf9cb-3c2d-428e-9d80-028eda4b1000",
+       "key": "r_free",
+       "run_id": null,
+       "software_name": null,
+       "software_version": null,
+       "value": 0.2095
+      }
+     ],
+     "missing_info": [
+      {
+       "kind": "metric_software",
+       "metric_id": "46a7b836-88c7-4846-9032-d6235b734bc7"
+      },
+      {
+       "kind": "metric_software",
+       "metric_id": "c6edf9cb-3c2d-428e-9d80-028eda4b1000"
+      }
+     ],
+     "modeled_compounds": {
+      "complete": true,
+      "copies": [
+       {
+        "auth_asym_id": "B",
+        "auth_seq_id": "302",
+        "ccd_id": "EVJ",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "B",
+        "auth_seq_id": "301",
+        "ccd_id": "ZN",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       }
+      ],
+      "last_error": null,
+      "parser_version": "1.3.0",
+      "read_at": "2026-11-03T01:40:52.587312Z",
+      "status": "done",
+      "warnings": []
+     },
+     "primary_artifact_id": "5feef780-3d73-4d5e-8634-5633a5d6e927",
+     "published_at": "2026-08-10T19:39:51.567939Z",
+     "residue_data": [],
+     "revision_number": 1,
+     "thumbnail_image_url": null,
+     "title": "Ensemble refinement model",
+     "updated_at": "2026-09-11T03:18:36.084548Z"
+    },
+    "id": "dpdb_llq1s674_m_003",
+    "type": "models"
+   }
+  },
+  "entries/dpdb_llq1s674/models/dpdb_llq1s674_m_003/artifacts": {
+   "data": [
+    {
+     "attributes": {
+      "checksum": {
+       "checked_at": "2026-10-31T05:20:06.860198Z",
+       "copy_status": "own_storage",
+       "sha256": "3273a0dce245144826bcd30b8366efbfcb28c9e14bb39acec7e00ff85ca377c5",
+       "size_bytes": 22773973,
+       "status": "verified",
+       "stored_uri": null
+      },
+      "created_at": "2026-08-10T19:39:51.567939Z",
+      "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+      "format": "pdb",
+      "id": "5feef780-3d73-4d5e-8634-5633a5d6e927",
+      "level": "L2",
+      "metadata": {},
+      "name": "4n0x_final_ensemble.pdb",
+      "sha256": "3273a0dce245144826bcd30b8366efbfcb28c9e14bb39acec7e00ff85ca377c5",
+      "size_bytes": 22773973,
+      "type": "model",
+      "uri": "/bundled/4N0X/4n0x_final_ensemble.pdb",
+      "source_uri": "https://files.dynamicpdb.com/5f122003-448e-48bc-85dc-e15670caaa93/models/a36ef476-17c1-4b5d-835b-875afe0c7f03/artifacts/5feef780-3d73-4d5e-8634-5633a5d6e927/4n0x_final_ensemble.pdb"
+     },
+     "id": "5feef780-3d73-4d5e-8634-5633a5d6e927",
+     "type": "artifacts"
+    },
+    {
+     "attributes": {
+      "checksum": {
+       "checked_at": "2026-10-31T05:15:30.399774Z",
+       "copy_status": "copied",
+       "sha256": "fcc5e73b81ce2fe1da2c843156b864733726b7ab8539cdfefd908f8e87b68cac",
+       "size_bytes": 2542291,
+       "status": "verified",
+       "stored_uri": "https://files.dynamicpdb.com/dpdb_llq1s674/models/dpdb_llq1s674_m_004/artifacts/5de7f537-b992-415a-bb31-ad197b0be96f/4n0x-sf.cif"
+      },
+      "created_at": "2026-08-10T19:39:51.567939Z",
+      "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+      "format": "structure_factors_cif",
+      "id": "8ac14f9f-91c4-4120-8560-f978ce1ab673",
+      "level": "L1",
+      "metadata": {},
+      "name": "4n0x-sf.cif",
+      "sha256": "fcc5e73b81ce2fe1da2c843156b864733726b7ab8539cdfefd908f8e87b68cac",
+      "size_bytes": 2542291,
+      "type": "structure_factors",
+      "uri": "/bundled/4N0X/4N0X-sf.cif",
+      "source_uri": "https://files.rcsb.org/download/4N0X-sf.cif"
+     },
+     "id": "8ac14f9f-91c4-4120-8560-f978ce1ab673",
+     "type": "artifacts"
+    }
+   ],
+   "meta": {
+    "relations": [
+     {
+      "artifact_id": "5feef780-3d73-4d5e-8634-5633a5d6e927",
+      "direction": "output",
+      "position": null,
+      "run_id": "8d3fc140-f132-47ac-b9f0-ff314a0962bd"
+     },
+     {
+      "artifact_id": "8ac14f9f-91c4-4120-8560-f978ce1ab673",
+      "direction": "input",
+      "position": null,
+      "run_id": "8d3fc140-f132-47ac-b9f0-ff314a0962bd"
+     }
+    ],
+    "runs": [
+     {
+      "command": null,
+      "created_at": "2026-08-10T19:39:51.567939Z",
+      "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+      "finished_at": null,
+      "id": "8d3fc140-f132-47ac-b9f0-ff314a0962bd",
+      "metadata": {},
+      "name": "PHENIX",
+      "parameters": {},
+      "software_name": "PHENIX",
+      "software_version": "2.0_5824",
+      "started_at": null,
+      "updated_at": "2026-08-10T19:39:51.567939Z"
+     }
+    ]
+   }
+  },
+  "entries/dpdb_llq1s674/models/dpdb_llq1s674_m_004": {
+   "data": {
+    "attributes": {
+     "created_at": "2026-08-10T19:39:57.171573Z",
+     "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+     "entry_id": "dpdb_llq1s674",
+     "field_sources": null,
+     "flagged_for_review": false,
+     "id": "dpdb_llq1s674_m_004",
+     "idempotency_key": null,
+     "metadata": {
+      "altloc_fraction": 0.9031007751937985,
+      "atom_count": 4558,
+      "authors": null,
+      "cofactors": null,
+      "ligands": [
+       "EVJ",
+       "ZN"
+      ],
+      "model_type": "Multiconformer",
+      "modeled_residues": 258,
+      "purpose": "Model Building",
+      "unique_protein_chains": 1
+     },
+     "metrics": [
+      {
+       "created_at": "2026-08-10T19:39:57.171573Z",
+       "id": "25f7b1a9-a016-47a4-aabc-d5682c9b3e89",
+       "key": "r_work",
+       "run_id": null,
+       "software_name": null,
+       "software_version": null,
+       "value": 0.119
+      },
+      {
+       "created_at": "2026-08-10T19:39:57.171573Z",
+       "id": "750079d6-5286-418a-a82f-d062825c43d3",
+       "key": "r_free",
+       "run_id": null,
+       "software_name": null,
+       "software_version": null,
+       "value": 0.1481
+      }
+     ],
+     "missing_info": [
+      {
+       "kind": "metric_software",
+       "metric_id": "25f7b1a9-a016-47a4-aabc-d5682c9b3e89"
+      },
+      {
+       "kind": "metric_software",
+       "metric_id": "750079d6-5286-418a-a82f-d062825c43d3"
+      }
+     ],
+     "modeled_compounds": {
+      "complete": true,
+      "copies": [
+       {
+        "auth_asym_id": "B",
+        "auth_seq_id": "302",
+        "ccd_id": "EVJ",
+        "entity_id": null,
+        "label_asym_id": "C",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "atom_site"
+       },
+       {
+        "auth_asym_id": "B",
+        "auth_seq_id": "301",
+        "ccd_id": "ZN",
+        "entity_id": null,
+        "label_asym_id": "B",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "atom_site"
+       }
+      ],
+      "last_error": null,
+      "parser_version": "1.3.0",
+      "read_at": "2026-11-03T00:25:40.820222Z",
+      "status": "done",
+      "warnings": []
+     },
+     "primary_artifact_id": "535a27ae-32bc-4935-a2fb-1bcc360c0d12",
+     "published_at": "2026-08-10T19:39:57.171573Z",
+     "residue_data": [],
+     "revision_number": 1,
+     "thumbnail_image_url": null,
+     "title": "qFit model",
+     "updated_at": "2026-09-11T03:18:33.159426Z"
+    },
+    "id": "dpdb_llq1s674_m_004",
+    "type": "models"
+   }
+  },
+  "entries/dpdb_llq1s674/models/dpdb_llq1s674_m_004/artifacts": {
+   "data": [
+    {
+     "attributes": {
+      "checksum": {
+       "checked_at": "2026-10-31T04:16:12.18849Z",
+       "copy_status": "own_storage",
+       "sha256": "67d06886de5f86c3facdd9843c424989694fec1dc4dfc1053684b0890e563ee0",
+       "size_bytes": 794066,
+       "status": "verified",
+       "stored_uri": null
+      },
+      "created_at": "2026-08-10T19:39:57.171573Z",
+      "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+      "format": "cif",
+      "id": "535a27ae-32bc-4935-a2fb-1bcc360c0d12",
+      "level": "L2",
+      "metadata": {},
+      "name": "4n0x_qFit_010.cif",
+      "sha256": "67d06886de5f86c3facdd9843c424989694fec1dc4dfc1053684b0890e563ee0",
+      "size_bytes": 794066,
+      "type": "model",
+      "uri": "/bundled/4N0X/4n0x_qFit_010.cif",
+      "source_uri": "https://files.dynamicpdb.com/5f122003-448e-48bc-85dc-e15670caaa93/models/82f64915-1504-4cc0-aae0-acf2167a4b41/artifacts/535a27ae-32bc-4935-a2fb-1bcc360c0d12/4n0x_qFit_010.cif"
+     },
+     "id": "535a27ae-32bc-4935-a2fb-1bcc360c0d12",
+     "type": "artifacts"
+    },
+    {
+     "attributes": {
+      "checksum": {
+       "checked_at": "2026-10-31T05:15:30.399774Z",
+       "copy_status": "copied",
+       "sha256": "fcc5e73b81ce2fe1da2c843156b864733726b7ab8539cdfefd908f8e87b68cac",
+       "size_bytes": 2542291,
+       "status": "verified",
+       "stored_uri": "https://files.dynamicpdb.com/dpdb_llq1s674/models/dpdb_llq1s674_m_004/artifacts/5de7f537-b992-415a-bb31-ad197b0be96f/4n0x-sf.cif"
+      },
+      "created_at": "2026-08-10T19:39:57.171573Z",
+      "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+      "format": "structure_factors_cif",
+      "id": "5de7f537-b992-415a-bb31-ad197b0be96f",
+      "level": "L1",
+      "metadata": {},
+      "name": "4n0x-sf.cif",
+      "sha256": "fcc5e73b81ce2fe1da2c843156b864733726b7ab8539cdfefd908f8e87b68cac",
+      "size_bytes": 2542291,
+      "type": "structure_factors",
+      "uri": "/bundled/4N0X/4N0X-sf.cif",
+      "source_uri": "https://files.rcsb.org/download/4N0X-sf.cif"
+     },
+     "id": "5de7f537-b992-415a-bb31-ad197b0be96f",
+     "type": "artifacts"
+    }
+   ],
+   "meta": {
+    "relations": [
+     {
+      "artifact_id": "535a27ae-32bc-4935-a2fb-1bcc360c0d12",
+      "direction": "output",
+      "position": null,
+      "run_id": "15dde77b-9bf4-4570-a7e3-6d70dd9f2ea5"
+     },
+     {
+      "artifact_id": "5de7f537-b992-415a-bb31-ad197b0be96f",
+      "direction": "input",
+      "position": null,
+      "run_id": "15dde77b-9bf4-4570-a7e3-6d70dd9f2ea5"
+     }
+    ],
+    "runs": [
+     {
+      "command": null,
+      "created_at": "2026-08-10T19:39:57.171573Z",
+      "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+      "finished_at": null,
+      "id": "15dde77b-9bf4-4570-a7e3-6d70dd9f2ea5",
+      "metadata": {},
+      "name": "Phenix",
+      "parameters": {},
+      "software_name": "Phenix",
+      "software_version": "2.0_5824",
+      "started_at": null,
+      "updated_at": "2026-08-10T19:39:57.171573Z"
+     }
+    ]
+   }
+  },
+  "entries/dpdb_llq1s674/models/dpdb_llq1s674_m_001": {
+   "data": {
+    "attributes": {
+     "created_at": "2026-09-23T06:04:09.82771Z",
+     "created_by": "00000000-0000-0000-0000-000000000001",
+     "entry_id": "dpdb_llq1s674",
+     "field_sources": null,
+     "flagged_for_review": false,
+     "id": "dpdb_llq1s674_m_001",
+     "idempotency_key": null,
+     "metadata": {
+      "atom_count": 2292,
+      "authors": [
+       "Fisher, S.Z.",
+       "Williams, R.F."
+      ],
+      "cofactors": null,
+      "external_refs": {
+       "pdb": "4N0X"
+      },
+      "ligands": [
+       "EVJ",
+       "ZN"
+      ],
+      "model_type": "Deposited",
+      "modeled_residues": 258,
+      "purpose": "Reference",
+      "unique_protein_chains": 1,
+      "unmodeled_fraction": 0.007692307692307693
+     },
+     "metrics": [
+      {
+       "created_at": "2026-09-09T19:47:14.214369Z",
+       "id": "2fd95cf5-8106-4f3e-810a-331d7ffba397",
+       "key": "ramachandran_outliers",
+       "run_id": null,
+       "software_name": "wwPDB validation pipeline",
+       "software_version": null,
+       "value": 0
+      },
+      {
+       "created_at": "2026-09-09T19:47:14.214369Z",
+       "id": "49bad3d3-fda9-46cb-8058-a32f628a6e0b",
+       "key": "clashscore",
+       "run_id": null,
+       "software_name": "wwPDB validation pipeline",
+       "software_version": null,
+       "value": 1.96
+      },
+      {
+       "created_at": "2026-09-09T19:47:14.214369Z",
+       "id": "70faeb06-deb7-4e50-9dec-93aa0c597589",
+       "key": "r_free",
+       "run_id": null,
+       "software_name": "PHENIX",
+       "software_version": "(phenix.refine: 1.8.2_1309)",
+       "value": 0.1743
+      },
+      {
+       "created_at": "2026-09-09T19:47:14.214369Z",
+       "id": "ec2168d7-9f92-41f7-b72a-8c883fe1cba5",
+       "key": "r_work",
+       "run_id": null,
+       "software_name": "PHENIX",
+       "software_version": "(phenix.refine: 1.8.2_1309)",
+       "value": 0.1482
+      }
+     ],
+     "missing_info": [],
+     "modeled_compounds": {
+      "complete": true,
+      "copies": [
+       {
+        "auth_asym_id": "B",
+        "auth_seq_id": "302",
+        "ccd_id": "EVJ",
+        "entity_id": "3",
+        "label_asym_id": "C",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "nonpoly_scheme"
+       },
+       {
+        "auth_asym_id": "B",
+        "auth_seq_id": "301",
+        "ccd_id": "ZN",
+        "entity_id": "2",
+        "label_asym_id": "B",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "nonpoly_scheme"
+       }
+      ],
+      "last_error": null,
+      "parser_version": "1.3.0",
+      "read_at": "2026-11-03T21:33:25.282275Z",
+      "status": "done",
+      "warnings": []
+     },
+     "primary_artifact_id": "ea0c7636-0957-4815-86fb-7b3222b8bb73",
+     "published_at": "2026-09-23T06:04:09.828219Z",
+     "residue_data": [
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 3,
+       "b_iso": 52.51,
+       "label_asym_id": "A",
+       "label_comp_id": "HIS",
+       "label_seq_id": 3,
+       "occupancy": 1,
+       "rscc": 0.233,
+       "uniprot_position": "P00918:3"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 4,
+       "b_iso": 29.05,
+       "label_asym_id": "A",
+       "label_comp_id": "HIS",
+       "label_seq_id": 4,
+       "occupancy": 1,
+       "rscc": 0.826,
+       "uniprot_position": "P00918:4"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 5,
+       "b_iso": 13.23,
+       "label_asym_id": "A",
+       "label_comp_id": "TRP",
+       "label_seq_id": 5,
+       "occupancy": 1,
+       "rscc": 0.95,
+       "uniprot_position": "P00918:5"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 6,
+       "b_iso": 11.94,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 6,
+       "occupancy": 1,
+       "rscc": 0.956,
+       "uniprot_position": "P00918:6"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 7,
+       "b_iso": 10.69,
+       "label_asym_id": "A",
+       "label_comp_id": "TYR",
+       "label_seq_id": 7,
+       "occupancy": 1,
+       "rscc": 0.961,
+       "uniprot_position": "P00918:7"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 8,
+       "b_iso": 21.13,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 8,
+       "occupancy": 1,
+       "rscc": 0.937,
+       "uniprot_position": "P00918:8"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 9,
+       "b_iso": 36.36,
+       "label_asym_id": "A",
+       "label_comp_id": "LYS",
+       "label_seq_id": 9,
+       "occupancy": 1,
+       "rscc": 0.867,
+       "uniprot_position": "P00918:9"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 10,
+       "b_iso": 26.24,
+       "label_asym_id": "A",
+       "label_comp_id": "HIS",
+       "label_seq_id": 10,
+       "occupancy": 1,
+       "rscc": 0.88,
+       "uniprot_position": "P00918:10"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 11,
+       "b_iso": 16.41,
+       "label_asym_id": "A",
+       "label_comp_id": "ASN",
+       "label_seq_id": 11,
+       "occupancy": 1,
+       "rscc": 0.945,
+       "uniprot_position": "P00918:11"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 12,
+       "b_iso": 12.82,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 12,
+       "occupancy": 1,
+       "rscc": 0.954,
+       "uniprot_position": "P00918:12"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 13,
+       "b_iso": 12.09,
+       "label_asym_id": "A",
+       "label_comp_id": "PRO",
+       "label_seq_id": 13,
+       "occupancy": 1,
+       "rscc": 0.97,
+       "uniprot_position": "P00918:13"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 14,
+       "b_iso": 26.62,
+       "label_asym_id": "A",
+       "label_comp_id": "GLU",
+       "label_seq_id": 14,
+       "occupancy": 1,
+       "rscc": 0.932,
+       "uniprot_position": "P00918:14"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 15,
+       "b_iso": 13.71,
+       "label_asym_id": "A",
+       "label_comp_id": "HIS",
+       "label_seq_id": 15,
+       "occupancy": 1,
+       "rscc": 0.933,
+       "uniprot_position": "P00918:15"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 16,
+       "b_iso": 9.44,
+       "label_asym_id": "A",
+       "label_comp_id": "TRP",
+       "label_seq_id": 16,
+       "occupancy": 1,
+       "rscc": 0.96,
+       "uniprot_position": "P00918:16"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 17,
+       "b_iso": 12.47,
+       "label_asym_id": "A",
+       "label_comp_id": "HIS",
+       "label_seq_id": 17,
+       "occupancy": 1,
+       "rscc": 0.946,
+       "uniprot_position": "P00918:17"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 18,
+       "b_iso": 13.27,
+       "label_asym_id": "A",
+       "label_comp_id": "LYS",
+       "label_seq_id": 18,
+       "occupancy": 1,
+       "rscc": 0.968,
+       "uniprot_position": "P00918:18"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 19,
+       "b_iso": 17.43,
+       "label_asym_id": "A",
+       "label_comp_id": "ASP",
+       "label_seq_id": 19,
+       "occupancy": 1,
+       "rscc": 0.922,
+       "uniprot_position": "P00918:19"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 20,
+       "b_iso": 12.48,
+       "label_asym_id": "A",
+       "label_comp_id": "PHE",
+       "label_seq_id": 20,
+       "occupancy": 1,
+       "rscc": 0.952,
+       "uniprot_position": "P00918:20"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 21,
+       "b_iso": 14.9,
+       "label_asym_id": "A",
+       "label_comp_id": "PRO",
+       "label_seq_id": 21,
+       "occupancy": 1,
+       "rscc": 0.95,
+       "uniprot_position": "P00918:21"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 22,
+       "b_iso": 6.88,
+       "label_asym_id": "A",
+       "label_comp_id": "ILE",
+       "label_seq_id": 22,
+       "occupancy": 0.62,
+       "rscc": 0.962,
+       "uniprot_position": "P00918:22"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 23,
+       "b_iso": 10.45,
+       "label_asym_id": "A",
+       "label_comp_id": "ALA",
+       "label_seq_id": 23,
+       "occupancy": 1,
+       "rscc": 0.966,
+       "uniprot_position": "P00918:23"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 24,
+       "b_iso": 23.06,
+       "label_asym_id": "A",
+       "label_comp_id": "LYS",
+       "label_seq_id": 24,
+       "occupancy": 1,
+       "rscc": 0.928,
+       "uniprot_position": "P00918:24"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 25,
+       "b_iso": 14.07,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 25,
+       "occupancy": 1,
+       "rscc": 0.977,
+       "uniprot_position": "P00918:25"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 26,
+       "b_iso": 25.28,
+       "label_asym_id": "A",
+       "label_comp_id": "GLU",
+       "label_seq_id": 26,
+       "occupancy": 1,
+       "rscc": 0.942,
+       "uniprot_position": "P00918:26"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 27,
+       "b_iso": 11.99,
+       "label_asym_id": "A",
+       "label_comp_id": "ARG",
+       "label_seq_id": 27,
+       "occupancy": 1,
+       "rscc": 0.953,
+       "uniprot_position": "P00918:27"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 28,
+       "b_iso": 6.92,
+       "label_asym_id": "A",
+       "label_comp_id": "GLN",
+       "label_seq_id": 28,
+       "occupancy": 1,
+       "rscc": 0.967,
+       "uniprot_position": "P00918:28"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 29,
+       "b_iso": 5.15,
+       "label_asym_id": "A",
+       "label_comp_id": "SER",
+       "label_seq_id": 29,
+       "occupancy": 1,
+       "rscc": 0.966,
+       "uniprot_position": "P00918:29"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 30,
+       "b_iso": 5.25,
+       "label_asym_id": "A",
+       "label_comp_id": "PRO",
+       "label_seq_id": 30,
+       "occupancy": 1,
+       "rscc": 0.98,
+       "uniprot_position": "P00918:30"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 31,
+       "b_iso": 7.09,
+       "label_asym_id": "A",
+       "label_comp_id": "VAL",
+       "label_seq_id": 31,
+       "occupancy": 1,
+       "rscc": 0.958,
+       "uniprot_position": "P00918:31"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 32,
+       "b_iso": 10.91,
+       "label_asym_id": "A",
+       "label_comp_id": "ASP",
+       "label_seq_id": 32,
+       "occupancy": 1,
+       "rscc": 0.962,
+       "uniprot_position": "P00918:32"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 33,
+       "b_iso": 10.47,
+       "label_asym_id": "A",
+       "label_comp_id": "ILE",
+       "label_seq_id": 33,
+       "occupancy": 1,
+       "rscc": 0.964,
+       "uniprot_position": "P00918:33"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 34,
+       "b_iso": 18.83,
+       "label_asym_id": "A",
+       "label_comp_id": "ASP",
+       "label_seq_id": 34,
+       "occupancy": 1,
+       "rscc": 0.906,
+       "uniprot_position": "P00918:34"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 35,
+       "b_iso": 14.74,
+       "label_asym_id": "A",
+       "label_comp_id": "THR",
+       "label_seq_id": 35,
+       "occupancy": 1,
+       "rscc": 0.946,
+       "uniprot_position": "P00918:35"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 36,
+       "b_iso": 19.03,
+       "label_asym_id": "A",
+       "label_comp_id": "HIS",
+       "label_seq_id": 36,
+       "occupancy": 1,
+       "rscc": 0.908,
+       "uniprot_position": "P00918:36"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 37,
+       "b_iso": 21.92,
+       "label_asym_id": "A",
+       "label_comp_id": "THR",
+       "label_seq_id": 37,
+       "occupancy": 1,
+       "rscc": 0.92,
+       "uniprot_position": "P00918:37"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 38,
+       "b_iso": 16.92,
+       "label_asym_id": "A",
+       "label_comp_id": "ALA",
+       "label_seq_id": 38,
+       "occupancy": 1,
+       "rscc": 0.875,
+       "uniprot_position": "P00918:38"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 39,
+       "b_iso": 23.46,
+       "label_asym_id": "A",
+       "label_comp_id": "LYS",
+       "label_seq_id": 39,
+       "occupancy": 1,
+       "rscc": 0.904,
+       "uniprot_position": "P00918:39"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 40,
+       "b_iso": 25.93,
+       "label_asym_id": "A",
+       "label_comp_id": "TYR",
+       "label_seq_id": 40,
+       "occupancy": 1,
+       "rscc": 0.941,
+       "uniprot_position": "P00918:40"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 41,
+       "b_iso": 23.68,
+       "label_asym_id": "A",
+       "label_comp_id": "ASP",
+       "label_seq_id": 41,
+       "occupancy": 1,
+       "rscc": 0.947,
+       "uniprot_position": "P00918:41"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 42,
+       "b_iso": 29.01,
+       "label_asym_id": "A",
+       "label_comp_id": "PRO",
+       "label_seq_id": 42,
+       "occupancy": 1,
+       "rscc": 0.847,
+       "uniprot_position": "P00918:42"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 43,
+       "b_iso": 27.36,
+       "label_asym_id": "A",
+       "label_comp_id": "SER",
+       "label_seq_id": 43,
+       "occupancy": 1,
+       "rscc": 0.878,
+       "uniprot_position": "P00918:43"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 44,
+       "b_iso": 21.41,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 44,
+       "occupancy": 1,
+       "rscc": 0.886,
+       "uniprot_position": "P00918:44"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 45,
+       "b_iso": 27.26,
+       "label_asym_id": "A",
+       "label_comp_id": "LYS",
+       "label_seq_id": 45,
+       "occupancy": 1,
+       "rscc": 0.924,
+       "uniprot_position": "P00918:45"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 46,
+       "b_iso": 19.85,
+       "label_asym_id": "A",
+       "label_comp_id": "PRO",
+       "label_seq_id": 46,
+       "occupancy": 1,
+       "rscc": 0.953,
+       "uniprot_position": "P00918:46"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 47,
+       "b_iso": 15.1,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 47,
+       "occupancy": 1,
+       "rscc": 0.943,
+       "uniprot_position": "P00918:47"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 48,
+       "b_iso": 15.87,
+       "label_asym_id": "A",
+       "label_comp_id": "SER",
+       "label_seq_id": 48,
+       "occupancy": 1,
+       "rscc": 0.939,
+       "uniprot_position": "P00918:48"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 49,
+       "b_iso": 18.68,
+       "label_asym_id": "A",
+       "label_comp_id": "VAL",
+       "label_seq_id": 49,
+       "occupancy": 1,
+       "rscc": 0.967,
+       "uniprot_position": "P00918:49"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 50,
+       "b_iso": 18.79,
+       "label_asym_id": "A",
+       "label_comp_id": "SER",
+       "label_seq_id": 50,
+       "occupancy": 1,
+       "rscc": 0.92,
+       "uniprot_position": "P00918:50"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 51,
+       "b_iso": 13.73,
+       "label_asym_id": "A",
+       "label_comp_id": "TYR",
+       "label_seq_id": 51,
+       "occupancy": 1,
+       "rscc": 0.949,
+       "uniprot_position": "P00918:51"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 52,
+       "b_iso": 28.95,
+       "label_asym_id": "A",
+       "label_comp_id": "ASP",
+       "label_seq_id": 52,
+       "occupancy": 1,
+       "rscc": 0.883,
+       "uniprot_position": "P00918:52"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 53,
+       "b_iso": 29.33,
+       "label_asym_id": "A",
+       "label_comp_id": "GLN",
+       "label_seq_id": 53,
+       "occupancy": 1,
+       "rscc": 0.945,
+       "uniprot_position": "P00918:53"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 54,
+       "b_iso": 14.43,
+       "label_asym_id": "A",
+       "label_comp_id": "ALA",
+       "label_seq_id": 54,
+       "occupancy": 1,
+       "rscc": 0.961,
+       "uniprot_position": "P00918:54"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 55,
+       "b_iso": 13.75,
+       "label_asym_id": "A",
+       "label_comp_id": "THR",
+       "label_seq_id": 55,
+       "occupancy": 1,
+       "rscc": 0.96,
+       "uniprot_position": "P00918:55"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 56,
+       "b_iso": 10.64,
+       "label_asym_id": "A",
+       "label_comp_id": "SER",
+       "label_seq_id": 56,
+       "occupancy": 1,
+       "rscc": 0.967,
+       "uniprot_position": "P00918:56"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 57,
+       "b_iso": 13.34,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 57,
+       "occupancy": 1,
+       "rscc": 0.966,
+       "uniprot_position": "P00918:57"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 58,
+       "b_iso": 14.25,
+       "label_asym_id": "A",
+       "label_comp_id": "ARG",
+       "label_seq_id": 58,
+       "occupancy": 1,
+       "rscc": 0.956,
+       "uniprot_position": "P00918:58"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 59,
+       "b_iso": 7.73,
+       "label_asym_id": "A",
+       "label_comp_id": "ILE",
+       "label_seq_id": 59,
+       "occupancy": 1,
+       "rscc": 0.972,
+       "uniprot_position": "P00918:59"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 60,
+       "b_iso": 11.29,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 60,
+       "occupancy": 1,
+       "rscc": 0.967,
+       "uniprot_position": "P00918:60"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 61,
+       "b_iso": 8.71,
+       "label_asym_id": "A",
+       "label_comp_id": "ASN",
+       "label_seq_id": 61,
+       "occupancy": 1,
+       "rscc": 0.984,
+       "uniprot_position": "P00918:61"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 62,
+       "b_iso": 12.42,
+       "label_asym_id": "A",
+       "label_comp_id": "ASN",
+       "label_seq_id": 62,
+       "occupancy": 1,
+       "rscc": 0.957,
+       "uniprot_position": "P00918:62"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 63,
+       "b_iso": 11.82,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 63,
+       "occupancy": 1,
+       "rscc": 0.964,
+       "uniprot_position": "P00918:63"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 64,
+       "b_iso": 8.02,
+       "label_asym_id": "A",
+       "label_comp_id": "HIS",
+       "label_seq_id": 64,
+       "occupancy": 0.59,
+       "rscc": 0.95,
+       "uniprot_position": "P00918:64"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 65,
+       "b_iso": 8.8,
+       "label_asym_id": "A",
+       "label_comp_id": "ALA",
+       "label_seq_id": 65,
+       "occupancy": 1,
+       "rscc": 0.962,
+       "uniprot_position": "P00918:65"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 66,
+       "b_iso": 8.7,
+       "label_asym_id": "A",
+       "label_comp_id": "PHE",
+       "label_seq_id": 66,
+       "occupancy": 1,
+       "rscc": 0.975,
+       "uniprot_position": "P00918:66"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 67,
+       "b_iso": 10.03,
+       "label_asym_id": "A",
+       "label_comp_id": "ASN",
+       "label_seq_id": 67,
+       "occupancy": 1,
+       "rscc": 0.973,
+       "uniprot_position": "P00918:67"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 68,
+       "b_iso": 6.4,
+       "label_asym_id": "A",
+       "label_comp_id": "VAL",
+       "label_seq_id": 68,
+       "occupancy": 1,
+       "rscc": 0.957,
+       "uniprot_position": "P00918:68"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 69,
+       "b_iso": 12.83,
+       "label_asym_id": "A",
+       "label_comp_id": "GLU",
+       "label_seq_id": 69,
+       "occupancy": 1,
+       "rscc": 0.965,
+       "uniprot_position": "P00918:69"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 70,
+       "b_iso": 7.74,
+       "label_asym_id": "A",
+       "label_comp_id": "PHE",
+       "label_seq_id": 70,
+       "occupancy": 1,
+       "rscc": 0.962,
+       "uniprot_position": "P00918:70"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 71,
+       "b_iso": 14.38,
+       "label_asym_id": "A",
+       "label_comp_id": "ASP",
+       "label_seq_id": 71,
+       "occupancy": 1,
+       "rscc": 0.949,
+       "uniprot_position": "P00918:71"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 72,
+       "b_iso": 14.1,
+       "label_asym_id": "A",
+       "label_comp_id": "ASP",
+       "label_seq_id": 72,
+       "occupancy": 1,
+       "rscc": 0.954,
+       "uniprot_position": "P00918:72"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 73,
+       "b_iso": 18.86,
+       "label_asym_id": "A",
+       "label_comp_id": "SER",
+       "label_seq_id": 73,
+       "occupancy": 1,
+       "rscc": 0.933,
+       "uniprot_position": "P00918:73"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 74,
+       "b_iso": 22.8,
+       "label_asym_id": "A",
+       "label_comp_id": "GLN",
+       "label_seq_id": 74,
+       "occupancy": 1,
+       "rscc": 0.935,
+       "uniprot_position": "P00918:74"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 75,
+       "b_iso": 23.61,
+       "label_asym_id": "A",
+       "label_comp_id": "ASP",
+       "label_seq_id": 75,
+       "occupancy": 1,
+       "rscc": 0.91,
+       "uniprot_position": "P00918:75"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 76,
+       "b_iso": 23.37,
+       "label_asym_id": "A",
+       "label_comp_id": "LYS",
+       "label_seq_id": 76,
+       "occupancy": 1,
+       "rscc": 0.927,
+       "uniprot_position": "P00918:76"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 77,
+       "b_iso": 12.94,
+       "label_asym_id": "A",
+       "label_comp_id": "ALA",
+       "label_seq_id": 77,
+       "occupancy": 1,
+       "rscc": 0.971,
+       "uniprot_position": "P00918:77"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 78,
+       "b_iso": 13.53,
+       "label_asym_id": "A",
+       "label_comp_id": "VAL",
+       "label_seq_id": 78,
+       "occupancy": 1,
+       "rscc": 0.944,
+       "uniprot_position": "P00918:78"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 79,
+       "b_iso": 11.16,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 79,
+       "occupancy": 1,
+       "rscc": 0.965,
+       "uniprot_position": "P00918:79"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 80,
+       "b_iso": 20.85,
+       "label_asym_id": "A",
+       "label_comp_id": "LYS",
+       "label_seq_id": 80,
+       "occupancy": 1,
+       "rscc": 0.925,
+       "uniprot_position": "P00918:80"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 81,
+       "b_iso": 13.01,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 81,
+       "occupancy": 1,
+       "rscc": 0.972,
+       "uniprot_position": "P00918:81"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 82,
+       "b_iso": 16.45,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 82,
+       "occupancy": 1,
+       "rscc": 0.963,
+       "uniprot_position": "P00918:82"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 83,
+       "b_iso": 15.13,
+       "label_asym_id": "A",
+       "label_comp_id": "PRO",
+       "label_seq_id": 83,
+       "occupancy": 1,
+       "rscc": 0.94,
+       "uniprot_position": "P00918:83"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 84,
+       "b_iso": 12.6,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 84,
+       "occupancy": 1,
+       "rscc": 0.905,
+       "uniprot_position": "P00918:84"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 85,
+       "b_iso": 28.47,
+       "label_asym_id": "A",
+       "label_comp_id": "ASP",
+       "label_seq_id": 85,
+       "occupancy": 1,
+       "rscc": 0.872,
+       "uniprot_position": "P00918:85"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 86,
+       "b_iso": 19.17,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 86,
+       "occupancy": 1,
+       "rscc": 0.919,
+       "uniprot_position": "P00918:86"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 87,
+       "b_iso": 15.59,
+       "label_asym_id": "A",
+       "label_comp_id": "THR",
+       "label_seq_id": 87,
+       "occupancy": 1,
+       "rscc": 0.939,
+       "uniprot_position": "P00918:87"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 88,
+       "b_iso": 9.18,
+       "label_asym_id": "A",
+       "label_comp_id": "TYR",
+       "label_seq_id": 88,
+       "occupancy": 1,
+       "rscc": 0.977,
+       "uniprot_position": "P00918:88"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 89,
+       "b_iso": 12.78,
+       "label_asym_id": "A",
+       "label_comp_id": "ARG",
+       "label_seq_id": 89,
+       "occupancy": 1,
+       "rscc": 0.962,
+       "uniprot_position": "P00918:89"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 90,
+       "b_iso": 6.6,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 90,
+       "occupancy": 1,
+       "rscc": 0.968,
+       "uniprot_position": "P00918:90"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 91,
+       "b_iso": 6.74,
+       "label_asym_id": "A",
+       "label_comp_id": "ILE",
+       "label_seq_id": 91,
+       "occupancy": 1,
+       "rscc": 0.972,
+       "uniprot_position": "P00918:91"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 92,
+       "b_iso": 6.84,
+       "label_asym_id": "A",
+       "label_comp_id": "GLN",
+       "label_seq_id": 92,
+       "occupancy": 1,
+       "rscc": 0.972,
+       "uniprot_position": "P00918:92"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 93,
+       "b_iso": 6.03,
+       "label_asym_id": "A",
+       "label_comp_id": "PHE",
+       "label_seq_id": 93,
+       "occupancy": 1,
+       "rscc": 0.972,
+       "uniprot_position": "P00918:93"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 94,
+       "b_iso": 4.75,
+       "label_asym_id": "A",
+       "label_comp_id": "HIS",
+       "label_seq_id": 94,
+       "occupancy": 1,
+       "rscc": 0.959,
+       "uniprot_position": "P00918:94"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 95,
+       "b_iso": 5.98,
+       "label_asym_id": "A",
+       "label_comp_id": "PHE",
+       "label_seq_id": 95,
+       "occupancy": 1,
+       "rscc": 0.971,
+       "uniprot_position": "P00918:95"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 96,
+       "b_iso": 4.27,
+       "label_asym_id": "A",
+       "label_comp_id": "HIS",
+       "label_seq_id": 96,
+       "occupancy": 1,
+       "rscc": 0.965,
+       "uniprot_position": "P00918:96"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 97,
+       "b_iso": 6.08,
+       "label_asym_id": "A",
+       "label_comp_id": "TRP",
+       "label_seq_id": 97,
+       "occupancy": 1,
+       "rscc": 0.977,
+       "uniprot_position": "P00918:97"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 98,
+       "b_iso": 7.43,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 98,
+       "occupancy": 1,
+       "rscc": 0.983,
+       "uniprot_position": "P00918:98"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 99,
+       "b_iso": 10.81,
+       "label_asym_id": "A",
+       "label_comp_id": "SER",
+       "label_seq_id": 99,
+       "occupancy": 1,
+       "rscc": 0.962,
+       "uniprot_position": "P00918:99"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 100,
+       "b_iso": 15.92,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 100,
+       "occupancy": 1,
+       "rscc": 0.968,
+       "uniprot_position": "P00918:100"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 101,
+       "b_iso": 14.09,
+       "label_asym_id": "A",
+       "label_comp_id": "ASP",
+       "label_seq_id": 101,
+       "occupancy": 1,
+       "rscc": 0.976,
+       "uniprot_position": "P00918:101"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 102,
+       "b_iso": 11.69,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 102,
+       "occupancy": 1,
+       "rscc": 0.971,
+       "uniprot_position": "P00918:102"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 103,
+       "b_iso": 12.47,
+       "label_asym_id": "A",
+       "label_comp_id": "GLN",
+       "label_seq_id": 103,
+       "occupancy": 1,
+       "rscc": 0.955,
+       "uniprot_position": "P00918:103"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 104,
+       "b_iso": 6.76,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 104,
+       "occupancy": 1,
+       "rscc": 0.971,
+       "uniprot_position": "P00918:104"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 105,
+       "b_iso": 6.53,
+       "label_asym_id": "A",
+       "label_comp_id": "SER",
+       "label_seq_id": 105,
+       "occupancy": 1,
+       "rscc": 0.986,
+       "uniprot_position": "P00918:105"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 106,
+       "b_iso": 5.28,
+       "label_asym_id": "A",
+       "label_comp_id": "GLU",
+       "label_seq_id": 106,
+       "occupancy": 1,
+       "rscc": 0.97,
+       "uniprot_position": "P00918:106"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 107,
+       "b_iso": 4.92,
+       "label_asym_id": "A",
+       "label_comp_id": "HIS",
+       "label_seq_id": 107,
+       "occupancy": 1,
+       "rscc": 0.96,
+       "uniprot_position": "P00918:107"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 108,
+       "b_iso": 7.15,
+       "label_asym_id": "A",
+       "label_comp_id": "THR",
+       "label_seq_id": 108,
+       "occupancy": 1,
+       "rscc": 0.96,
+       "uniprot_position": "P00918:108"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 109,
+       "b_iso": 9.93,
+       "label_asym_id": "A",
+       "label_comp_id": "VAL",
+       "label_seq_id": 109,
+       "occupancy": 1,
+       "rscc": 0.963,
+       "uniprot_position": "P00918:109"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 110,
+       "b_iso": 12.15,
+       "label_asym_id": "A",
+       "label_comp_id": "ASP",
+       "label_seq_id": 110,
+       "occupancy": 1,
+       "rscc": 0.969,
+       "uniprot_position": "P00918:110"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 111,
+       "b_iso": 19.01,
+       "label_asym_id": "A",
+       "label_comp_id": "LYS",
+       "label_seq_id": 111,
+       "occupancy": 1,
+       "rscc": 0.967,
+       "uniprot_position": "P00918:111"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 112,
+       "b_iso": 15.62,
+       "label_asym_id": "A",
+       "label_comp_id": "LYS",
+       "label_seq_id": 112,
+       "occupancy": 1,
+       "rscc": 0.947,
+       "uniprot_position": "P00918:112"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 113,
+       "b_iso": 15.21,
+       "label_asym_id": "A",
+       "label_comp_id": "LYS",
+       "label_seq_id": 113,
+       "occupancy": 1,
+       "rscc": 0.955,
+       "uniprot_position": "P00918:113"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 114,
+       "b_iso": 10.76,
+       "label_asym_id": "A",
+       "label_comp_id": "TYR",
+       "label_seq_id": 114,
+       "occupancy": 1,
+       "rscc": 0.977,
+       "uniprot_position": "P00918:114"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 115,
+       "b_iso": 7.43,
+       "label_asym_id": "A",
+       "label_comp_id": "ALA",
+       "label_seq_id": 115,
+       "occupancy": 1,
+       "rscc": 0.983,
+       "uniprot_position": "P00918:115"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 116,
+       "b_iso": 4.89,
+       "label_asym_id": "A",
+       "label_comp_id": "ALA",
+       "label_seq_id": 116,
+       "occupancy": 1,
+       "rscc": 0.976,
+       "uniprot_position": "P00918:116"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 117,
+       "b_iso": 5.18,
+       "label_asym_id": "A",
+       "label_comp_id": "GLU",
+       "label_seq_id": 117,
+       "occupancy": 1,
+       "rscc": 0.952,
+       "uniprot_position": "P00918:117"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 118,
+       "b_iso": 4.92,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 118,
+       "occupancy": 1,
+       "rscc": 0.968,
+       "uniprot_position": "P00918:118"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 119,
+       "b_iso": 3.3,
+       "label_asym_id": "A",
+       "label_comp_id": "HIS",
+       "label_seq_id": 119,
+       "occupancy": 1,
+       "rscc": 0.968,
+       "uniprot_position": "P00918:119"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 120,
+       "b_iso": 5.99,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 120,
+       "occupancy": 1,
+       "rscc": 0.963,
+       "uniprot_position": "P00918:120"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 121,
+       "b_iso": 4.42,
+       "label_asym_id": "A",
+       "label_comp_id": "VAL",
+       "label_seq_id": 121,
+       "occupancy": 1,
+       "rscc": 0.969,
+       "uniprot_position": "P00918:121"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 122,
+       "b_iso": 6.07,
+       "label_asym_id": "A",
+       "label_comp_id": "HIS",
+       "label_seq_id": 122,
+       "occupancy": 1,
+       "rscc": 0.972,
+       "uniprot_position": "P00918:122"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 123,
+       "b_iso": 8.21,
+       "label_asym_id": "A",
+       "label_comp_id": "TRP",
+       "label_seq_id": 123,
+       "occupancy": 1,
+       "rscc": 0.971,
+       "uniprot_position": "P00918:123"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 124,
+       "b_iso": 9.4,
+       "label_asym_id": "A",
+       "label_comp_id": "ASN",
+       "label_seq_id": 124,
+       "occupancy": 1,
+       "rscc": 0.975,
+       "uniprot_position": "P00918:124"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 125,
+       "b_iso": 12.75,
+       "label_asym_id": "A",
+       "label_comp_id": "THR",
+       "label_seq_id": 125,
+       "occupancy": 1,
+       "rscc": 0.945,
+       "uniprot_position": "P00918:125"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 127,
+       "b_iso": 21.36,
+       "label_asym_id": "A",
+       "label_comp_id": "LYS",
+       "label_seq_id": 126,
+       "occupancy": 1,
+       "rscc": 0.924,
+       "uniprot_position": "P00918:126"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 128,
+       "b_iso": 13.45,
+       "label_asym_id": "A",
+       "label_comp_id": "TYR",
+       "label_seq_id": 127,
+       "occupancy": 1,
+       "rscc": 0.943,
+       "uniprot_position": "P00918:127"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 129,
+       "b_iso": 13.16,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 128,
+       "occupancy": 1,
+       "rscc": 0.976,
+       "uniprot_position": "P00918:128"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 130,
+       "b_iso": 15.15,
+       "label_asym_id": "A",
+       "label_comp_id": "ASP",
+       "label_seq_id": 129,
+       "occupancy": 1,
+       "rscc": 0.929,
+       "uniprot_position": "P00918:129"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 131,
+       "b_iso": 10.69,
+       "label_asym_id": "A",
+       "label_comp_id": "PHE",
+       "label_seq_id": 130,
+       "occupancy": 1,
+       "rscc": 0.955,
+       "uniprot_position": "P00918:130"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 132,
+       "b_iso": 12.08,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 131,
+       "occupancy": 1,
+       "rscc": 0.959,
+       "uniprot_position": "P00918:131"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 133,
+       "b_iso": 15.77,
+       "label_asym_id": "A",
+       "label_comp_id": "LYS",
+       "label_seq_id": 132,
+       "occupancy": 1,
+       "rscc": 0.945,
+       "uniprot_position": "P00918:132"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 134,
+       "b_iso": 7.71,
+       "label_asym_id": "A",
+       "label_comp_id": "ALA",
+       "label_seq_id": 133,
+       "occupancy": 1,
+       "rscc": 0.966,
+       "uniprot_position": "P00918:133"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 135,
+       "b_iso": 10.22,
+       "label_asym_id": "A",
+       "label_comp_id": "VAL",
+       "label_seq_id": 134,
+       "occupancy": 1,
+       "rscc": 0.947,
+       "uniprot_position": "P00918:134"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 136,
+       "b_iso": 20.43,
+       "label_asym_id": "A",
+       "label_comp_id": "GLN",
+       "label_seq_id": 135,
+       "occupancy": 1,
+       "rscc": 0.939,
+       "uniprot_position": "P00918:135"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 137,
+       "b_iso": 15.12,
+       "label_asym_id": "A",
+       "label_comp_id": "GLN",
+       "label_seq_id": 136,
+       "occupancy": 1,
+       "rscc": 0.946,
+       "uniprot_position": "P00918:136"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 138,
+       "b_iso": 11.76,
+       "label_asym_id": "A",
+       "label_comp_id": "PRO",
+       "label_seq_id": 137,
+       "occupancy": 1,
+       "rscc": 0.916,
+       "uniprot_position": "P00918:137"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 139,
+       "b_iso": 13.79,
+       "label_asym_id": "A",
+       "label_comp_id": "ASP",
+       "label_seq_id": 138,
+       "occupancy": 1,
+       "rscc": 0.965,
+       "uniprot_position": "P00918:138"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 140,
+       "b_iso": 6.93,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 139,
+       "occupancy": 1,
+       "rscc": 0.992,
+       "uniprot_position": "P00918:139"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 141,
+       "b_iso": 8.19,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 140,
+       "occupancy": 1,
+       "rscc": 0.966,
+       "uniprot_position": "P00918:140"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 142,
+       "b_iso": 5.26,
+       "label_asym_id": "A",
+       "label_comp_id": "ALA",
+       "label_seq_id": 141,
+       "occupancy": 1,
+       "rscc": 0.972,
+       "uniprot_position": "P00918:141"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 143,
+       "b_iso": 5.08,
+       "label_asym_id": "A",
+       "label_comp_id": "VAL",
+       "label_seq_id": 142,
+       "occupancy": 1,
+       "rscc": 0.97,
+       "uniprot_position": "P00918:142"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 144,
+       "b_iso": 9.93,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 143,
+       "occupancy": 1,
+       "rscc": 0.964,
+       "uniprot_position": "P00918:143"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 145,
+       "b_iso": 5.59,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 144,
+       "occupancy": 1,
+       "rscc": 0.975,
+       "uniprot_position": "P00918:144"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 146,
+       "b_iso": 6.05,
+       "label_asym_id": "A",
+       "label_comp_id": "ILE",
+       "label_seq_id": 145,
+       "occupancy": 1,
+       "rscc": 0.964,
+       "uniprot_position": "P00918:145"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 147,
+       "b_iso": 6.41,
+       "label_asym_id": "A",
+       "label_comp_id": "PHE",
+       "label_seq_id": 146,
+       "occupancy": 1,
+       "rscc": 0.949,
+       "uniprot_position": "P00918:146"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 148,
+       "b_iso": 6.78,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 147,
+       "occupancy": 1,
+       "rscc": 0.963,
+       "uniprot_position": "P00918:147"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 149,
+       "b_iso": 19.56,
+       "label_asym_id": "A",
+       "label_comp_id": "LYS",
+       "label_seq_id": 148,
+       "occupancy": 1,
+       "rscc": 0.949,
+       "uniprot_position": "P00918:148"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 150,
+       "b_iso": 13.46,
+       "label_asym_id": "A",
+       "label_comp_id": "VAL",
+       "label_seq_id": 149,
+       "occupancy": 1,
+       "rscc": 0.916,
+       "uniprot_position": "P00918:149"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 151,
+       "b_iso": 13.88,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 150,
+       "occupancy": 1,
+       "rscc": 0.97,
+       "uniprot_position": "P00918:150"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 152,
+       "b_iso": 19.18,
+       "label_asym_id": "A",
+       "label_comp_id": "SER",
+       "label_seq_id": 151,
+       "occupancy": 1,
+       "rscc": 0.917,
+       "uniprot_position": "P00918:151"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 153,
+       "b_iso": 14.77,
+       "label_asym_id": "A",
+       "label_comp_id": "ALA",
+       "label_seq_id": 152,
+       "occupancy": 1,
+       "rscc": 0.911,
+       "uniprot_position": "P00918:152"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 154,
+       "b_iso": 17.32,
+       "label_asym_id": "A",
+       "label_comp_id": "LYS",
+       "label_seq_id": 153,
+       "occupancy": 1,
+       "rscc": 0.948,
+       "uniprot_position": "P00918:153"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 155,
+       "b_iso": 18.78,
+       "label_asym_id": "A",
+       "label_comp_id": "PRO",
+       "label_seq_id": 154,
+       "occupancy": 1,
+       "rscc": 0.911,
+       "uniprot_position": "P00918:154"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 156,
+       "b_iso": 16.71,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 155,
+       "occupancy": 1,
+       "rscc": 0.951,
+       "uniprot_position": "P00918:155"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 157,
+       "b_iso": 13.71,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 156,
+       "occupancy": 1,
+       "rscc": 0.959,
+       "uniprot_position": "P00918:156"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 158,
+       "b_iso": 11.66,
+       "label_asym_id": "A",
+       "label_comp_id": "GLN",
+       "label_seq_id": 157,
+       "occupancy": 1,
+       "rscc": 0.962,
+       "uniprot_position": "P00918:157"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 159,
+       "b_iso": 23.92,
+       "label_asym_id": "A",
+       "label_comp_id": "LYS",
+       "label_seq_id": 158,
+       "occupancy": 1,
+       "rscc": 0.936,
+       "uniprot_position": "P00918:158"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 160,
+       "b_iso": 11.93,
+       "label_asym_id": "A",
+       "label_comp_id": "VAL",
+       "label_seq_id": 159,
+       "occupancy": 1,
+       "rscc": 0.954,
+       "uniprot_position": "P00918:159"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 161,
+       "b_iso": 13.52,
+       "label_asym_id": "A",
+       "label_comp_id": "VAL",
+       "label_seq_id": 160,
+       "occupancy": 1,
+       "rscc": 0.95,
+       "uniprot_position": "P00918:160"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 162,
+       "b_iso": 19.78,
+       "label_asym_id": "A",
+       "label_comp_id": "ASP",
+       "label_seq_id": 161,
+       "occupancy": 1,
+       "rscc": 0.935,
+       "uniprot_position": "P00918:161"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 163,
+       "b_iso": 15.48,
+       "label_asym_id": "A",
+       "label_comp_id": "VAL",
+       "label_seq_id": 162,
+       "occupancy": 1,
+       "rscc": 0.965,
+       "uniprot_position": "P00918:162"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 164,
+       "b_iso": 13.6,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 163,
+       "occupancy": 1,
+       "rscc": 0.95,
+       "uniprot_position": "P00918:163"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 165,
+       "b_iso": 21.5,
+       "label_asym_id": "A",
+       "label_comp_id": "ASP",
+       "label_seq_id": 164,
+       "occupancy": 1,
+       "rscc": 0.689,
+       "uniprot_position": "P00918:164"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 166,
+       "b_iso": 18,
+       "label_asym_id": "A",
+       "label_comp_id": "SER",
+       "label_seq_id": 165,
+       "occupancy": 1,
+       "rscc": 0.924,
+       "uniprot_position": "P00918:165"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 167,
+       "b_iso": 11.26,
+       "label_asym_id": "A",
+       "label_comp_id": "ILE",
+       "label_seq_id": 166,
+       "occupancy": 1,
+       "rscc": 0.963,
+       "uniprot_position": "P00918:166"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 168,
+       "b_iso": 18.11,
+       "label_asym_id": "A",
+       "label_comp_id": "LYS",
+       "label_seq_id": 167,
+       "occupancy": 1,
+       "rscc": 0.928,
+       "uniprot_position": "P00918:167"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 169,
+       "b_iso": 12.84,
+       "label_asym_id": "A",
+       "label_comp_id": "THR",
+       "label_seq_id": 168,
+       "occupancy": 1,
+       "rscc": 0.96,
+       "uniprot_position": "P00918:168"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 170,
+       "b_iso": 20.44,
+       "label_asym_id": "A",
+       "label_comp_id": "LYS",
+       "label_seq_id": 169,
+       "occupancy": 1,
+       "rscc": 0.938,
+       "uniprot_position": "P00918:169"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 171,
+       "b_iso": 14.63,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 170,
+       "occupancy": 1,
+       "rscc": 0.946,
+       "uniprot_position": "P00918:170"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 172,
+       "b_iso": 18.44,
+       "label_asym_id": "A",
+       "label_comp_id": "LYS",
+       "label_seq_id": 171,
+       "occupancy": 1,
+       "rscc": 0.956,
+       "uniprot_position": "P00918:171"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 173,
+       "b_iso": 14.53,
+       "label_asym_id": "A",
+       "label_comp_id": "SER",
+       "label_seq_id": 172,
+       "occupancy": 1,
+       "rscc": 0.96,
+       "uniprot_position": "P00918:172"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 174,
+       "b_iso": 12.46,
+       "label_asym_id": "A",
+       "label_comp_id": "ALA",
+       "label_seq_id": 173,
+       "occupancy": 1,
+       "rscc": 0.975,
+       "uniprot_position": "P00918:173"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 175,
+       "b_iso": 20.06,
+       "label_asym_id": "A",
+       "label_comp_id": "ASP",
+       "label_seq_id": 174,
+       "occupancy": 1,
+       "rscc": 0.929,
+       "uniprot_position": "P00918:174"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 176,
+       "b_iso": 11.62,
+       "label_asym_id": "A",
+       "label_comp_id": "PHE",
+       "label_seq_id": 175,
+       "occupancy": 1,
+       "rscc": 0.946,
+       "uniprot_position": "P00918:175"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 177,
+       "b_iso": 11.92,
+       "label_asym_id": "A",
+       "label_comp_id": "THR",
+       "label_seq_id": 176,
+       "occupancy": 1,
+       "rscc": 0.964,
+       "uniprot_position": "P00918:176"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 178,
+       "b_iso": 12.92,
+       "label_asym_id": "A",
+       "label_comp_id": "ASN",
+       "label_seq_id": 177,
+       "occupancy": 1,
+       "rscc": 0.964,
+       "uniprot_position": "P00918:177"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 179,
+       "b_iso": 9.89,
+       "label_asym_id": "A",
+       "label_comp_id": "PHE",
+       "label_seq_id": 178,
+       "occupancy": 1,
+       "rscc": 0.968,
+       "uniprot_position": "P00918:178"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 180,
+       "b_iso": 13.54,
+       "label_asym_id": "A",
+       "label_comp_id": "ASP",
+       "label_seq_id": 179,
+       "occupancy": 1,
+       "rscc": 0.945,
+       "uniprot_position": "P00918:179"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 181,
+       "b_iso": 10.61,
+       "label_asym_id": "A",
+       "label_comp_id": "PRO",
+       "label_seq_id": 180,
+       "occupancy": 1,
+       "rscc": 0.979,
+       "uniprot_position": "P00918:180"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 182,
+       "b_iso": 15.91,
+       "label_asym_id": "A",
+       "label_comp_id": "ARG",
+       "label_seq_id": 181,
+       "occupancy": 1,
+       "rscc": 0.931,
+       "uniprot_position": "P00918:181"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 183,
+       "b_iso": 13.62,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 182,
+       "occupancy": 1,
+       "rscc": 0.901,
+       "uniprot_position": "P00918:182"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 184,
+       "b_iso": 12.66,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 183,
+       "occupancy": 1,
+       "rscc": 0.941,
+       "uniprot_position": "P00918:183"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 185,
+       "b_iso": 12.39,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 184,
+       "occupancy": 1,
+       "rscc": 0.933,
+       "uniprot_position": "P00918:184"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 186,
+       "b_iso": 10.83,
+       "label_asym_id": "A",
+       "label_comp_id": "PRO",
+       "label_seq_id": 185,
+       "occupancy": 1,
+       "rscc": 0.967,
+       "uniprot_position": "P00918:185"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 187,
+       "b_iso": 20.09,
+       "label_asym_id": "A",
+       "label_comp_id": "GLU",
+       "label_seq_id": 186,
+       "occupancy": 1,
+       "rscc": 0.926,
+       "uniprot_position": "P00918:186"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 188,
+       "b_iso": 12.6,
+       "label_asym_id": "A",
+       "label_comp_id": "SER",
+       "label_seq_id": 187,
+       "occupancy": 1,
+       "rscc": 0.944,
+       "uniprot_position": "P00918:187"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 189,
+       "b_iso": 13.28,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 188,
+       "occupancy": 1,
+       "rscc": 0.978,
+       "uniprot_position": "P00918:188"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 190,
+       "b_iso": 15.93,
+       "label_asym_id": "A",
+       "label_comp_id": "ASP",
+       "label_seq_id": 189,
+       "occupancy": 1,
+       "rscc": 0.961,
+       "uniprot_position": "P00918:189"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 191,
+       "b_iso": 8.76,
+       "label_asym_id": "A",
+       "label_comp_id": "TYR",
+       "label_seq_id": 190,
+       "occupancy": 1,
+       "rscc": 0.977,
+       "uniprot_position": "P00918:190"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 192,
+       "b_iso": 8.29,
+       "label_asym_id": "A",
+       "label_comp_id": "TRP",
+       "label_seq_id": 191,
+       "occupancy": 1,
+       "rscc": 0.97,
+       "uniprot_position": "P00918:191"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 193,
+       "b_iso": 6.7,
+       "label_asym_id": "A",
+       "label_comp_id": "THR",
+       "label_seq_id": 192,
+       "occupancy": 1,
+       "rscc": 0.969,
+       "uniprot_position": "P00918:192"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 194,
+       "b_iso": 5.5,
+       "label_asym_id": "A",
+       "label_comp_id": "TYR",
+       "label_seq_id": 193,
+       "occupancy": 1,
+       "rscc": 0.974,
+       "uniprot_position": "P00918:193"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 195,
+       "b_iso": 6.76,
+       "label_asym_id": "A",
+       "label_comp_id": "PRO",
+       "label_seq_id": 194,
+       "occupancy": 1,
+       "rscc": 0.978,
+       "uniprot_position": "P00918:194"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 196,
+       "b_iso": 5.29,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 195,
+       "occupancy": 1,
+       "rscc": 0.969,
+       "uniprot_position": "P00918:195"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 197,
+       "b_iso": 4.84,
+       "label_asym_id": "A",
+       "label_comp_id": "SER",
+       "label_seq_id": 196,
+       "occupancy": 1,
+       "rscc": 0.987,
+       "uniprot_position": "P00918:196"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 198,
+       "b_iso": 6.81,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 197,
+       "occupancy": 1,
+       "rscc": 0.966,
+       "uniprot_position": "P00918:197"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 199,
+       "b_iso": 4.87,
+       "label_asym_id": "A",
+       "label_comp_id": "THR",
+       "label_seq_id": 198,
+       "occupancy": 1,
+       "rscc": 0.965,
+       "uniprot_position": "P00918:198"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 200,
+       "b_iso": 7.32,
+       "label_asym_id": "A",
+       "label_comp_id": "THR",
+       "label_seq_id": 199,
+       "occupancy": 1,
+       "rscc": 0.976,
+       "uniprot_position": "P00918:199"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 201,
+       "b_iso": 8.61,
+       "label_asym_id": "A",
+       "label_comp_id": "PRO",
+       "label_seq_id": 200,
+       "occupancy": 1,
+       "rscc": 0.96,
+       "uniprot_position": "P00918:200"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 202,
+       "b_iso": 9.84,
+       "label_asym_id": "A",
+       "label_comp_id": "PRO",
+       "label_seq_id": 201,
+       "occupancy": 1,
+       "rscc": 0.969,
+       "uniprot_position": "P00918:201"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 203,
+       "b_iso": 6.41,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 202,
+       "occupancy": 1,
+       "rscc": 0.968,
+       "uniprot_position": "P00918:202"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 204,
+       "b_iso": 9.46,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 203,
+       "occupancy": 1,
+       "rscc": 0.975,
+       "uniprot_position": "P00918:203"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 205,
+       "b_iso": 8.86,
+       "label_asym_id": "A",
+       "label_comp_id": "GLU",
+       "label_seq_id": 204,
+       "occupancy": 1,
+       "rscc": 0.957,
+       "uniprot_position": "P00918:204"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 206,
+       "b_iso": 6.7,
+       "label_asym_id": "A",
+       "label_comp_id": "CYS",
+       "label_seq_id": 205,
+       "occupancy": 1,
+       "rscc": 0.992,
+       "uniprot_position": "P00918:205"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 207,
+       "b_iso": 5.92,
+       "label_asym_id": "A",
+       "label_comp_id": "VAL",
+       "label_seq_id": 206,
+       "occupancy": 1,
+       "rscc": 0.967,
+       "uniprot_position": "P00918:206"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 208,
+       "b_iso": 7.28,
+       "label_asym_id": "A",
+       "label_comp_id": "THR",
+       "label_seq_id": 207,
+       "occupancy": 1,
+       "rscc": 0.963,
+       "uniprot_position": "P00918:207"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 209,
+       "b_iso": 5.43,
+       "label_asym_id": "A",
+       "label_comp_id": "TRP",
+       "label_seq_id": 208,
+       "occupancy": 1,
+       "rscc": 0.964,
+       "uniprot_position": "P00918:208"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 210,
+       "b_iso": 7.32,
+       "label_asym_id": "A",
+       "label_comp_id": "ILE",
+       "label_seq_id": 209,
+       "occupancy": 1,
+       "rscc": 0.959,
+       "uniprot_position": "P00918:209"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 211,
+       "b_iso": 5.75,
+       "label_asym_id": "A",
+       "label_comp_id": "VAL",
+       "label_seq_id": 210,
+       "occupancy": 1,
+       "rscc": 0.949,
+       "uniprot_position": "P00918:210"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 212,
+       "b_iso": 8.03,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 211,
+       "occupancy": 1,
+       "rscc": 0.965,
+       "uniprot_position": "P00918:211"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 213,
+       "b_iso": 16.14,
+       "label_asym_id": "A",
+       "label_comp_id": "LYS",
+       "label_seq_id": 212,
+       "occupancy": 1,
+       "rscc": 0.948,
+       "uniprot_position": "P00918:212"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 214,
+       "b_iso": 14,
+       "label_asym_id": "A",
+       "label_comp_id": "GLU",
+       "label_seq_id": 213,
+       "occupancy": 1,
+       "rscc": 0.968,
+       "uniprot_position": "P00918:213"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 215,
+       "b_iso": 10.5,
+       "label_asym_id": "A",
+       "label_comp_id": "PRO",
+       "label_seq_id": 214,
+       "occupancy": 1,
+       "rscc": 0.96,
+       "uniprot_position": "P00918:214"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 216,
+       "b_iso": 9.61,
+       "label_asym_id": "A",
+       "label_comp_id": "ILE",
+       "label_seq_id": 215,
+       "occupancy": 1,
+       "rscc": 0.947,
+       "uniprot_position": "P00918:215"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 217,
+       "b_iso": 16.66,
+       "label_asym_id": "A",
+       "label_comp_id": "SER",
+       "label_seq_id": 216,
+       "occupancy": 1,
+       "rscc": 0.944,
+       "uniprot_position": "P00918:216"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 218,
+       "b_iso": 11.68,
+       "label_asym_id": "A",
+       "label_comp_id": "VAL",
+       "label_seq_id": 217,
+       "occupancy": 1,
+       "rscc": 0.936,
+       "uniprot_position": "P00918:217"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 219,
+       "b_iso": 12.26,
+       "label_asym_id": "A",
+       "label_comp_id": "SER",
+       "label_seq_id": 218,
+       "occupancy": 1,
+       "rscc": 0.969,
+       "uniprot_position": "P00918:218"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 220,
+       "b_iso": 17.32,
+       "label_asym_id": "A",
+       "label_comp_id": "SER",
+       "label_seq_id": 219,
+       "occupancy": 1,
+       "rscc": 0.929,
+       "uniprot_position": "P00918:219"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 221,
+       "b_iso": 20.88,
+       "label_asym_id": "A",
+       "label_comp_id": "GLU",
+       "label_seq_id": 220,
+       "occupancy": 1,
+       "rscc": 0.937,
+       "uniprot_position": "P00918:220"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 222,
+       "b_iso": 11.26,
+       "label_asym_id": "A",
+       "label_comp_id": "GLN",
+       "label_seq_id": 221,
+       "occupancy": 1,
+       "rscc": 0.961,
+       "uniprot_position": "P00918:221"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 223,
+       "b_iso": 14.07,
+       "label_asym_id": "A",
+       "label_comp_id": "VAL",
+       "label_seq_id": 222,
+       "occupancy": 1,
+       "rscc": 0.954,
+       "uniprot_position": "P00918:222"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 224,
+       "b_iso": 18.81,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 223,
+       "occupancy": 1,
+       "rscc": 0.943,
+       "uniprot_position": "P00918:223"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 225,
+       "b_iso": 19.62,
+       "label_asym_id": "A",
+       "label_comp_id": "LYS",
+       "label_seq_id": 224,
+       "occupancy": 1,
+       "rscc": 0.933,
+       "uniprot_position": "P00918:224"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 226,
+       "b_iso": 11.62,
+       "label_asym_id": "A",
+       "label_comp_id": "PHE",
+       "label_seq_id": 225,
+       "occupancy": 1,
+       "rscc": 0.962,
+       "uniprot_position": "P00918:225"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 227,
+       "b_iso": 11.6,
+       "label_asym_id": "A",
+       "label_comp_id": "ARG",
+       "label_seq_id": 226,
+       "occupancy": 1,
+       "rscc": 0.966,
+       "uniprot_position": "P00918:226"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 228,
+       "b_iso": 22.59,
+       "label_asym_id": "A",
+       "label_comp_id": "LYS",
+       "label_seq_id": 227,
+       "occupancy": 1,
+       "rscc": 0.954,
+       "uniprot_position": "P00918:227"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 229,
+       "b_iso": 12.27,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 228,
+       "occupancy": 1,
+       "rscc": 0.953,
+       "uniprot_position": "P00918:228"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 230,
+       "b_iso": 14.32,
+       "label_asym_id": "A",
+       "label_comp_id": "ASN",
+       "label_seq_id": 229,
+       "occupancy": 1,
+       "rscc": 0.975,
+       "uniprot_position": "P00918:229"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 231,
+       "b_iso": 11.5,
+       "label_asym_id": "A",
+       "label_comp_id": "PHE",
+       "label_seq_id": 230,
+       "occupancy": 1,
+       "rscc": 0.947,
+       "uniprot_position": "P00918:230"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 232,
+       "b_iso": 14.95,
+       "label_asym_id": "A",
+       "label_comp_id": "ASN",
+       "label_seq_id": 231,
+       "occupancy": 1,
+       "rscc": 0.954,
+       "uniprot_position": "P00918:231"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 233,
+       "b_iso": 16.75,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 232,
+       "occupancy": 1,
+       "rscc": 0.966,
+       "uniprot_position": "P00918:232"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 234,
+       "b_iso": 25.32,
+       "label_asym_id": "A",
+       "label_comp_id": "GLU",
+       "label_seq_id": 233,
+       "occupancy": 1,
+       "rscc": 0.932,
+       "uniprot_position": "P00918:233"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 235,
+       "b_iso": 29.77,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 234,
+       "occupancy": 1,
+       "rscc": 0.876,
+       "uniprot_position": "P00918:234"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 236,
+       "b_iso": 27.63,
+       "label_asym_id": "A",
+       "label_comp_id": "GLU",
+       "label_seq_id": 235,
+       "occupancy": 1,
+       "rscc": 0.895,
+       "uniprot_position": "P00918:235"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 237,
+       "b_iso": 23.48,
+       "label_asym_id": "A",
+       "label_comp_id": "PRO",
+       "label_seq_id": 236,
+       "occupancy": 1,
+       "rscc": 0.873,
+       "uniprot_position": "P00918:236"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 238,
+       "b_iso": 24.25,
+       "label_asym_id": "A",
+       "label_comp_id": "GLU",
+       "label_seq_id": 237,
+       "occupancy": 1,
+       "rscc": 0.912,
+       "uniprot_position": "P00918:237"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 239,
+       "b_iso": 22.59,
+       "label_asym_id": "A",
+       "label_comp_id": "GLU",
+       "label_seq_id": 238,
+       "occupancy": 1,
+       "rscc": 0.918,
+       "uniprot_position": "P00918:238"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 240,
+       "b_iso": 14.91,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 239,
+       "occupancy": 1,
+       "rscc": 0.975,
+       "uniprot_position": "P00918:239"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 241,
+       "b_iso": 9.09,
+       "label_asym_id": "A",
+       "label_comp_id": "MET",
+       "label_seq_id": 240,
+       "occupancy": 1,
+       "rscc": 0.981,
+       "uniprot_position": "P00918:240"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 242,
+       "b_iso": 8.98,
+       "label_asym_id": "A",
+       "label_comp_id": "VAL",
+       "label_seq_id": 241,
+       "occupancy": 1,
+       "rscc": 0.967,
+       "uniprot_position": "P00918:241"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 243,
+       "b_iso": 7.25,
+       "label_asym_id": "A",
+       "label_comp_id": "ASP",
+       "label_seq_id": 242,
+       "occupancy": 1,
+       "rscc": 0.972,
+       "uniprot_position": "P00918:242"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 244,
+       "b_iso": 7.19,
+       "label_asym_id": "A",
+       "label_comp_id": "ASN",
+       "label_seq_id": 243,
+       "occupancy": 1,
+       "rscc": 0.986,
+       "uniprot_position": "P00918:243"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 245,
+       "b_iso": 8.52,
+       "label_asym_id": "A",
+       "label_comp_id": "TRP",
+       "label_seq_id": 244,
+       "occupancy": 1,
+       "rscc": 0.959,
+       "uniprot_position": "P00918:244"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 246,
+       "b_iso": 7.39,
+       "label_asym_id": "A",
+       "label_comp_id": "ARG",
+       "label_seq_id": 245,
+       "occupancy": 1,
+       "rscc": 0.968,
+       "uniprot_position": "P00918:245"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 247,
+       "b_iso": 11.84,
+       "label_asym_id": "A",
+       "label_comp_id": "PRO",
+       "label_seq_id": 246,
+       "occupancy": 1,
+       "rscc": 0.963,
+       "uniprot_position": "P00918:246"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 248,
+       "b_iso": 10.41,
+       "label_asym_id": "A",
+       "label_comp_id": "ALA",
+       "label_seq_id": 247,
+       "occupancy": 1,
+       "rscc": 0.978,
+       "uniprot_position": "P00918:247"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 249,
+       "b_iso": 10.89,
+       "label_asym_id": "A",
+       "label_comp_id": "GLN",
+       "label_seq_id": 248,
+       "occupancy": 1,
+       "rscc": 0.965,
+       "uniprot_position": "P00918:248"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 250,
+       "b_iso": 14.33,
+       "label_asym_id": "A",
+       "label_comp_id": "PRO",
+       "label_seq_id": 249,
+       "occupancy": 1,
+       "rscc": 0.943,
+       "uniprot_position": "P00918:249"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 251,
+       "b_iso": 14.47,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 250,
+       "occupancy": 1,
+       "rscc": 0.968,
+       "uniprot_position": "P00918:250"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 252,
+       "b_iso": 21.09,
+       "label_asym_id": "A",
+       "label_comp_id": "LYS",
+       "label_seq_id": 251,
+       "occupancy": 1,
+       "rscc": 0.938,
+       "uniprot_position": "P00918:251"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 253,
+       "b_iso": 31.74,
+       "label_asym_id": "A",
+       "label_comp_id": "ASN",
+       "label_seq_id": 252,
+       "occupancy": 1,
+       "rscc": 0.784,
+       "uniprot_position": "P00918:252"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 254,
+       "b_iso": 11.31,
+       "label_asym_id": "A",
+       "label_comp_id": "ARG",
+       "label_seq_id": 253,
+       "occupancy": 1,
+       "rscc": 0.924,
+       "uniprot_position": "P00918:253"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 255,
+       "b_iso": 25.48,
+       "label_asym_id": "A",
+       "label_comp_id": "GLN",
+       "label_seq_id": 254,
+       "occupancy": 1,
+       "rscc": 0.875,
+       "uniprot_position": "P00918:254"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 256,
+       "b_iso": 13.78,
+       "label_asym_id": "A",
+       "label_comp_id": "ILE",
+       "label_seq_id": 255,
+       "occupancy": 1,
+       "rscc": 0.98,
+       "uniprot_position": "P00918:255"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 257,
+       "b_iso": 19.43,
+       "label_asym_id": "A",
+       "label_comp_id": "LYS",
+       "label_seq_id": 256,
+       "occupancy": 1,
+       "rscc": 0.954,
+       "uniprot_position": "P00918:256"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 258,
+       "b_iso": 11.69,
+       "label_asym_id": "A",
+       "label_comp_id": "ALA",
+       "label_seq_id": 257,
+       "occupancy": 1,
+       "rscc": 0.976,
+       "uniprot_position": "P00918:257"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 259,
+       "b_iso": 12.49,
+       "label_asym_id": "A",
+       "label_comp_id": "SER",
+       "label_seq_id": 258,
+       "occupancy": 1,
+       "rscc": 0.974,
+       "uniprot_position": "P00918:258"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 260,
+       "b_iso": 17.11,
+       "label_asym_id": "A",
+       "label_comp_id": "PHE",
+       "label_seq_id": 259,
+       "occupancy": 1,
+       "rscc": 0.934,
+       "uniprot_position": "P00918:259"
+      },
+      {
+       "auth_asym_id": "B",
+       "auth_seq_id": 261,
+       "b_iso": 32.87,
+       "label_asym_id": "A",
+       "label_comp_id": "LYS",
+       "label_seq_id": 260,
+       "occupancy": 1,
+       "rscc": 0.739,
+       "uniprot_position": "P00918:260"
+      }
+     ],
+     "revision_number": 3,
+     "thumbnail_image_url": null,
+     "title": "Deposited model",
+     "updated_at": "2026-09-23T06:04:09.828219Z"
+    },
+    "id": "dpdb_llq1s674_m_001",
+    "type": "models"
+   }
+  },
+  "entries/dpdb_llq1s674/models/dpdb_llq1s674_m_001/artifacts": {
+   "data": [
+    {
+     "attributes": {
+      "checksum": {
+       "checked_at": "2026-10-31T05:15:30.399774Z",
+       "copy_status": "copied",
+       "sha256": "fcc5e73b81ce2fe1da2c843156b864733726b7ab8539cdfefd908f8e87b68cac",
+       "size_bytes": 2542291,
+       "status": "verified",
+       "stored_uri": "https://files.dynamicpdb.com/dpdb_llq1s674/models/dpdb_llq1s674_m_004/artifacts/5de7f537-b992-415a-bb31-ad197b0be96f/4n0x-sf.cif"
+      },
+      "created_at": "2026-08-10T19:38:57.477431Z",
+      "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+      "format": "structure_factors_cif",
+      "id": "adb61a4b-9fb2-42c0-8ecf-18c42cfb6b8e",
+      "level": "L1",
+      "metadata": {},
+      "name": "4n0x-sf.cif",
+      "sha256": "fcc5e73b81ce2fe1da2c843156b864733726b7ab8539cdfefd908f8e87b68cac",
+      "size_bytes": 2542291,
+      "type": "structure_factors",
+      "uri": "/bundled/4N0X/4N0X-sf.cif",
+      "source_uri": "https://files.rcsb.org/download/4N0X-sf.cif"
+     },
+     "id": "adb61a4b-9fb2-42c0-8ecf-18c42cfb6b8e",
+     "type": "artifacts"
+    },
+    {
+     "attributes": {
+      "checksum": {
+       "checked_at": "2026-10-31T19:06:30.889033Z",
+       "copy_status": "copied",
+       "sha256": "fc30aebe0eda53cce6efab606ea7771f0a524194af888feb4ecc88839cc583cf",
+       "size_bytes": 285606,
+       "status": "verified",
+       "stored_uri": "https://files.dynamicpdb.com/dpdb_llq1s674/models/dpdb_llq1s674_m_001/artifacts/ea0c7636-0957-4815-86fb-7b3222b8bb73/4n0x.cif"
+      },
+      "created_at": "2026-08-10T19:38:57.477431Z",
+      "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+      "format": "cif",
+      "id": "ea0c7636-0957-4815-86fb-7b3222b8bb73",
+      "level": "L2",
+      "metadata": {},
+      "name": "4n0x.cif",
+      "sha256": "fc30aebe0eda53cce6efab606ea7771f0a524194af888feb4ecc88839cc583cf",
+      "size_bytes": 285606,
+      "type": "model",
+      "uri": "/bundled/4N0X/4N0X.cif",
+      "source_uri": "https://files.rcsb.org/download/4N0X.cif"
+     },
+     "id": "ea0c7636-0957-4815-86fb-7b3222b8bb73",
+     "type": "artifacts"
+    }
+   ],
+   "meta": {
+    "relations": [
+     {
+      "artifact_id": "adb61a4b-9fb2-42c0-8ecf-18c42cfb6b8e",
+      "direction": "input",
+      "position": null,
+      "run_id": "4f1a7b34-33d5-447a-94b3-7c9d5873f4ef"
+     },
+     {
+      "artifact_id": "ea0c7636-0957-4815-86fb-7b3222b8bb73",
+      "direction": "output",
+      "position": null,
+      "run_id": "4f1a7b34-33d5-447a-94b3-7c9d5873f4ef"
+     }
+    ],
+    "runs": [
+     {
+      "command": null,
+      "created_at": "2026-08-10T19:38:57.477431Z",
+      "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+      "finished_at": null,
+      "id": "4f1a7b34-33d5-447a-94b3-7c9d5873f4ef",
+      "metadata": {},
+      "name": "PHENIX",
+      "parameters": {},
+      "software_name": "PHENIX",
+      "software_version": "1.8.2_1309)",
+      "started_at": null,
+      "updated_at": "2026-08-10T19:38:57.477431Z"
+     }
+    ]
+   }
+  }
+ }
+}

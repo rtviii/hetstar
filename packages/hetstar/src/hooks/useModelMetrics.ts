@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Track } from "@dynamic-pdb/hetkit/metrics";
 import type { AtomTable } from "@dynamic-pdb/hetkit/model";
 import { METRIC_UI, type MetricId } from "../components/compare/metrics";
-import { afterPaint } from "../lib/lab/after-paint";
+import type { ComputeWorker } from "../lib/lab/compute-worker";
 import { crystalOf, symmetryOperatorsAround } from "../lib/molstar/crystal";
 import { memberTablesOf } from "../lib/lab/model-bundle";
 import {
@@ -58,6 +58,8 @@ export function useModelMetrics(args: {
   catalogued: boolean;
   bundles: ModelBundles;
   stored: ReadonlyMap<string, StoredTracks | null>;
+  /** per model, the metrics not offered for it and why */
+  withheld: ReadonlyMap<string, Partial<Record<MetricId, string>>>;
   primary: PrimaryModel | null;
   /** the model every pair metric compares against */
   referenceId: string | null;
@@ -66,11 +68,13 @@ export function useModelMetrics(args: {
   maps: MapSamplers;
   /** resolution limit of the entry's data in A */
   resolution: number | null;
+  /** where the metrics computed on request run; the caller owns it */
+  worker: ComputeWorker;
 }): ModelMetrics {
-  const { entryId, catalogued, bundles, stored, primary, referenceId, comparedIds, maps, resolution } = args;
+  const { entryId, catalogued, bundles, stored, withheld, primary, referenceId, comparedIds, maps, resolution, worker } = args;
   // a fresh engine per entry, so tracks of the previous entry are not kept alive
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const engine = useMemo(() => createMetricEngine(), [entryId]);
+  const engine = useMemo(() => createMetricEngine(worker), [entryId, worker]);
   const bundleStates = bundles.states;
 
   // on-request metrics: which are being computed, and a count that moves when one lands or goes
@@ -102,6 +106,7 @@ export function useModelMetrics(args: {
           symmetry: symmetryFor(modelId, primary.table),
           stored: storedTracks,
           local: primary.local,
+          withheld: withheld.get(modelId),
         };
       }
       const state = bundleStates.get(modelId);
@@ -115,6 +120,7 @@ export function useModelMetrics(args: {
           ? { count: bundle.ensemble.modelCount, key: bundle.file, tables: () => memberTablesOf(bundle) }
           : null,
         stored: storedTracks,
+        withheld: withheld.get(modelId),
       };
     };
     const compared = comparedIds.map(inputsFor).filter((inputs): inputs is ModelInputs => inputs !== null);
@@ -126,7 +132,7 @@ export function useModelMetrics(args: {
     });
 
     return { inputsFor, contextFor };
-  }, [catalogued, bundleStates, stored, primary, referenceId, comparedIds, maps, resolution]);
+  }, [catalogued, bundleStates, stored, withheld, primary, referenceId, comparedIds, maps, resolution]);
 
   const accessRef = useRef(access);
   useEffect(() => {
@@ -137,16 +143,23 @@ export function useModelMetrics(args: {
     (modelId: string, metricId: MetricId) => {
       const key = `${modelId}|${metricId}`;
       setComputing((previous) => new Set(previous).add(key));
-      afterPaint(() => {
-        const model = accessRef.current.inputsFor(modelId);
-        if (model) engine.compute(metricId, model, accessRef.current.contextFor(modelId));
-        setComputing((previous) => {
-          const next = new Set(previous);
-          next.delete(key);
-          return next;
+      const model = accessRef.current.inputsFor(modelId);
+      // on the compute worker: nothing here waits on it, and a failure leaves the metric
+      // as it was (not computed)
+      const run = model ? engine.compute(metricId, model, accessRef.current.contextFor(modelId)) : Promise.resolve(null);
+      void run
+        .catch((e) => {
+          // an abort is the worker going with its entry: nothing failed
+          if (!(e instanceof Error && e.name === "AbortError")) console.error(`computing ${metricId} failed:`, e);
+        })
+        .finally(() => {
+          setComputing((previous) => {
+            const next = new Set(previous);
+            next.delete(key);
+            return next;
+          });
+          setRevision((count) => count + 1);
         });
-        setRevision((count) => count + 1);
-      });
     },
     [engine],
   );

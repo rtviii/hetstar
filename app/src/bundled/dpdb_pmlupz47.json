@@ -1,0 +1,3415 @@
+{
+ "about": "Dynamic PDB dpdb_pmlupz47 (PDB 7BCX) as https://dynamicpdb.com/api/v1 answered on 2026-11-30; written by app/scripts/bundle-entry.mjs, not by hand",
+ "pdb": "7BCX",
+ "responses": {
+  "entries/dpdb_pmlupz47": {
+   "data": {
+    "attributes": {
+     "cofactors": [
+      "NA"
+     ],
+     "created_at": "2026-10-02T03:19:46.253645Z",
+     "crystallography": {
+      "crystals": [
+       {
+        "diffractions": [
+         {
+          "id": "1",
+          "temperature_kelvin": 100
+         }
+        ],
+        "growth": {
+         "ph": 4.6,
+         "temperature_kelvin": 289
+        },
+        "id": "1"
+       }
+      ]
+     },
+     "depositor_polymer_entities": [],
+     "external_refs": {
+      "pdb": "7BCX"
+     },
+     "field_sources": null,
+     "ligands": [
+      "CL",
+      "IMD",
+      "RU"
+     ],
+     "method": "X-ray crystallography",
+     "polymer_entities": [
+      {
+       "created_at": "2026-10-02T03:19:46.253645Z",
+       "description": "Lysozyme",
+       "id": "ff7ca061-e7d6-42d0-bc14-804b316aeed8",
+       "label_entity_id": "1",
+       "mutations": [],
+       "source_organisms": [
+        {
+         "ncbi_taxonomy_id": 9031,
+         "scientific_name": "Gallus gallus"
+        }
+       ],
+       "uniprot_mappings": [
+        {
+         "accession": "P00698",
+         "source": "sifts",
+         "unp_release": "2026_03"
+        }
+       ]
+      }
+     ],
+     "published_at": "2026-10-02T03:19:46.253933Z",
+     "resolution": 1.06,
+     "revision_number": 4,
+     "space_group": "P 43 21 2",
+     "thumbnail_image_url": "https://files.dynamicpdb.com/b13bb505-9397-4756-906a-148f4629c561/artifacts/9efa3814-ba51-4665-ad83-9b2be6bfa138/7bcx_assembly-1.jpeg",
+     "title": "The adduct of NAMI-A with Hen Egg White Lysozyme at 8 hours.",
+     "updated_at": "2026-10-02T03:19:46.253933Z"
+    },
+    "id": "dpdb_pmlupz47",
+    "relationships": {
+     "created_by": {
+      "data": {
+       "id": "00000000-0000-0000-0000-000000000001",
+       "type": "users"
+      }
+     },
+     "protein_sequences": {
+      "data": [
+       {
+        "id": "ad740f69-c544-466e-8811-d47b1cb6d4ae",
+        "type": "protein_sequences"
+       }
+      ]
+     }
+    },
+    "type": "entries"
+   },
+   "included": [
+    {
+     "attributes": {
+      "created_at": "2026-08-11T22:51:20.773115Z",
+      "header": "7BCX_1|Chain A|Lysozyme|Gallus gallus (9031)",
+      "record_index": 0,
+      "sequence": "KVFGRCELAAAMKRHGLDNYRGYSLGNWVCAAKFESNFNTQATNRNTDGSTDYGILQINSRWWCNDGRTPGSRNLCNIPCSALLSSDITASVNCAKKIVSDGNGMNAWVAWRNRCKGTDVQAWIRGCRL"
+     },
+     "id": "ad740f69-c544-466e-8811-d47b1cb6d4ae",
+     "relationships": {
+      "source_artifact": {
+       "data": {
+        "id": "92c73281-6571-495f-bda8-382f483bdfe6",
+        "type": "artifacts"
+       }
+      }
+     },
+     "type": "protein_sequences"
+    }
+   ]
+  },
+  "entries/dpdb_pmlupz47/models": {
+   "data": [
+    {
+     "attributes": {
+      "created_at": "2026-08-11T22:51:26.712823Z",
+      "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+      "entry_id": "dpdb_pmlupz47",
+      "id": "dpdb_pmlupz47_m_002",
+      "idempotency_key": null,
+      "metadata": {
+       "altloc_fraction": 0.03875968992248062,
+       "atom_count": 1195,
+       "authors": null,
+       "cofactors": null,
+       "ligands": [
+        "CL",
+        "DMS",
+        "IMD",
+        "NA",
+        "RU"
+       ],
+       "model_type": "Multiconformer",
+       "modeled_residues": 129,
+       "purpose": "Refinement",
+       "unique_protein_chains": 1
+      },
+      "metrics": [
+       {
+        "created_at": "2026-08-11T22:51:26.712823Z",
+        "id": "12b92516-7e1d-4579-b62b-a3638652899a",
+        "key": "r_free",
+        "run_id": null,
+        "software_name": null,
+        "software_version": null,
+        "value": 0.2279
+       },
+       {
+        "created_at": "2026-08-11T22:51:26.712823Z",
+        "id": "854820ce-0979-492b-be78-1125752d0ec4",
+        "key": "r_work",
+        "run_id": null,
+        "software_name": null,
+        "software_version": null,
+        "value": 0.2106
+       },
+       {
+        "created_at": "2026-09-11T04:18:11.538663Z",
+        "id": "e1f971cb-5a4a-4b76-a69d-31632b300675",
+        "key": "clashscore",
+        "run_id": null,
+        "software_name": null,
+        "software_version": null,
+        "value": 6.7
+       },
+       {
+        "created_at": "2026-09-11T04:18:11.538663Z",
+        "id": "f9c2a3a8-2704-489f-8c4d-158d4c010b9a",
+        "key": "ramachandran_outliers",
+        "run_id": null,
+        "software_name": null,
+        "software_version": null,
+        "value": 0
+       }
+      ],
+      "primary_artifact_id": "ad3cbba8-aa94-4d46-bc60-b2e4d3db6778",
+      "published_at": "2026-08-11T22:51:26.712823Z",
+      "revision_number": 1,
+      "thumbnail_image_url": null,
+      "title": "Rerefined model",
+      "updated_at": "2026-09-11T04:18:11.538663Z"
+     },
+     "id": "dpdb_pmlupz47_m_002",
+     "type": "models"
+    },
+    {
+     "attributes": {
+      "created_at": "2026-08-11T22:52:31.967186Z",
+      "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+      "entry_id": "dpdb_pmlupz47",
+      "id": "dpdb_pmlupz47_m_003",
+      "idempotency_key": null,
+      "metadata": {
+       "altloc_fraction": 0,
+       "atom_count": 113561,
+       "authors": null,
+       "cofactors": null,
+       "ligands": [
+        "CL",
+        "DMS",
+        "IMD",
+        "NA",
+        "RU"
+       ],
+       "model_type": "Ensemble",
+       "modeled_residues": 129,
+       "purpose": "Refinement",
+       "unique_protein_chains": 1
+      },
+      "metrics": [
+       {
+        "created_at": "2026-08-11T22:52:31.967186Z",
+        "id": "24f483e1-bcea-4cbd-a3fa-a96b715290bb",
+        "key": "r_work",
+        "run_id": null,
+        "software_name": null,
+        "software_version": null,
+        "value": 0.196
+       },
+       {
+        "created_at": "2026-08-11T22:52:31.967186Z",
+        "id": "8a319884-6e30-4dfe-9fe3-6a39c210b456",
+        "key": "r_free",
+        "run_id": null,
+        "software_name": null,
+        "software_version": null,
+        "value": 0.2107
+       }
+      ],
+      "primary_artifact_id": "62212221-c5bd-434f-8390-889a4daa03d7",
+      "published_at": "2026-08-11T22:52:31.967186Z",
+      "revision_number": 1,
+      "thumbnail_image_url": null,
+      "title": "Ensemble refinement model",
+      "updated_at": "2026-09-11T04:18:14.382614Z"
+     },
+     "id": "dpdb_pmlupz47_m_003",
+     "type": "models"
+    },
+    {
+     "attributes": {
+      "created_at": "2026-08-11T22:52:34.185915Z",
+      "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+      "entry_id": "dpdb_pmlupz47",
+      "id": "dpdb_pmlupz47_m_004",
+      "idempotency_key": null,
+      "metadata": {
+       "altloc_fraction": 0.8217054263565892,
+       "atom_count": 2321,
+       "authors": null,
+       "cofactors": null,
+       "ligands": [
+        "CL",
+        "DMS",
+        "IMD",
+        "NA",
+        "RU"
+       ],
+       "model_type": "Multiconformer",
+       "modeled_residues": 129,
+       "purpose": "Model Building",
+       "unique_protein_chains": 1
+      },
+      "metrics": [
+       {
+        "created_at": "2026-08-11T22:52:34.185915Z",
+        "id": "90390e20-711d-4841-9ec4-bb7956cbe2b0",
+        "key": "r_work",
+        "run_id": null,
+        "software_name": null,
+        "software_version": null,
+        "value": 0.1886
+       },
+       {
+        "created_at": "2026-08-11T22:52:34.185915Z",
+        "id": "e214e52d-fc15-4d0b-b3f7-4fbdfa5a8ac2",
+        "key": "r_free",
+        "run_id": null,
+        "software_name": null,
+        "software_version": null,
+        "value": 0.2142
+       }
+      ],
+      "primary_artifact_id": "9b908dfe-cbec-4222-96c8-9bda5af1a802",
+      "published_at": "2026-08-11T22:52:34.185915Z",
+      "revision_number": 1,
+      "thumbnail_image_url": null,
+      "title": "qFit model",
+      "updated_at": "2026-09-11T04:18:11.926627Z"
+     },
+     "id": "dpdb_pmlupz47_m_004",
+     "type": "models"
+    },
+    {
+     "attributes": {
+      "created_at": "2026-09-23T16:39:47.302325Z",
+      "created_by": "00000000-0000-0000-0000-000000000001",
+      "entry_id": "dpdb_pmlupz47",
+      "id": "dpdb_pmlupz47_m_001",
+      "idempotency_key": null,
+      "metadata": {
+       "atom_count": 1206,
+       "authors": [
+        "Chiniadis, L.",
+        "Giastas, P.",
+        "Bratsos, I.",
+        "Papakyriakou, A."
+       ],
+       "cofactors": null,
+       "external_refs": {
+        "pdb": "7BCX"
+       },
+       "ligands": [
+        "DMS",
+        "IMD",
+        "NA",
+        "RU"
+       ],
+       "model_type": "Deposited",
+       "modeled_residues": 129,
+       "purpose": "Reference",
+       "unique_protein_chains": 1,
+       "unmodeled_fraction": 0
+      },
+      "metrics": [
+       {
+        "created_at": "2026-09-09T18:49:00.492729Z",
+        "id": "367b5866-85b5-428a-8c0c-2116148c8bc8",
+        "key": "clashscore",
+        "run_id": null,
+        "software_name": "wwPDB validation pipeline",
+        "software_version": null,
+        "value": 11.3
+       },
+       {
+        "created_at": "2026-09-09T18:49:00.492729Z",
+        "id": "59472e12-ce4d-4b30-a8d8-c73b21aa6db1",
+        "key": "r_work",
+        "run_id": null,
+        "software_name": "PHENIX",
+        "software_version": "(1.14_3260)",
+        "value": 0.1611
+       },
+       {
+        "created_at": "2026-09-09T18:49:00.492729Z",
+        "id": "7d17b561-18b6-47e9-a1f6-cb70fc116019",
+        "key": "r_free",
+        "run_id": null,
+        "software_name": "PHENIX",
+        "software_version": "(1.14_3260)",
+        "value": 0.1845
+       },
+       {
+        "created_at": "2026-09-09T18:49:00.492729Z",
+        "id": "d3716de0-972c-48aa-9dea-055310b7aa42",
+        "key": "ramachandran_outliers",
+        "run_id": null,
+        "software_name": "wwPDB validation pipeline",
+        "software_version": null,
+        "value": 0
+       }
+      ],
+      "primary_artifact_id": "57b5d147-cc3a-4684-986c-41b3d934ff68",
+      "published_at": "2026-09-23T16:39:47.302515Z",
+      "revision_number": 3,
+      "thumbnail_image_url": null,
+      "title": "Deposited model",
+      "updated_at": "2026-09-23T16:39:47.302515Z"
+     },
+     "id": "dpdb_pmlupz47_m_001",
+     "type": "models"
+    }
+   ]
+  },
+  "entries/dpdb_pmlupz47/models/dpdb_pmlupz47_m_002": {
+   "data": {
+    "attributes": {
+     "created_at": "2026-08-11T22:51:26.712823Z",
+     "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+     "entry_id": "dpdb_pmlupz47",
+     "field_sources": null,
+     "flagged_for_review": false,
+     "id": "dpdb_pmlupz47_m_002",
+     "idempotency_key": null,
+     "metadata": {
+      "altloc_fraction": 0.03875968992248062,
+      "atom_count": 1195,
+      "authors": null,
+      "cofactors": null,
+      "ligands": [
+       "CL",
+       "DMS",
+       "IMD",
+       "NA",
+       "RU"
+      ],
+      "model_type": "Multiconformer",
+      "modeled_residues": 129,
+      "purpose": "Refinement",
+      "unique_protein_chains": 1
+     },
+     "metrics": [
+      {
+       "created_at": "2026-08-11T22:51:26.712823Z",
+       "id": "12b92516-7e1d-4579-b62b-a3638652899a",
+       "key": "r_free",
+       "run_id": null,
+       "software_name": null,
+       "software_version": null,
+       "value": 0.2279
+      },
+      {
+       "created_at": "2026-08-11T22:51:26.712823Z",
+       "id": "854820ce-0979-492b-be78-1125752d0ec4",
+       "key": "r_work",
+       "run_id": null,
+       "software_name": null,
+       "software_version": null,
+       "value": 0.2106
+      },
+      {
+       "created_at": "2026-09-11T04:18:11.538663Z",
+       "id": "e1f971cb-5a4a-4b76-a69d-31632b300675",
+       "key": "clashscore",
+       "run_id": null,
+       "software_name": null,
+       "software_version": null,
+       "value": 6.7
+      },
+      {
+       "created_at": "2026-09-11T04:18:11.538663Z",
+       "id": "f9c2a3a8-2704-489f-8c4d-158d4c010b9a",
+       "key": "ramachandran_outliers",
+       "run_id": null,
+       "software_name": null,
+       "software_version": null,
+       "value": 0
+      }
+     ],
+     "missing_info": [
+      {
+       "kind": "metric_software",
+       "metric_id": "12b92516-7e1d-4579-b62b-a3638652899a"
+      },
+      {
+       "kind": "metric_software",
+       "metric_id": "854820ce-0979-492b-be78-1125752d0ec4"
+      },
+      {
+       "kind": "metric_software",
+       "metric_id": "e1f971cb-5a4a-4b76-a69d-31632b300675"
+      },
+      {
+       "kind": "metric_software",
+       "metric_id": "f9c2a3a8-2704-489f-8c4d-158d4c010b9a"
+      }
+     ],
+     "modeled_compounds": {
+      "complete": true,
+      "copies": [
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "202",
+        "ccd_id": "CL",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "203",
+        "ccd_id": "CL",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "204",
+        "ccd_id": "CL",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "205",
+        "ccd_id": "CL",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "209",
+        "ccd_id": "CL",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "210",
+        "ccd_id": "CL",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "213",
+        "ccd_id": "CL",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "214",
+        "ccd_id": "CL",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "218",
+        "ccd_id": "CL",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "219",
+        "ccd_id": "CL",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "207",
+        "ccd_id": "DMS",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "212",
+        "ccd_id": "DMS",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "217",
+        "ccd_id": "DMS",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "206",
+        "ccd_id": "IMD",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "211",
+        "ccd_id": "IMD",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "216",
+        "ccd_id": "IMD",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "201",
+        "ccd_id": "NA",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "208",
+        "ccd_id": "RU",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "215",
+        "ccd_id": "RU",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "220",
+        "ccd_id": "RU",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       }
+      ],
+      "last_error": null,
+      "parser_version": "1.3.0",
+      "read_at": "2026-11-03T09:17:13.354014Z",
+      "status": "done",
+      "warnings": []
+     },
+     "primary_artifact_id": "ad3cbba8-aa94-4d46-bc60-b2e4d3db6778",
+     "published_at": "2026-08-11T22:51:26.712823Z",
+     "residue_data": [],
+     "revision_number": 1,
+     "thumbnail_image_url": null,
+     "title": "Rerefined model",
+     "updated_at": "2026-09-11T04:18:11.538663Z"
+    },
+    "id": "dpdb_pmlupz47_m_002",
+    "type": "models"
+   }
+  },
+  "entries/dpdb_pmlupz47/models/dpdb_pmlupz47_m_002/artifacts": {
+   "data": [
+    {
+     "attributes": {
+      "checksum": {
+       "checked_at": "2026-10-30T21:17:31.807359Z",
+       "copy_status": "own_storage",
+       "sha256": "99f3c85c52b226db86ced1c33a0dc5fbd61bada5094300a244b0f0926cb04ebf",
+       "size_bytes": 88538,
+       "status": "verified",
+       "stored_uri": null
+      },
+      "created_at": "2026-08-11T22:51:26.712823Z",
+      "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+      "format": "log",
+      "id": "2157f151-23f3-4ed2-81d5-e9ab3d7c9b1f",
+      "level": "L2",
+      "metadata": {},
+      "name": "7bcx_020.log",
+      "sha256": "99f3c85c52b226db86ced1c33a0dc5fbd61bada5094300a244b0f0926cb04ebf",
+      "size_bytes": 88538,
+      "type": "other",
+      "uri": "https://files.dynamicpdb.com/b13bb505-9397-4756-906a-148f4629c561/models/f605d650-2de3-4eff-aeb1-03baf6c3e4f9/artifacts/2157f151-23f3-4ed2-81d5-e9ab3d7c9b1f/7bcx_020.log"
+     },
+     "id": "2157f151-23f3-4ed2-81d5-e9ab3d7c9b1f",
+     "type": "artifacts"
+    },
+    {
+     "attributes": {
+      "checksum": {
+       "checked_at": "2026-10-30T20:00:11.597526Z",
+       "copy_status": "copied",
+       "sha256": "10358f88f77cd437ec44a4625f230c708aa48458c2391b515d6d50c7beedd71a",
+       "size_bytes": 4127299,
+       "status": "verified",
+       "stored_uri": "https://files.dynamicpdb.com/dpdb_pmlupz47/models/dpdb_pmlupz47_m_004/artifacts/154f5ea0-2f27-468b-a262-007077ba7fe8/7bcx-sf.cif"
+      },
+      "created_at": "2026-08-11T22:51:26.712823Z",
+      "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+      "format": "structure_factors_cif",
+      "id": "2da0e21d-8fdd-4e73-acf6-e8bab360a75b",
+      "level": "L1",
+      "metadata": {},
+      "name": "7bcx-sf.cif",
+      "sha256": null,
+      "size_bytes": 4127299,
+      "type": "structure_factors",
+      "uri": "/bundled/7BCX/7BCX-sf.cif",
+      "source_uri": "https://files.rcsb.org/download/7BCX-sf.cif"
+     },
+     "id": "2da0e21d-8fdd-4e73-acf6-e8bab360a75b",
+     "type": "artifacts"
+    },
+    {
+     "attributes": {
+      "checksum": {
+       "checked_at": "2026-10-31T13:13:25.462535Z",
+       "copy_status": "own_storage",
+       "sha256": "371f8b51d75e9934fd57fa209e7d9c89b5fe1aa44c73e7300b884eb303a9cbc8",
+       "size_bytes": 101561,
+       "status": "verified",
+       "stored_uri": null
+      },
+      "created_at": "2026-08-11T22:51:26.712823Z",
+      "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+      "format": "pdb",
+      "id": "ad3cbba8-aa94-4d46-bc60-b2e4d3db6778",
+      "level": "L2",
+      "metadata": {},
+      "name": "7bcx_020.pdb",
+      "sha256": "371f8b51d75e9934fd57fa209e7d9c89b5fe1aa44c73e7300b884eb303a9cbc8",
+      "size_bytes": 101561,
+      "type": "model",
+      "uri": "/bundled/7BCX/7bcx_020.pdb",
+      "source_uri": "https://files.dynamicpdb.com/b13bb505-9397-4756-906a-148f4629c561/models/f605d650-2de3-4eff-aeb1-03baf6c3e4f9/artifacts/ad3cbba8-aa94-4d46-bc60-b2e4d3db6778/7bcx_020.pdb"
+     },
+     "id": "ad3cbba8-aa94-4d46-bc60-b2e4d3db6778",
+     "type": "artifacts"
+    }
+   ],
+   "meta": {
+    "relations": [
+     {
+      "artifact_id": "2157f151-23f3-4ed2-81d5-e9ab3d7c9b1f",
+      "direction": "output",
+      "position": null,
+      "run_id": "3f7608f8-0ebb-409f-b840-e560c85477a0"
+     },
+     {
+      "artifact_id": "2da0e21d-8fdd-4e73-acf6-e8bab360a75b",
+      "direction": "input",
+      "position": null,
+      "run_id": "3f7608f8-0ebb-409f-b840-e560c85477a0"
+     },
+     {
+      "artifact_id": "ad3cbba8-aa94-4d46-bc60-b2e4d3db6778",
+      "direction": "output",
+      "position": null,
+      "run_id": "3f7608f8-0ebb-409f-b840-e560c85477a0"
+     }
+    ],
+    "runs": [
+     {
+      "command": null,
+      "created_at": "2026-08-11T22:51:26.712823Z",
+      "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+      "finished_at": null,
+      "id": "3f7608f8-0ebb-409f-b840-e560c85477a0",
+      "metadata": {},
+      "name": "PHENIX",
+      "parameters": {},
+      "software_name": "PHENIX",
+      "software_version": "2.0_5824",
+      "started_at": null,
+      "updated_at": "2026-08-11T22:51:26.712823Z"
+     }
+    ]
+   }
+  },
+  "entries/dpdb_pmlupz47/models/dpdb_pmlupz47_m_003": {
+   "data": {
+    "attributes": {
+     "created_at": "2026-08-11T22:52:31.967186Z",
+     "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+     "entry_id": "dpdb_pmlupz47",
+     "field_sources": null,
+     "flagged_for_review": false,
+     "id": "dpdb_pmlupz47_m_003",
+     "idempotency_key": null,
+     "metadata": {
+      "altloc_fraction": 0,
+      "atom_count": 113561,
+      "authors": null,
+      "cofactors": null,
+      "ligands": [
+       "CL",
+       "DMS",
+       "IMD",
+       "NA",
+       "RU"
+      ],
+      "model_type": "Ensemble",
+      "modeled_residues": 129,
+      "purpose": "Refinement",
+      "unique_protein_chains": 1
+     },
+     "metrics": [
+      {
+       "created_at": "2026-08-11T22:52:31.967186Z",
+       "id": "24f483e1-bcea-4cbd-a3fa-a96b715290bb",
+       "key": "r_work",
+       "run_id": null,
+       "software_name": null,
+       "software_version": null,
+       "value": 0.196
+      },
+      {
+       "created_at": "2026-08-11T22:52:31.967186Z",
+       "id": "8a319884-6e30-4dfe-9fe3-6a39c210b456",
+       "key": "r_free",
+       "run_id": null,
+       "software_name": null,
+       "software_version": null,
+       "value": 0.2107
+      }
+     ],
+     "missing_info": [
+      {
+       "kind": "metric_software",
+       "metric_id": "24f483e1-bcea-4cbd-a3fa-a96b715290bb"
+      },
+      {
+       "kind": "metric_software",
+       "metric_id": "8a319884-6e30-4dfe-9fe3-6a39c210b456"
+      }
+     ],
+     "modeled_compounds": {
+      "complete": true,
+      "copies": [
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "202",
+        "ccd_id": "CL",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "203",
+        "ccd_id": "CL",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "204",
+        "ccd_id": "CL",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "205",
+        "ccd_id": "CL",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "209",
+        "ccd_id": "CL",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "210",
+        "ccd_id": "CL",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "213",
+        "ccd_id": "CL",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "214",
+        "ccd_id": "CL",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "218",
+        "ccd_id": "CL",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "219",
+        "ccd_id": "CL",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "207",
+        "ccd_id": "DMS",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "212",
+        "ccd_id": "DMS",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "217",
+        "ccd_id": "DMS",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "206",
+        "ccd_id": "IMD",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "211",
+        "ccd_id": "IMD",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "216",
+        "ccd_id": "IMD",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "201",
+        "ccd_id": "NA",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "208",
+        "ccd_id": "RU",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "215",
+        "ccd_id": "RU",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "220",
+        "ccd_id": "RU",
+        "entity_id": null,
+        "label_asym_id": null,
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "pdb_hetatm"
+       }
+      ],
+      "last_error": null,
+      "parser_version": "1.3.0",
+      "read_at": "2026-11-03T01:55:17.50575Z",
+      "status": "done",
+      "warnings": []
+     },
+     "primary_artifact_id": "62212221-c5bd-434f-8390-889a4daa03d7",
+     "published_at": "2026-08-11T22:52:31.967186Z",
+     "residue_data": [],
+     "revision_number": 1,
+     "thumbnail_image_url": null,
+     "title": "Ensemble refinement model",
+     "updated_at": "2026-09-11T04:18:14.382614Z"
+    },
+    "id": "dpdb_pmlupz47_m_003",
+    "type": "models"
+   }
+  },
+  "entries/dpdb_pmlupz47/models/dpdb_pmlupz47_m_003/artifacts": {
+   "data": [
+    {
+     "attributes": {
+      "checksum": {
+       "checked_at": "2026-10-30T20:00:11.597526Z",
+       "copy_status": "copied",
+       "sha256": "10358f88f77cd437ec44a4625f230c708aa48458c2391b515d6d50c7beedd71a",
+       "size_bytes": 4127299,
+       "status": "verified",
+       "stored_uri": "https://files.dynamicpdb.com/dpdb_pmlupz47/models/dpdb_pmlupz47_m_004/artifacts/154f5ea0-2f27-468b-a262-007077ba7fe8/7bcx-sf.cif"
+      },
+      "created_at": "2026-08-11T22:52:31.967186Z",
+      "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+      "format": "structure_factors_cif",
+      "id": "48774d86-83f6-437f-8d23-c3cf19117f7a",
+      "level": "L1",
+      "metadata": {},
+      "name": "7bcx-sf.cif",
+      "sha256": null,
+      "size_bytes": 4127299,
+      "type": "structure_factors",
+      "uri": "/bundled/7BCX/7BCX-sf.cif",
+      "source_uri": "https://files.rcsb.org/download/7BCX-sf.cif"
+     },
+     "id": "48774d86-83f6-437f-8d23-c3cf19117f7a",
+     "type": "artifacts"
+    },
+    {
+     "attributes": {
+      "checksum": {
+       "checked_at": "2026-10-31T06:04:22.38817Z",
+       "copy_status": "own_storage",
+       "sha256": "e574a73a7e2cc66f0fc0bdcd802b67bea4555d326b9dd7e662e570f899411572",
+       "size_bytes": 17950208,
+       "status": "verified",
+       "stored_uri": null
+      },
+      "created_at": "2026-08-11T22:52:31.967186Z",
+      "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+      "format": "pdb",
+      "id": "62212221-c5bd-434f-8390-889a4daa03d7",
+      "level": "L2",
+      "metadata": {},
+      "name": "7bcx_final_ensemble.pdb",
+      "sha256": "e574a73a7e2cc66f0fc0bdcd802b67bea4555d326b9dd7e662e570f899411572",
+      "size_bytes": 17950208,
+      "type": "model",
+      "uri": "/bundled/7BCX/7bcx_final_ensemble.pdb",
+      "source_uri": "https://files.dynamicpdb.com/b13bb505-9397-4756-906a-148f4629c561/models/108253bf-7c95-4ee6-b86c-1fe2a9140b1d/artifacts/62212221-c5bd-434f-8390-889a4daa03d7/7bcx_final_ensemble.pdb"
+     },
+     "id": "62212221-c5bd-434f-8390-889a4daa03d7",
+     "type": "artifacts"
+    }
+   ],
+   "meta": {
+    "relations": [
+     {
+      "artifact_id": "48774d86-83f6-437f-8d23-c3cf19117f7a",
+      "direction": "input",
+      "position": null,
+      "run_id": "fb076871-87b0-4871-b33a-10cd86ea125b"
+     },
+     {
+      "artifact_id": "62212221-c5bd-434f-8390-889a4daa03d7",
+      "direction": "output",
+      "position": null,
+      "run_id": "fb076871-87b0-4871-b33a-10cd86ea125b"
+     }
+    ],
+    "runs": [
+     {
+      "command": null,
+      "created_at": "2026-08-11T22:52:31.967186Z",
+      "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+      "finished_at": null,
+      "id": "fb076871-87b0-4871-b33a-10cd86ea125b",
+      "metadata": {},
+      "name": "PHENIX",
+      "parameters": {},
+      "software_name": "PHENIX",
+      "software_version": "2.0_5824",
+      "started_at": null,
+      "updated_at": "2026-08-11T22:52:31.967186Z"
+     }
+    ]
+   }
+  },
+  "entries/dpdb_pmlupz47/models/dpdb_pmlupz47_m_004": {
+   "data": {
+    "attributes": {
+     "created_at": "2026-08-11T22:52:34.185915Z",
+     "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+     "entry_id": "dpdb_pmlupz47",
+     "field_sources": null,
+     "flagged_for_review": false,
+     "id": "dpdb_pmlupz47_m_004",
+     "idempotency_key": null,
+     "metadata": {
+      "altloc_fraction": 0.8217054263565892,
+      "atom_count": 2321,
+      "authors": null,
+      "cofactors": null,
+      "ligands": [
+       "CL",
+       "DMS",
+       "IMD",
+       "NA",
+       "RU"
+      ],
+      "model_type": "Multiconformer",
+      "modeled_residues": 129,
+      "purpose": "Model Building",
+      "unique_protein_chains": 1
+     },
+     "metrics": [
+      {
+       "created_at": "2026-08-11T22:52:34.185915Z",
+       "id": "90390e20-711d-4841-9ec4-bb7956cbe2b0",
+       "key": "r_work",
+       "run_id": null,
+       "software_name": null,
+       "software_version": null,
+       "value": 0.1886
+      },
+      {
+       "created_at": "2026-08-11T22:52:34.185915Z",
+       "id": "e214e52d-fc15-4d0b-b3f7-4fbdfa5a8ac2",
+       "key": "r_free",
+       "run_id": null,
+       "software_name": null,
+       "software_version": null,
+       "value": 0.2142
+      }
+     ],
+     "missing_info": [
+      {
+       "kind": "metric_software",
+       "metric_id": "90390e20-711d-4841-9ec4-bb7956cbe2b0"
+      },
+      {
+       "kind": "metric_software",
+       "metric_id": "e214e52d-fc15-4d0b-b3f7-4fbdfa5a8ac2"
+      }
+     ],
+     "modeled_compounds": {
+      "complete": true,
+      "copies": [
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "202",
+        "ccd_id": "CL",
+        "entity_id": null,
+        "label_asym_id": "C",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "atom_site"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "203",
+        "ccd_id": "CL",
+        "entity_id": null,
+        "label_asym_id": "D",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "atom_site"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "204",
+        "ccd_id": "CL",
+        "entity_id": null,
+        "label_asym_id": "E",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "atom_site"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "205",
+        "ccd_id": "CL",
+        "entity_id": null,
+        "label_asym_id": "F",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "atom_site"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "209",
+        "ccd_id": "CL",
+        "entity_id": null,
+        "label_asym_id": "J",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "atom_site"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "210",
+        "ccd_id": "CL",
+        "entity_id": null,
+        "label_asym_id": "K",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "atom_site"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "213",
+        "ccd_id": "CL",
+        "entity_id": null,
+        "label_asym_id": "N",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "atom_site"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "214",
+        "ccd_id": "CL",
+        "entity_id": null,
+        "label_asym_id": "O",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "atom_site"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "218",
+        "ccd_id": "CL",
+        "entity_id": null,
+        "label_asym_id": "S",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "atom_site"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "219",
+        "ccd_id": "CL",
+        "entity_id": null,
+        "label_asym_id": "T",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "atom_site"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "207",
+        "ccd_id": "DMS",
+        "entity_id": null,
+        "label_asym_id": "H",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "atom_site"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "212",
+        "ccd_id": "DMS",
+        "entity_id": null,
+        "label_asym_id": "M",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "atom_site"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "217",
+        "ccd_id": "DMS",
+        "entity_id": null,
+        "label_asym_id": "R",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "atom_site"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "206",
+        "ccd_id": "IMD",
+        "entity_id": null,
+        "label_asym_id": "G",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "atom_site"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "211",
+        "ccd_id": "IMD",
+        "entity_id": null,
+        "label_asym_id": "L",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "atom_site"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "216",
+        "ccd_id": "IMD",
+        "entity_id": null,
+        "label_asym_id": "Q",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "atom_site"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "201",
+        "ccd_id": "NA",
+        "entity_id": null,
+        "label_asym_id": "B",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "atom_site"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "208",
+        "ccd_id": "RU",
+        "entity_id": null,
+        "label_asym_id": "I",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "atom_site"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "215",
+        "ccd_id": "RU",
+        "entity_id": null,
+        "label_asym_id": "P",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "atom_site"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "220",
+        "ccd_id": "RU",
+        "entity_id": null,
+        "label_asym_id": "U",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "atom_site"
+       }
+      ],
+      "last_error": null,
+      "parser_version": "1.3.0",
+      "read_at": "2026-11-03T07:35:40.663246Z",
+      "status": "done",
+      "warnings": []
+     },
+     "primary_artifact_id": "9b908dfe-cbec-4222-96c8-9bda5af1a802",
+     "published_at": "2026-08-11T22:52:34.185915Z",
+     "residue_data": [],
+     "revision_number": 1,
+     "thumbnail_image_url": null,
+     "title": "qFit model",
+     "updated_at": "2026-09-11T04:18:11.926627Z"
+    },
+    "id": "dpdb_pmlupz47_m_004",
+    "type": "models"
+   }
+  },
+  "entries/dpdb_pmlupz47/models/dpdb_pmlupz47_m_004/artifacts": {
+   "data": [
+    {
+     "attributes": {
+      "checksum": {
+       "checked_at": "2026-10-30T20:00:11.597526Z",
+       "copy_status": "copied",
+       "sha256": "10358f88f77cd437ec44a4625f230c708aa48458c2391b515d6d50c7beedd71a",
+       "size_bytes": 4127299,
+       "status": "verified",
+       "stored_uri": "https://files.dynamicpdb.com/dpdb_pmlupz47/models/dpdb_pmlupz47_m_004/artifacts/154f5ea0-2f27-468b-a262-007077ba7fe8/7bcx-sf.cif"
+      },
+      "created_at": "2026-08-11T22:52:34.185915Z",
+      "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+      "format": "structure_factors_cif",
+      "id": "154f5ea0-2f27-468b-a262-007077ba7fe8",
+      "level": "L1",
+      "metadata": {},
+      "name": "7bcx-sf.cif",
+      "sha256": null,
+      "size_bytes": 4127299,
+      "type": "structure_factors",
+      "uri": "/bundled/7BCX/7BCX-sf.cif",
+      "source_uri": "https://files.rcsb.org/download/7BCX-sf.cif"
+     },
+     "id": "154f5ea0-2f27-468b-a262-007077ba7fe8",
+     "type": "artifacts"
+    },
+    {
+     "attributes": {
+      "checksum": {
+       "checked_at": "2026-10-31T12:02:47.577382Z",
+       "copy_status": "own_storage",
+       "sha256": "d65d102730cc7a76862302e238b8b5db9fa80877fb795ba92d055118079d23e8",
+       "size_bytes": 412400,
+       "status": "verified",
+       "stored_uri": null
+      },
+      "created_at": "2026-08-11T22:52:34.185915Z",
+      "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+      "format": "cif",
+      "id": "9b908dfe-cbec-4222-96c8-9bda5af1a802",
+      "level": "L2",
+      "metadata": {},
+      "name": "7bcx_qFit_010.cif",
+      "sha256": "d65d102730cc7a76862302e238b8b5db9fa80877fb795ba92d055118079d23e8",
+      "size_bytes": 412400,
+      "type": "model",
+      "uri": "/bundled/7BCX/7bcx_qFit_010.cif",
+      "source_uri": "https://files.dynamicpdb.com/b13bb505-9397-4756-906a-148f4629c561/models/fff1ace0-2dbf-41f3-b178-5743dc395d77/artifacts/9b908dfe-cbec-4222-96c8-9bda5af1a802/7bcx_qFit_010.cif"
+     },
+     "id": "9b908dfe-cbec-4222-96c8-9bda5af1a802",
+     "type": "artifacts"
+    }
+   ],
+   "meta": {
+    "relations": [
+     {
+      "artifact_id": "154f5ea0-2f27-468b-a262-007077ba7fe8",
+      "direction": "input",
+      "position": null,
+      "run_id": "d1361009-eaa0-43c6-b490-9c00de93f190"
+     },
+     {
+      "artifact_id": "9b908dfe-cbec-4222-96c8-9bda5af1a802",
+      "direction": "output",
+      "position": null,
+      "run_id": "d1361009-eaa0-43c6-b490-9c00de93f190"
+     }
+    ],
+    "runs": [
+     {
+      "command": null,
+      "created_at": "2026-08-11T22:52:34.185915Z",
+      "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+      "finished_at": null,
+      "id": "d1361009-eaa0-43c6-b490-9c00de93f190",
+      "metadata": {},
+      "name": "Phenix",
+      "parameters": {},
+      "software_name": "Phenix",
+      "software_version": "2.0_5824",
+      "started_at": null,
+      "updated_at": "2026-08-11T22:52:34.185915Z"
+     }
+    ]
+   }
+  },
+  "entries/dpdb_pmlupz47/models/dpdb_pmlupz47_m_001": {
+   "data": {
+    "attributes": {
+     "created_at": "2026-09-23T16:39:47.302325Z",
+     "created_by": "00000000-0000-0000-0000-000000000001",
+     "entry_id": "dpdb_pmlupz47",
+     "field_sources": null,
+     "flagged_for_review": false,
+     "id": "dpdb_pmlupz47_m_001",
+     "idempotency_key": null,
+     "metadata": {
+      "atom_count": 1206,
+      "authors": [
+       "Chiniadis, L.",
+       "Giastas, P.",
+       "Bratsos, I.",
+       "Papakyriakou, A."
+      ],
+      "cofactors": null,
+      "external_refs": {
+       "pdb": "7BCX"
+      },
+      "ligands": [
+       "DMS",
+       "IMD",
+       "NA",
+       "RU"
+      ],
+      "model_type": "Deposited",
+      "modeled_residues": 129,
+      "purpose": "Reference",
+      "unique_protein_chains": 1,
+      "unmodeled_fraction": 0
+     },
+     "metrics": [
+      {
+       "created_at": "2026-09-09T18:49:00.492729Z",
+       "id": "367b5866-85b5-428a-8c0c-2116148c8bc8",
+       "key": "clashscore",
+       "run_id": null,
+       "software_name": "wwPDB validation pipeline",
+       "software_version": null,
+       "value": 11.3
+      },
+      {
+       "created_at": "2026-09-09T18:49:00.492729Z",
+       "id": "59472e12-ce4d-4b30-a8d8-c73b21aa6db1",
+       "key": "r_work",
+       "run_id": null,
+       "software_name": "PHENIX",
+       "software_version": "(1.14_3260)",
+       "value": 0.1611
+      },
+      {
+       "created_at": "2026-09-09T18:49:00.492729Z",
+       "id": "7d17b561-18b6-47e9-a1f6-cb70fc116019",
+       "key": "r_free",
+       "run_id": null,
+       "software_name": "PHENIX",
+       "software_version": "(1.14_3260)",
+       "value": 0.1845
+      },
+      {
+       "created_at": "2026-09-09T18:49:00.492729Z",
+       "id": "d3716de0-972c-48aa-9dea-055310b7aa42",
+       "key": "ramachandran_outliers",
+       "run_id": null,
+       "software_name": "wwPDB validation pipeline",
+       "software_version": null,
+       "value": 0
+      }
+     ],
+     "missing_info": [],
+     "modeled_compounds": {
+      "complete": true,
+      "copies": [
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "202",
+        "ccd_id": "CL",
+        "entity_id": "3",
+        "label_asym_id": "C",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "nonpoly_scheme"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "203",
+        "ccd_id": "CL",
+        "entity_id": "3",
+        "label_asym_id": "D",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "nonpoly_scheme"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "204",
+        "ccd_id": "CL",
+        "entity_id": "3",
+        "label_asym_id": "E",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "nonpoly_scheme"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "205",
+        "ccd_id": "CL",
+        "entity_id": "3",
+        "label_asym_id": "F",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "nonpoly_scheme"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "209",
+        "ccd_id": "CL",
+        "entity_id": "3",
+        "label_asym_id": "J",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "nonpoly_scheme"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "210",
+        "ccd_id": "CL",
+        "entity_id": "3",
+        "label_asym_id": "K",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "nonpoly_scheme"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "213",
+        "ccd_id": "CL",
+        "entity_id": "3",
+        "label_asym_id": "N",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "nonpoly_scheme"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "214",
+        "ccd_id": "CL",
+        "entity_id": "3",
+        "label_asym_id": "O",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "nonpoly_scheme"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "218",
+        "ccd_id": "CL",
+        "entity_id": "3",
+        "label_asym_id": "S",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "nonpoly_scheme"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "219",
+        "ccd_id": "CL",
+        "entity_id": "3",
+        "label_asym_id": "T",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "nonpoly_scheme"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "207",
+        "ccd_id": "DMS",
+        "entity_id": "5",
+        "label_asym_id": "H",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "nonpoly_scheme"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "212",
+        "ccd_id": "DMS",
+        "entity_id": "5",
+        "label_asym_id": "M",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "nonpoly_scheme"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "217",
+        "ccd_id": "DMS",
+        "entity_id": "5",
+        "label_asym_id": "R",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "nonpoly_scheme"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "206",
+        "ccd_id": "IMD",
+        "entity_id": "4",
+        "label_asym_id": "G",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "nonpoly_scheme"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "211",
+        "ccd_id": "IMD",
+        "entity_id": "4",
+        "label_asym_id": "L",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "nonpoly_scheme"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "216",
+        "ccd_id": "IMD",
+        "entity_id": "4",
+        "label_asym_id": "Q",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "nonpoly_scheme"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "201",
+        "ccd_id": "NA",
+        "entity_id": "2",
+        "label_asym_id": "B",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "nonpoly_scheme"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "208",
+        "ccd_id": "RU",
+        "entity_id": "6",
+        "label_asym_id": "I",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "nonpoly_scheme"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "215",
+        "ccd_id": "RU",
+        "entity_id": "6",
+        "label_asym_id": "P",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "nonpoly_scheme"
+       },
+       {
+        "auth_asym_id": "A",
+        "auth_seq_id": "220",
+        "ccd_id": "RU",
+        "entity_id": "6",
+        "label_asym_id": "U",
+        "needs_review": false,
+        "pdb_ins_code": null,
+        "review_reason": null,
+        "source": "nonpoly_scheme"
+       }
+      ],
+      "last_error": null,
+      "parser_version": "1.3.0",
+      "read_at": "2026-11-03T18:48:24.259709Z",
+      "status": "done",
+      "warnings": []
+     },
+     "primary_artifact_id": "57b5d147-cc3a-4684-986c-41b3d934ff68",
+     "published_at": "2026-09-23T16:39:47.302515Z",
+     "residue_data": [
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 1,
+       "b_iso": 13.34,
+       "label_asym_id": "A",
+       "label_comp_id": "LYS",
+       "label_seq_id": 1,
+       "occupancy": 0.75,
+       "rscc": 0.969,
+       "uniprot_position": "P00698:19"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 2,
+       "b_iso": 16.75,
+       "label_asym_id": "A",
+       "label_comp_id": "VAL",
+       "label_seq_id": 2,
+       "occupancy": 1,
+       "rscc": 0.969,
+       "uniprot_position": "P00698:20"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 3,
+       "b_iso": 18.01,
+       "label_asym_id": "A",
+       "label_comp_id": "PHE",
+       "label_seq_id": 3,
+       "occupancy": 1,
+       "rscc": 0.952,
+       "uniprot_position": "P00698:21"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 4,
+       "b_iso": 20.36,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 4,
+       "occupancy": 1,
+       "rscc": 0.979,
+       "uniprot_position": "P00698:22"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 5,
+       "b_iso": 24.01,
+       "label_asym_id": "A",
+       "label_comp_id": "ARG",
+       "label_seq_id": 5,
+       "occupancy": 1,
+       "rscc": 0.95,
+       "uniprot_position": "P00698:23"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 6,
+       "b_iso": 22.59,
+       "label_asym_id": "A",
+       "label_comp_id": "CYS",
+       "label_seq_id": 6,
+       "occupancy": 1,
+       "rscc": 0.981,
+       "uniprot_position": "P00698:24"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 7,
+       "b_iso": 22.22,
+       "label_asym_id": "A",
+       "label_comp_id": "GLU",
+       "label_seq_id": 7,
+       "occupancy": 1,
+       "rscc": 0.959,
+       "uniprot_position": "P00698:25"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 8,
+       "b_iso": 16.39,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 8,
+       "occupancy": 1,
+       "rscc": 0.95,
+       "uniprot_position": "P00698:26"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 9,
+       "b_iso": 17.56,
+       "label_asym_id": "A",
+       "label_comp_id": "ALA",
+       "label_seq_id": 9,
+       "occupancy": 1,
+       "rscc": 0.934,
+       "uniprot_position": "P00698:27"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 10,
+       "b_iso": 19.01,
+       "label_asym_id": "A",
+       "label_comp_id": "ALA",
+       "label_seq_id": 10,
+       "occupancy": 1,
+       "rscc": 0.961,
+       "uniprot_position": "P00698:28"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 11,
+       "b_iso": 18.91,
+       "label_asym_id": "A",
+       "label_comp_id": "ALA",
+       "label_seq_id": 11,
+       "occupancy": 1,
+       "rscc": 0.975,
+       "uniprot_position": "P00698:29"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 12,
+       "b_iso": 15.68,
+       "label_asym_id": "A",
+       "label_comp_id": "MET",
+       "label_seq_id": 12,
+       "occupancy": 1,
+       "rscc": 0.985,
+       "uniprot_position": "P00698:30"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 13,
+       "b_iso": 21,
+       "label_asym_id": "A",
+       "label_comp_id": "LYS",
+       "label_seq_id": 13,
+       "occupancy": 1,
+       "rscc": 0.945,
+       "uniprot_position": "P00698:31"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 14,
+       "b_iso": 12.5,
+       "label_asym_id": "A",
+       "label_comp_id": "ARG",
+       "label_seq_id": 14,
+       "occupancy": 0.58,
+       "rscc": 0.908,
+       "uniprot_position": "P00698:32"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 15,
+       "b_iso": 23.26,
+       "label_asym_id": "A",
+       "label_comp_id": "HIS",
+       "label_seq_id": 15,
+       "occupancy": 1,
+       "rscc": 0.942,
+       "uniprot_position": "P00698:33"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 16,
+       "b_iso": 20.29,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 16,
+       "occupancy": 1,
+       "rscc": 0.957,
+       "uniprot_position": "P00698:34"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 17,
+       "b_iso": 20.05,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 17,
+       "occupancy": 1,
+       "rscc": 0.946,
+       "uniprot_position": "P00698:35"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 18,
+       "b_iso": 15.43,
+       "label_asym_id": "A",
+       "label_comp_id": "ASP",
+       "label_seq_id": 18,
+       "occupancy": 0.62,
+       "rscc": 0.953,
+       "uniprot_position": "P00698:36"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 19,
+       "b_iso": 27.02,
+       "label_asym_id": "A",
+       "label_comp_id": "ASN",
+       "label_seq_id": 19,
+       "occupancy": 1,
+       "rscc": 0.893,
+       "uniprot_position": "P00698:37"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 20,
+       "b_iso": 17.48,
+       "label_asym_id": "A",
+       "label_comp_id": "TYR",
+       "label_seq_id": 20,
+       "occupancy": 1,
+       "rscc": 0.969,
+       "uniprot_position": "P00698:38"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 21,
+       "b_iso": 24.88,
+       "label_asym_id": "A",
+       "label_comp_id": "ARG",
+       "label_seq_id": 21,
+       "occupancy": 1,
+       "rscc": 0.932,
+       "uniprot_position": "P00698:39"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 22,
+       "b_iso": 14.73,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 22,
+       "occupancy": 1,
+       "rscc": 0.98,
+       "uniprot_position": "P00698:40"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 23,
+       "b_iso": 12.85,
+       "label_asym_id": "A",
+       "label_comp_id": "TYR",
+       "label_seq_id": 23,
+       "occupancy": 1,
+       "rscc": 0.979,
+       "uniprot_position": "P00698:41"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 24,
+       "b_iso": 15.12,
+       "label_asym_id": "A",
+       "label_comp_id": "SER",
+       "label_seq_id": 24,
+       "occupancy": 1,
+       "rscc": 0.962,
+       "uniprot_position": "P00698:42"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 25,
+       "b_iso": 15.11,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 25,
+       "occupancy": 1,
+       "rscc": 0.974,
+       "uniprot_position": "P00698:43"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 26,
+       "b_iso": 13.17,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 26,
+       "occupancy": 1,
+       "rscc": 0.981,
+       "uniprot_position": "P00698:44"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 27,
+       "b_iso": 12.84,
+       "label_asym_id": "A",
+       "label_comp_id": "ASN",
+       "label_seq_id": 27,
+       "occupancy": 1,
+       "rscc": 0.981,
+       "uniprot_position": "P00698:45"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 28,
+       "b_iso": 12.94,
+       "label_asym_id": "A",
+       "label_comp_id": "TRP",
+       "label_seq_id": 28,
+       "occupancy": 1,
+       "rscc": 0.974,
+       "uniprot_position": "P00698:46"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 29,
+       "b_iso": 13.22,
+       "label_asym_id": "A",
+       "label_comp_id": "VAL",
+       "label_seq_id": 29,
+       "occupancy": 1,
+       "rscc": 0.974,
+       "uniprot_position": "P00698:47"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 30,
+       "b_iso": 12.45,
+       "label_asym_id": "A",
+       "label_comp_id": "CYS",
+       "label_seq_id": 30,
+       "occupancy": 1,
+       "rscc": 0.991,
+       "uniprot_position": "P00698:48"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 31,
+       "b_iso": 11.81,
+       "label_asym_id": "A",
+       "label_comp_id": "ALA",
+       "label_seq_id": 31,
+       "occupancy": 1,
+       "rscc": 0.975,
+       "uniprot_position": "P00698:49"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 32,
+       "b_iso": 11.43,
+       "label_asym_id": "A",
+       "label_comp_id": "ALA",
+       "label_seq_id": 32,
+       "occupancy": 1,
+       "rscc": 0.978,
+       "uniprot_position": "P00698:50"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 33,
+       "b_iso": 14.73,
+       "label_asym_id": "A",
+       "label_comp_id": "LYS",
+       "label_seq_id": 33,
+       "occupancy": 1,
+       "rscc": 0.978,
+       "uniprot_position": "P00698:51"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 34,
+       "b_iso": 14.15,
+       "label_asym_id": "A",
+       "label_comp_id": "PHE",
+       "label_seq_id": 34,
+       "occupancy": 1,
+       "rscc": 0.967,
+       "uniprot_position": "P00698:52"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 35,
+       "b_iso": 11.93,
+       "label_asym_id": "A",
+       "label_comp_id": "GLU",
+       "label_seq_id": 35,
+       "occupancy": 1,
+       "rscc": 0.985,
+       "uniprot_position": "P00698:53"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 36,
+       "b_iso": 12.13,
+       "label_asym_id": "A",
+       "label_comp_id": "SER",
+       "label_seq_id": 36,
+       "occupancy": 1,
+       "rscc": 0.988,
+       "uniprot_position": "P00698:54"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 37,
+       "b_iso": 15.72,
+       "label_asym_id": "A",
+       "label_comp_id": "ASN",
+       "label_seq_id": 37,
+       "occupancy": 1,
+       "rscc": 0.964,
+       "uniprot_position": "P00698:55"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 38,
+       "b_iso": 14.33,
+       "label_asym_id": "A",
+       "label_comp_id": "PHE",
+       "label_seq_id": 38,
+       "occupancy": 1,
+       "rscc": 0.971,
+       "uniprot_position": "P00698:56"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 39,
+       "b_iso": 13.09,
+       "label_asym_id": "A",
+       "label_comp_id": "ASN",
+       "label_seq_id": 39,
+       "occupancy": 1,
+       "rscc": 0.984,
+       "uniprot_position": "P00698:57"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 40,
+       "b_iso": 13.91,
+       "label_asym_id": "A",
+       "label_comp_id": "THR",
+       "label_seq_id": 40,
+       "occupancy": 1,
+       "rscc": 0.984,
+       "uniprot_position": "P00698:58"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 41,
+       "b_iso": 12.96,
+       "label_asym_id": "A",
+       "label_comp_id": "GLN",
+       "label_seq_id": 41,
+       "occupancy": 1,
+       "rscc": 0.98,
+       "uniprot_position": "P00698:59"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 42,
+       "b_iso": 11.92,
+       "label_asym_id": "A",
+       "label_comp_id": "ALA",
+       "label_seq_id": 42,
+       "occupancy": 1,
+       "rscc": 0.984,
+       "uniprot_position": "P00698:60"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 43,
+       "b_iso": 14.06,
+       "label_asym_id": "A",
+       "label_comp_id": "THR",
+       "label_seq_id": 43,
+       "occupancy": 1,
+       "rscc": 0.982,
+       "uniprot_position": "P00698:61"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 44,
+       "b_iso": 15.21,
+       "label_asym_id": "A",
+       "label_comp_id": "ASN",
+       "label_seq_id": 44,
+       "occupancy": 1,
+       "rscc": 0.961,
+       "uniprot_position": "P00698:62"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 45,
+       "b_iso": 19.25,
+       "label_asym_id": "A",
+       "label_comp_id": "ARG",
+       "label_seq_id": 45,
+       "occupancy": 1,
+       "rscc": 0.918,
+       "uniprot_position": "P00698:63"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 46,
+       "b_iso": 16.55,
+       "label_asym_id": "A",
+       "label_comp_id": "ASN",
+       "label_seq_id": 46,
+       "occupancy": 1,
+       "rscc": 0.962,
+       "uniprot_position": "P00698:64"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 47,
+       "b_iso": 21.09,
+       "label_asym_id": "A",
+       "label_comp_id": "THR",
+       "label_seq_id": 47,
+       "occupancy": 1,
+       "rscc": 0.961,
+       "uniprot_position": "P00698:65"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 48,
+       "b_iso": 19.69,
+       "label_asym_id": "A",
+       "label_comp_id": "ASP",
+       "label_seq_id": 48,
+       "occupancy": 1,
+       "rscc": 0.928,
+       "uniprot_position": "P00698:66"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 49,
+       "b_iso": 16.4,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 49,
+       "occupancy": 1,
+       "rscc": 0.972,
+       "uniprot_position": "P00698:67"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 50,
+       "b_iso": 12.59,
+       "label_asym_id": "A",
+       "label_comp_id": "SER",
+       "label_seq_id": 50,
+       "occupancy": 1,
+       "rscc": 0.984,
+       "uniprot_position": "P00698:68"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 51,
+       "b_iso": 11.2,
+       "label_asym_id": "A",
+       "label_comp_id": "THR",
+       "label_seq_id": 51,
+       "occupancy": 1,
+       "rscc": 0.983,
+       "uniprot_position": "P00698:69"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 52,
+       "b_iso": 12.71,
+       "label_asym_id": "A",
+       "label_comp_id": "ASP",
+       "label_seq_id": 52,
+       "occupancy": 1,
+       "rscc": 0.985,
+       "uniprot_position": "P00698:70"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 53,
+       "b_iso": 11.29,
+       "label_asym_id": "A",
+       "label_comp_id": "TYR",
+       "label_seq_id": 53,
+       "occupancy": 1,
+       "rscc": 0.983,
+       "uniprot_position": "P00698:71"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 54,
+       "b_iso": 11.36,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 54,
+       "occupancy": 1,
+       "rscc": 0.994,
+       "uniprot_position": "P00698:72"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 55,
+       "b_iso": 16.58,
+       "label_asym_id": "A",
+       "label_comp_id": "ILE",
+       "label_seq_id": 55,
+       "occupancy": 1,
+       "rscc": 0.967,
+       "uniprot_position": "P00698:73"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 56,
+       "b_iso": 14.17,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 56,
+       "occupancy": 1,
+       "rscc": 0.982,
+       "uniprot_position": "P00698:74"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 57,
+       "b_iso": 11.98,
+       "label_asym_id": "A",
+       "label_comp_id": "GLN",
+       "label_seq_id": 57,
+       "occupancy": 1,
+       "rscc": 0.985,
+       "uniprot_position": "P00698:75"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 58,
+       "b_iso": 13.01,
+       "label_asym_id": "A",
+       "label_comp_id": "ILE",
+       "label_seq_id": 58,
+       "occupancy": 1,
+       "rscc": 0.976,
+       "uniprot_position": "P00698:76"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 59,
+       "b_iso": 16,
+       "label_asym_id": "A",
+       "label_comp_id": "ASN",
+       "label_seq_id": 59,
+       "occupancy": 1,
+       "rscc": 0.949,
+       "uniprot_position": "P00698:77"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 60,
+       "b_iso": 13.15,
+       "label_asym_id": "A",
+       "label_comp_id": "SER",
+       "label_seq_id": 60,
+       "occupancy": 1,
+       "rscc": 0.984,
+       "uniprot_position": "P00698:78"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 61,
+       "b_iso": 19.26,
+       "label_asym_id": "A",
+       "label_comp_id": "ARG",
+       "label_seq_id": 61,
+       "occupancy": 1,
+       "rscc": 0.937,
+       "uniprot_position": "P00698:79"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 62,
+       "b_iso": 31.73,
+       "label_asym_id": "A",
+       "label_comp_id": "TRP",
+       "label_seq_id": 62,
+       "occupancy": 1,
+       "rscc": 0.919,
+       "uniprot_position": "P00698:80"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 63,
+       "b_iso": 14.53,
+       "label_asym_id": "A",
+       "label_comp_id": "TRP",
+       "label_seq_id": 63,
+       "occupancy": 1,
+       "rscc": 0.971,
+       "uniprot_position": "P00698:81"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 64,
+       "b_iso": 12.32,
+       "label_asym_id": "A",
+       "label_comp_id": "CYS",
+       "label_seq_id": 64,
+       "occupancy": 1,
+       "rscc": 0.995,
+       "uniprot_position": "P00698:82"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 65,
+       "b_iso": 14.98,
+       "label_asym_id": "A",
+       "label_comp_id": "ASN",
+       "label_seq_id": 65,
+       "occupancy": 1,
+       "rscc": 0.985,
+       "uniprot_position": "P00698:83"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 66,
+       "b_iso": 12.67,
+       "label_asym_id": "A",
+       "label_comp_id": "ASP",
+       "label_seq_id": 66,
+       "occupancy": 1,
+       "rscc": 0.977,
+       "uniprot_position": "P00698:84"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 67,
+       "b_iso": 15.54,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 67,
+       "occupancy": 1,
+       "rscc": 0.973,
+       "uniprot_position": "P00698:85"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 68,
+       "b_iso": 15.58,
+       "label_asym_id": "A",
+       "label_comp_id": "ARG",
+       "label_seq_id": 68,
+       "occupancy": 1,
+       "rscc": 0.94,
+       "uniprot_position": "P00698:86"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 69,
+       "b_iso": 15.24,
+       "label_asym_id": "A",
+       "label_comp_id": "THR",
+       "label_seq_id": 69,
+       "occupancy": 1,
+       "rscc": 0.968,
+       "uniprot_position": "P00698:87"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 70,
+       "b_iso": 19.25,
+       "label_asym_id": "A",
+       "label_comp_id": "PRO",
+       "label_seq_id": 70,
+       "occupancy": 1,
+       "rscc": 0.949,
+       "uniprot_position": "P00698:88"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 71,
+       "b_iso": 22.02,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 71,
+       "occupancy": 1,
+       "rscc": 0.897,
+       "uniprot_position": "P00698:89"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 72,
+       "b_iso": 21.54,
+       "label_asym_id": "A",
+       "label_comp_id": "SER",
+       "label_seq_id": 72,
+       "occupancy": 1,
+       "rscc": 0.956,
+       "uniprot_position": "P00698:90"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 73,
+       "b_iso": 20.91,
+       "label_asym_id": "A",
+       "label_comp_id": "ARG",
+       "label_seq_id": 73,
+       "occupancy": 1,
+       "rscc": 0.87,
+       "uniprot_position": "P00698:91"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 74,
+       "b_iso": 16.55,
+       "label_asym_id": "A",
+       "label_comp_id": "ASN",
+       "label_seq_id": 74,
+       "occupancy": 1,
+       "rscc": 0.972,
+       "uniprot_position": "P00698:92"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 75,
+       "b_iso": 18.58,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 75,
+       "occupancy": 1,
+       "rscc": 0.965,
+       "uniprot_position": "P00698:93"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 76,
+       "b_iso": 15.44,
+       "label_asym_id": "A",
+       "label_comp_id": "CYS",
+       "label_seq_id": 76,
+       "occupancy": 1,
+       "rscc": 0.992,
+       "uniprot_position": "P00698:94"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 77,
+       "b_iso": 21.53,
+       "label_asym_id": "A",
+       "label_comp_id": "ASN",
+       "label_seq_id": 77,
+       "occupancy": 1,
+       "rscc": 0.903,
+       "uniprot_position": "P00698:95"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 78,
+       "b_iso": 17.2,
+       "label_asym_id": "A",
+       "label_comp_id": "ILE",
+       "label_seq_id": 78,
+       "occupancy": 1,
+       "rscc": 0.95,
+       "uniprot_position": "P00698:96"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 79,
+       "b_iso": 15.05,
+       "label_asym_id": "A",
+       "label_comp_id": "PRO",
+       "label_seq_id": 79,
+       "occupancy": 1,
+       "rscc": 0.975,
+       "uniprot_position": "P00698:97"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 80,
+       "b_iso": 11.9,
+       "label_asym_id": "A",
+       "label_comp_id": "CYS",
+       "label_seq_id": 80,
+       "occupancy": 1,
+       "rscc": 0.994,
+       "uniprot_position": "P00698:98"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 81,
+       "b_iso": 14.49,
+       "label_asym_id": "A",
+       "label_comp_id": "SER",
+       "label_seq_id": 81,
+       "occupancy": 1,
+       "rscc": 0.987,
+       "uniprot_position": "P00698:99"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 82,
+       "b_iso": 16.39,
+       "label_asym_id": "A",
+       "label_comp_id": "ALA",
+       "label_seq_id": 82,
+       "occupancy": 1,
+       "rscc": 0.969,
+       "uniprot_position": "P00698:100"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 83,
+       "b_iso": 16.05,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 83,
+       "occupancy": 1,
+       "rscc": 0.966,
+       "uniprot_position": "P00698:101"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 84,
+       "b_iso": 15.46,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 84,
+       "occupancy": 1,
+       "rscc": 0.966,
+       "uniprot_position": "P00698:102"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 85,
+       "b_iso": 11.83,
+       "label_asym_id": "A",
+       "label_comp_id": "SER",
+       "label_seq_id": 85,
+       "occupancy": 0.67,
+       "rscc": 0.974,
+       "uniprot_position": "P00698:103"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 86,
+       "b_iso": 14.05,
+       "label_asym_id": "A",
+       "label_comp_id": "SER",
+       "label_seq_id": 86,
+       "occupancy": 0.67,
+       "rscc": 0.977,
+       "uniprot_position": "P00698:104"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 87,
+       "b_iso": 24.34,
+       "label_asym_id": "A",
+       "label_comp_id": "ASP",
+       "label_seq_id": 87,
+       "occupancy": 1,
+       "rscc": 0.917,
+       "uniprot_position": "P00698:105"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 88,
+       "b_iso": 16.38,
+       "label_asym_id": "A",
+       "label_comp_id": "ILE",
+       "label_seq_id": 88,
+       "occupancy": 1,
+       "rscc": 0.976,
+       "uniprot_position": "P00698:106"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 89,
+       "b_iso": 18.13,
+       "label_asym_id": "A",
+       "label_comp_id": "THR",
+       "label_seq_id": 89,
+       "occupancy": 1,
+       "rscc": 0.98,
+       "uniprot_position": "P00698:107"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 90,
+       "b_iso": 16.11,
+       "label_asym_id": "A",
+       "label_comp_id": "ALA",
+       "label_seq_id": 90,
+       "occupancy": 1,
+       "rscc": 0.972,
+       "uniprot_position": "P00698:108"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 91,
+       "b_iso": 13.5,
+       "label_asym_id": "A",
+       "label_comp_id": "SER",
+       "label_seq_id": 91,
+       "occupancy": 1,
+       "rscc": 0.98,
+       "uniprot_position": "P00698:109"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 92,
+       "b_iso": 15.83,
+       "label_asym_id": "A",
+       "label_comp_id": "VAL",
+       "label_seq_id": 92,
+       "occupancy": 1,
+       "rscc": 0.979,
+       "uniprot_position": "P00698:110"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 93,
+       "b_iso": 19.91,
+       "label_asym_id": "A",
+       "label_comp_id": "ASN",
+       "label_seq_id": 93,
+       "occupancy": 1,
+       "rscc": 0.927,
+       "uniprot_position": "P00698:111"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 94,
+       "b_iso": 13.83,
+       "label_asym_id": "A",
+       "label_comp_id": "CYS",
+       "label_seq_id": 94,
+       "occupancy": 1,
+       "rscc": 0.994,
+       "uniprot_position": "P00698:112"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 95,
+       "b_iso": 12.79,
+       "label_asym_id": "A",
+       "label_comp_id": "ALA",
+       "label_seq_id": 95,
+       "occupancy": 1,
+       "rscc": 0.98,
+       "uniprot_position": "P00698:113"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 96,
+       "b_iso": 16.1,
+       "label_asym_id": "A",
+       "label_comp_id": "LYS",
+       "label_seq_id": 96,
+       "occupancy": 1,
+       "rscc": 0.972,
+       "uniprot_position": "P00698:114"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 97,
+       "b_iso": 22.28,
+       "label_asym_id": "A",
+       "label_comp_id": "LYS",
+       "label_seq_id": 97,
+       "occupancy": 1,
+       "rscc": 0.916,
+       "uniprot_position": "P00698:115"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 98,
+       "b_iso": 13.73,
+       "label_asym_id": "A",
+       "label_comp_id": "ILE",
+       "label_seq_id": 98,
+       "occupancy": 1,
+       "rscc": 0.977,
+       "uniprot_position": "P00698:116"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 99,
+       "b_iso": 13.36,
+       "label_asym_id": "A",
+       "label_comp_id": "VAL",
+       "label_seq_id": 99,
+       "occupancy": 1,
+       "rscc": 0.979,
+       "uniprot_position": "P00698:117"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 100,
+       "b_iso": 18.82,
+       "label_asym_id": "A",
+       "label_comp_id": "SER",
+       "label_seq_id": 100,
+       "occupancy": 1,
+       "rscc": 0.944,
+       "uniprot_position": "P00698:118"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 101,
+       "b_iso": 25.01,
+       "label_asym_id": "A",
+       "label_comp_id": "ASP",
+       "label_seq_id": 101,
+       "occupancy": 1,
+       "rscc": 0.912,
+       "uniprot_position": "P00698:119"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 102,
+       "b_iso": 19.96,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 102,
+       "occupancy": 1,
+       "rscc": 0.95,
+       "uniprot_position": "P00698:120"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 103,
+       "b_iso": 22.29,
+       "label_asym_id": "A",
+       "label_comp_id": "ASN",
+       "label_seq_id": 103,
+       "occupancy": 1,
+       "rscc": 0.925,
+       "uniprot_position": "P00698:121"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 104,
+       "b_iso": 13.74,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 104,
+       "occupancy": 1,
+       "rscc": 0.989,
+       "uniprot_position": "P00698:122"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 105,
+       "b_iso": 11.94,
+       "label_asym_id": "A",
+       "label_comp_id": "MET",
+       "label_seq_id": 105,
+       "occupancy": 1,
+       "rscc": 0.991,
+       "uniprot_position": "P00698:123"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 106,
+       "b_iso": 14.41,
+       "label_asym_id": "A",
+       "label_comp_id": "ASN",
+       "label_seq_id": 106,
+       "occupancy": 1,
+       "rscc": 0.98,
+       "uniprot_position": "P00698:124"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 107,
+       "b_iso": 14.77,
+       "label_asym_id": "A",
+       "label_comp_id": "ALA",
+       "label_seq_id": 107,
+       "occupancy": 1,
+       "rscc": 0.98,
+       "uniprot_position": "P00698:125"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 108,
+       "b_iso": 12.73,
+       "label_asym_id": "A",
+       "label_comp_id": "TRP",
+       "label_seq_id": 108,
+       "occupancy": 1,
+       "rscc": 0.975,
+       "uniprot_position": "P00698:126"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 109,
+       "b_iso": 18.67,
+       "label_asym_id": "A",
+       "label_comp_id": "VAL",
+       "label_seq_id": 109,
+       "occupancy": 1,
+       "rscc": 0.927,
+       "uniprot_position": "P00698:127"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 110,
+       "b_iso": 16.17,
+       "label_asym_id": "A",
+       "label_comp_id": "ALA",
+       "label_seq_id": 110,
+       "occupancy": 1,
+       "rscc": 0.978,
+       "uniprot_position": "P00698:128"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 111,
+       "b_iso": 13.29,
+       "label_asym_id": "A",
+       "label_comp_id": "TRP",
+       "label_seq_id": 111,
+       "occupancy": 1,
+       "rscc": 0.97,
+       "uniprot_position": "P00698:129"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 112,
+       "b_iso": 25.5,
+       "label_asym_id": "A",
+       "label_comp_id": "ARG",
+       "label_seq_id": 112,
+       "occupancy": 1,
+       "rscc": 0.929,
+       "uniprot_position": "P00698:130"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 113,
+       "b_iso": 16.08,
+       "label_asym_id": "A",
+       "label_comp_id": "ASN",
+       "label_seq_id": 113,
+       "occupancy": 1,
+       "rscc": 0.967,
+       "uniprot_position": "P00698:131"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 114,
+       "b_iso": 14.71,
+       "label_asym_id": "A",
+       "label_comp_id": "ARG",
+       "label_seq_id": 114,
+       "occupancy": 1,
+       "rscc": 0.973,
+       "uniprot_position": "P00698:132"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 115,
+       "b_iso": 13.13,
+       "label_asym_id": "A",
+       "label_comp_id": "CYS",
+       "label_seq_id": 115,
+       "occupancy": 1,
+       "rscc": 0.987,
+       "uniprot_position": "P00698:133"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 116,
+       "b_iso": 15.91,
+       "label_asym_id": "A",
+       "label_comp_id": "LYS",
+       "label_seq_id": 116,
+       "occupancy": 1,
+       "rscc": 0.956,
+       "uniprot_position": "P00698:134"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 117,
+       "b_iso": 21.26,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 117,
+       "occupancy": 1,
+       "rscc": 0.869,
+       "uniprot_position": "P00698:135"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 118,
+       "b_iso": 19.44,
+       "label_asym_id": "A",
+       "label_comp_id": "THR",
+       "label_seq_id": 118,
+       "occupancy": 1,
+       "rscc": 0.944,
+       "uniprot_position": "P00698:136"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 119,
+       "b_iso": 25.41,
+       "label_asym_id": "A",
+       "label_comp_id": "ASP",
+       "label_seq_id": 119,
+       "occupancy": 1,
+       "rscc": 0.884,
+       "uniprot_position": "P00698:137"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 120,
+       "b_iso": 19.33,
+       "label_asym_id": "A",
+       "label_comp_id": "VAL",
+       "label_seq_id": 120,
+       "occupancy": 1,
+       "rscc": 0.966,
+       "uniprot_position": "P00698:138"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 121,
+       "b_iso": 27,
+       "label_asym_id": "A",
+       "label_comp_id": "GLN",
+       "label_seq_id": 121,
+       "occupancy": 0.98,
+       "rscc": 0.92,
+       "uniprot_position": "P00698:139"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 122,
+       "b_iso": 18.96,
+       "label_asym_id": "A",
+       "label_comp_id": "ALA",
+       "label_seq_id": 122,
+       "occupancy": 1,
+       "rscc": 0.957,
+       "uniprot_position": "P00698:140"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 123,
+       "b_iso": 17.16,
+       "label_asym_id": "A",
+       "label_comp_id": "TRP",
+       "label_seq_id": 123,
+       "occupancy": 1,
+       "rscc": 0.944,
+       "uniprot_position": "P00698:141"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 124,
+       "b_iso": 21.24,
+       "label_asym_id": "A",
+       "label_comp_id": "ILE",
+       "label_seq_id": 124,
+       "occupancy": 1,
+       "rscc": 0.915,
+       "uniprot_position": "P00698:142"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 125,
+       "b_iso": 25.77,
+       "label_asym_id": "A",
+       "label_comp_id": "ARG",
+       "label_seq_id": 125,
+       "occupancy": 1,
+       "rscc": 0.913,
+       "uniprot_position": "P00698:143"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 126,
+       "b_iso": 27.15,
+       "label_asym_id": "A",
+       "label_comp_id": "GLY",
+       "label_seq_id": 126,
+       "occupancy": 1,
+       "rscc": 0.894,
+       "uniprot_position": "P00698:144"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 127,
+       "b_iso": 26.87,
+       "label_asym_id": "A",
+       "label_comp_id": "CYS",
+       "label_seq_id": 127,
+       "occupancy": 1,
+       "rscc": 0.961,
+       "uniprot_position": "P00698:145"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 128,
+       "b_iso": 39.33,
+       "label_asym_id": "A",
+       "label_comp_id": "ARG",
+       "label_seq_id": 128,
+       "occupancy": 1,
+       "rscc": 0.739,
+       "uniprot_position": "P00698:146"
+      },
+      {
+       "auth_asym_id": "A",
+       "auth_seq_id": 129,
+       "b_iso": 46.81,
+       "label_asym_id": "A",
+       "label_comp_id": "LEU",
+       "label_seq_id": 129,
+       "occupancy": 1,
+       "rscc": 0.714,
+       "uniprot_position": "P00698:147"
+      }
+     ],
+     "revision_number": 3,
+     "thumbnail_image_url": null,
+     "title": "Deposited model",
+     "updated_at": "2026-09-23T16:39:47.302515Z"
+    },
+    "id": "dpdb_pmlupz47_m_001",
+    "type": "models"
+   }
+  },
+  "entries/dpdb_pmlupz47/models/dpdb_pmlupz47_m_001/artifacts": {
+   "data": [
+    {
+     "attributes": {
+      "checksum": {
+       "checked_at": "2026-10-31T05:01:21.181678Z",
+       "copy_status": "copied",
+       "sha256": "3cf99de09bd4cd6650aa3a2285aa059832ed02eea739b06302db0d61e95b5fb5",
+       "size_bytes": 307800,
+       "status": "verified",
+       "stored_uri": "https://files.dynamicpdb.com/dpdb_pmlupz47/models/dpdb_pmlupz47_m_001/artifacts/57b5d147-cc3a-4684-986c-41b3d934ff68/7bcx.cif"
+      },
+      "created_at": "2026-08-11T22:51:21.707491Z",
+      "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+      "format": "cif",
+      "id": "57b5d147-cc3a-4684-986c-41b3d934ff68",
+      "level": "L2",
+      "metadata": {},
+      "name": "7bcx.cif",
+      "sha256": "3cf99de09bd4cd6650aa3a2285aa059832ed02eea739b06302db0d61e95b5fb5",
+      "size_bytes": 307800,
+      "type": "model",
+      "uri": "/bundled/7BCX/7BCX.cif",
+      "source_uri": "https://files.rcsb.org/download/7BCX.cif"
+     },
+     "id": "57b5d147-cc3a-4684-986c-41b3d934ff68",
+     "type": "artifacts"
+    },
+    {
+     "attributes": {
+      "checksum": {
+       "checked_at": "2026-10-30T20:00:11.597526Z",
+       "copy_status": "copied",
+       "sha256": "10358f88f77cd437ec44a4625f230c708aa48458c2391b515d6d50c7beedd71a",
+       "size_bytes": 4127299,
+       "status": "verified",
+       "stored_uri": "https://files.dynamicpdb.com/dpdb_pmlupz47/models/dpdb_pmlupz47_m_004/artifacts/154f5ea0-2f27-468b-a262-007077ba7fe8/7bcx-sf.cif"
+      },
+      "created_at": "2026-08-11T22:51:21.707491Z",
+      "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+      "format": "structure_factors_cif",
+      "id": "efdc5c3c-31ff-4ec6-a444-c011072a4556",
+      "level": "L1",
+      "metadata": {},
+      "name": "7bcx-sf.cif",
+      "sha256": null,
+      "size_bytes": 4127299,
+      "type": "structure_factors",
+      "uri": "/bundled/7BCX/7BCX-sf.cif",
+      "source_uri": "https://files.rcsb.org/download/7BCX-sf.cif"
+     },
+     "id": "efdc5c3c-31ff-4ec6-a444-c011072a4556",
+     "type": "artifacts"
+    }
+   ],
+   "meta": {
+    "relations": [
+     {
+      "artifact_id": "57b5d147-cc3a-4684-986c-41b3d934ff68",
+      "direction": "output",
+      "position": null,
+      "run_id": "16665b9f-8e56-40ac-9f90-220dc2035e45"
+     },
+     {
+      "artifact_id": "efdc5c3c-31ff-4ec6-a444-c011072a4556",
+      "direction": "input",
+      "position": null,
+      "run_id": "16665b9f-8e56-40ac-9f90-220dc2035e45"
+     }
+    ],
+    "runs": [
+     {
+      "command": null,
+      "created_at": "2026-08-11T22:51:21.707491Z",
+      "created_by": "5b8670ac-41c9-4e1d-a436-da6daa2a8c22",
+      "finished_at": null,
+      "id": "16665b9f-8e56-40ac-9f90-220dc2035e45",
+      "metadata": {},
+      "name": "PHENIX",
+      "parameters": {},
+      "software_name": "PHENIX",
+      "software_version": "(1.14_3260)",
+      "started_at": null,
+      "updated_at": "2026-08-11T22:51:21.707491Z"
+     }
+    ]
+   }
+  }
+ }
+}

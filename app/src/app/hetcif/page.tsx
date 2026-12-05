@@ -17,7 +17,7 @@ export default function HetcifPage() {
   }, []);
   if (!entry) return null;
   return (
-    <main style={{ height: "100vh" }}>
+    <main style={{ height: "calc(100vh - var(--devbar-height))" }}>
       <HetstarViewer entryId={entry} preset={hetcifPreset} />
     </main>
   );

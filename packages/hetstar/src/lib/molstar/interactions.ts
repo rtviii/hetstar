@@ -27,6 +27,12 @@ export interface BondEndInfo {
 
 export type Vec3Tuple = [number, number, number];
 
+/** an atom of the structure the bonds were computed on: its unit and its element index */
+export interface BondAtomRef {
+  unitId: number;
+  element: number;
+}
+
 /** One drawable copy of a bond: a distinct end-feature pair under one altloc pairing. */
 export interface BondSegment {
   /** altloc letter at each end; "" = blank/shared */
@@ -35,6 +41,9 @@ export interface BondSegment {
   /** world coords of the end feature centroids (a = pair.a side) */
   a: Vec3Tuple;
   b: Vec3Tuple;
+  /** an atom of each end feature, for whoever needs the colour its end is drawn in */
+  atomA: BondAtomRef;
+  atomB: BondAtomRef;
 }
 
 export interface BondPair {
@@ -122,7 +131,7 @@ export async function computeBonds(ctx: PluginContext, structure: Structure): Pr
   // into one end per letter (blank members + that letter's members, own centroid), and a
   // split pairing is kept only if some member pair of the two ends is within the type's
   // default distanceMax — the engine's own charged-contact test, applied per conformer.
-  type End = BondEndInfo & { alt: string; pos: Vec3Tuple; atoms?: Vec3Tuple[] };
+  type End = BondEndInfo & { alt: string; pos: Vec3Tuple; atom: BondAtomRef; atoms?: Vec3Tuple[] };
   const merged = new Map<
     string,
     { a: BondEndInfo; b: BondEndInfo; type: string; alts: Set<string>; shared: boolean; segments: Map<string, BondSegment> }
@@ -156,7 +165,8 @@ export async function computeBonds(ctx: PluginContext, structure: Structure): Pr
       // feature centroid with the unit operator applied — the same endpoint Mol*'s own
       // interactions repr uses (ring centers for pi contacts, symmetry copies placed right)
       Features.setPosition(v, unit, featureIndex as Features.FeatureIndex, features);
-      return [{ ...base, alt: letters[0] ?? "", pos: [v[0], v[1], v[2]] }];
+      const atom = { unitId: unit.id, element: unit.elements[features.members[start]] as number };
+      return [{ ...base, alt: letters[0] ?? "", pos: [v[0], v[1], v[2]], atom }];
     }
     const blank = byAlt.get("") ?? [];
     return letters.map((letter) => {
@@ -166,7 +176,8 @@ export async function computeBonds(ctx: PluginContext, structure: Structure): Pr
       });
       const pos: Vec3Tuple = [0, 0, 0];
       for (const p of atoms) for (let k = 0; k < 3; k++) pos[k] += p[k] / atoms.length;
-      return { ...base, alt: letter, pos, atoms };
+      const atom = { unitId: unit.id, element: unit.elements[byAlt.get(letter)![0]] as number };
+      return { ...base, alt: letter, pos, atom, atoms };
     });
   };
 
@@ -200,7 +211,9 @@ export async function computeBonds(ctx: PluginContext, structure: Structure): Pr
     else rec.shared = true;
     // position-keyed so the intra-unit mirror folds while bidentate same-type bonds stay distinct
     const segKey = `${x.alt}|${y.alt}|${x.pos.map((n) => n.toFixed(2)).join(",")}|${y.pos.map((n) => n.toFixed(2)).join(",")}`;
-    if (!rec.segments.has(segKey)) rec.segments.set(segKey, { altA: x.alt, altB: y.alt, a: x.pos, b: y.pos });
+    if (!rec.segments.has(segKey)) {
+      rec.segments.set(segKey, { altA: x.alt, altB: y.alt, a: x.pos, b: y.pos, atomA: x.atom, atomB: y.atom });
+    }
   };
 
   const pushEdge = (as: End[], bs: End[], type: string) => {
